@@ -12,17 +12,9 @@ import { StaffPage } from "./pages/StaffPage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { StudentsPage } from "@/pages/StudentsPage";
 import { FinancePage } from "@/pages/FinancePage";
+import { AttendancePage } from "@/pages/AttendancePage";
 
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <Card className="p-8 text-center">
-      <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Keyingi qadamda bu sahifa to'liq ishga tushiriladi.
-      </p>
-    </Card>
-  );
-}
+
 
 export default function App() {
   return (
@@ -41,7 +33,7 @@ export default function App() {
 <Route path="/courses" element={<CoursesPage />} />
 <Route path="/groups" element={<GroupsPage />} />
 <Route path="/students" element={<StudentsPage />} />
-              <Route path="/attendance" element={<PlaceholderPage title="Davomat" />} />
+              <Route path="/attendance" element={<AttendancePage />} />
 
 <Route element={<ProtectedRoute allowedRoles={["director", "admin"]} />}>
   <Route path="/staff" element={<StaffPage />} />
