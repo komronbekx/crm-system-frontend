@@ -9,6 +9,8 @@ import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CoursesPage } from "./pages/CoursesPage";
 import { StaffPage } from "./pages/StaffPage";
+import { GroupsPage } from "@/pages/GroupsPage";
+import { StudentsPage } from "@/pages/StudentsPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -36,8 +38,8 @@ export default function App() {
               </Route>
 
 <Route path="/courses" element={<CoursesPage />} />
-              <Route path="/groups" element={<PlaceholderPage title="Guruhlar" />} />
-              <Route path="/students" element={<PlaceholderPage title="O'quvchilar" />} />
+<Route path="/groups" element={<GroupsPage />} />
+<Route path="/students" element={<StudentsPage />} />
               <Route path="/attendance" element={<PlaceholderPage title="Davomat" />} />
 
 <Route element={<ProtectedRoute allowedRoles={["director", "admin"]} />}>

@@ -1,0 +1,228 @@
+import { GraduationCap, Pencil, Plus } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { academicsApi } from "@/api/academics.api";
+import { usersApi } from "@/api/users.api";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
+import { useAuth } from "@/context/AuthContext";
+import type { Course, Group } from "@/types/academics";
+import type { UserProfile } from "@/types/auth";
+
+export function GroupsPage() {
+  const { user } = useAuth();
+  const canEdit = user?.role === "director" || user?.role === "admin";
+
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [teachers, setTeachers] = useState<UserProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Group | null>(null);
+  const [title, setTitle] = useState("");
+  const [courseId, setCourseId] = useState("");
+  const [teacherId, setTeacherId] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const groupsRes = await academicsApi.getGroups();
+      setGroups(groupsRes.results);
+
+      if (canEdit) {
+        const [coursesRes, staffRes] = await Promise.all([
+          academicsApi.getCourses(),
+          usersApi.getStaff(),
+        ]);
+        setCourses(coursesRes.results);
+        setTeachers(staffRes.results.filter((s) => s.role === "teacher"));
+      }
+    } catch {
+      toast.error("Guruhlarni yuklashda xatolik yuz berdi.");
+    } finally {
+      setLoading(false);
+    }
+  }, [canEdit]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const openCreate = () => {
+    setEditing(null);
+    setTitle("");
+    setCourseId(courses[0]?.id ?? "");
+    setTeacherId(teachers[0]?.id ?? "");
+    setModalOpen(true);
+  };
+
+  const openEdit = (group: Group) => {
+    setEditing(group);
+    setTitle(group.title);
+    setCourseId(group.course_id);
+    setTeacherId(group.teacher_id);
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!courseId || !teacherId) {
+      toast.error("Kurs va o'qituvchini tanlang.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const payload = { title: title.trim(), course_id: courseId, teacher_id: teacherId };
+      if (editing) {
+        await academicsApi.updateGroup(editing.id, payload);
+        toast.success("Guruh yangilandi!");
+      } else {
+        await academicsApi.createGroup(payload);
+        toast.success("Yangi guruh yaratildi!");
+      }
+      setModalOpen(false);
+      await loadData();
+    } catch {
+      toast.error("Guruhni saqlashda xatolik yuz berdi.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Guruhlar</h2>
+          <p className="text-sm text-slate-500">
+            Markazdagi o'quv guruhlari, kurslar va biriktirilgan o'qituvchilar
+          </p>
+        </div>
+        {canEdit && (
+          <Button onClick={openCreate}>
+            <Plus className="h-4 w-4" />
+            Guruh qo'shish
+          </Button>
+        )}
+      </div>
+
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          {loading ? (
+            <div className="space-y-3 p-6">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+              ))}
+            </div>
+          ) : groups.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-14 text-center">
+              <GraduationCap className="h-10 w-10 text-slate-300" />
+              <p className="mt-2 text-sm text-slate-500">Hozircha guruhlar mavjud emas.</p>
+            </div>
+          ) : (
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                  <th className="px-6 py-3.5">Guruh nomi</th>
+                  <th className="px-6 py-3.5">Kurs</th>
+                  <th className="px-6 py-3.5">O'qituvchi</th>
+                  {canEdit && <th className="px-6 py-3.5 text-right">Amal</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {groups.map((group) => (
+                  <tr key={group.id} className="hover:bg-slate-50/60">
+                    <td className="px-6 py-4 font-semibold text-slate-900">
+                      {group.title}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge variant="info">{group.course_title}</Badge>
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">{group.teacher_name}</td>
+                    {canEdit && (
+                      <td className="px-6 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(group)}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </Card>
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? "Guruhni tahrirlash" : "Yangi guruh yaratish"}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            id="group-title"
+            label="Guruh nomi"
+            placeholder="Masalan: Python-01"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">Kurs</label>
+            <select
+              value={courseId}
+              onChange={(e) => setCourseId(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              required
+            >
+              <option value="">Kursni tanlang</option>
+              {courses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">O'qituvchi</label>
+            <select
+              value={teacherId}
+              onChange={(e) => setTeacherId(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              required
+            >
+              <option value="">O'qituvchini tanlang</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.full_name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+              Bekor qilish
+            </Button>
+            <Button type="submit" isLoading={submitting}>
+              Saqlash
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
