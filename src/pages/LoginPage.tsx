@@ -1,0 +1,154 @@
+import { AxiosError } from "axios";
+import { CheckCircle2, Eye, EyeOff, GraduationCap, ShieldCheck, TrendingUp } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { useAuth } from "@/context/AuthContext";
+
+const FEATURES = [
+  { icon: TrendingUp, title: "Real-vaqt moliya", desc: "To'lovlar, chegirmalar va qarzdorlar bitta sahifada." },
+  { icon: CheckCircle2, title: "Tezkor davomat", desc: "O'qituvchilar uchun qulay jurnal va darslar nazorati." },
+  { icon: ShieldCheck, title: "Qat'iy rol nazorati", desc: "Har bir xodim faqat o'z vakolati doirasida ishlaydi." },
+];
+
+export function LoginPage() {
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
+
+  const [phone, setPhone] = useState("+998");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [phoneError, setPhoneError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to={user.role === "teacher" ? "/groups" : "/"} replace />;
+  }
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!/^\+998\d{9}$/.test(phone)) {
+      setPhoneError("Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak");
+      return;
+    }
+    setPhoneError("");
+    setSubmitting(true);
+
+    try {
+      const profile = await login(phone, password);
+      toast.success(`Xush kelibsiz, ${profile.full_name}!`);
+      navigate(profile.role === "teacher" ? "/groups" : "/", { replace: true });
+    } catch (err) {
+      const axiosErr = err as AxiosError;
+      if (axiosErr.response?.status === 429) {
+        toast.error("Juda ko'p urinish. Biroz kutib qayta urinib ko'ring.");
+      } else {
+        toast.error("Telefon raqami yoki parol noto'g'ri.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="grid min-h-screen bg-slate-50 lg:grid-cols-2">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-blue-600/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl" />
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/30">
+            <GraduationCap className="h-6 w-6" />
+          </div>
+          <div>
+            <span className="text-xl font-bold tracking-tight">EduCRM</span>
+            <p className="text-xs text-slate-400">O'quv markazlari boshqaruv tizimi</p>
+          </div>
+        </div>
+
+        <div className="relative z-10 space-y-8">
+          <div className="space-y-3">
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
+              Markazingizni tartibli va{" "}
+              <span className="text-blue-400">real vaqtda</span> boshqaring
+            </h1>
+            <p className="max-w-md text-sm text-slate-400">
+              Excel va daftarlardan voz keching. O'quvchilar, to'lovlar, qarzdorlik va davomat yagona tizimda.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={f.title}
+                  className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xs"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold">{f.title}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{f.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-slate-500">© 2026 EduCRM Platform</p>
+      </div>
+
+      <div className="flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] p-6 md:p-12">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60">
+          <div className="mb-8 space-y-2">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white lg:hidden">
+              <GraduationCap className="h-6 w-6" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900">Tizimga kirish</h2>
+            <p className="text-sm text-slate-500">Telefon raqamingiz va parolingizni kiriting</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <Input
+              id="phone"
+              label="Telefon raqami"
+              placeholder="+998901234567"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              error={phoneError}
+            />
+
+            <div className="relative">
+              <Input
+                id="password"
+                label="Parol"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+
+            <Button type="submit" size="lg" className="w-full" isLoading={submitting}>
+              Kirish
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
