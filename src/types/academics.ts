@@ -19,3 +19,70 @@ export interface StaffCreatePayload {
   password: string;
   role: "ADMIN" | "TEACHER" | "ACCOUNTANT";
 }
+
+export interface Group {
+  id: string;
+  title: string;
+  course_id: string;
+  course_title: string;
+  teacher_id: string;
+  teacher_name: string;
+  center_id: string;
+  created_at: string;
+}
+
+export interface GroupPayload {
+  title: string;
+  course_id: string;
+  teacher_id: string;
+}
+
+export interface Student {
+  id: string;
+  full_name: string;
+  phone_number: string;
+  center_id: string;
+  created_at: string;
+}
+
+export interface StudentPayload {
+  full_name: string;
+  phone_number: string;
+}
+
+export type EnrollmentStatus = "active" | "frozen" | "left";
+
+export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
+  active: "Faol",
+  frozen: "Muzlatilgan",
+  left: "Ketgan",
+};
+
+export interface Enrollment {
+  id: string;
+  student_id: string;
+  student_name: string;
+  group_id: string;
+  group_title: string;
+  status: EnrollmentStatus;
+  discount: string;
+  discount_note: string;
+  start_date: string;
+  end_date: string | null;
+  center_id: string;
+  created_at: string;
+}
+
+export interface EnrollmentCreatePayload {
+  student_id: string;
+  group_id: string;
+  discount: string;
+  discount_note: string;
+  start_date: string;
+}
+
+export interface EnrollmentUpdatePayload {
+  status?: EnrollmentStatus;
+  discount?: string;
+  discount_note?: string;
+}
