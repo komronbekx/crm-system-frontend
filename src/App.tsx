@@ -7,6 +7,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { LoginPage } from "@/pages/LoginPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { CoursesPage } from "./pages/CoursesPage";
+import { StaffPage } from "./pages/StaffPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -33,14 +35,14 @@ export default function App() {
                 <Route path="/finance" element={<PlaceholderPage title="Moliya va Qarzdorlar" />} />
               </Route>
 
-              <Route path="/courses" element={<PlaceholderPage title="Kurslar" />} />
+<Route path="/courses" element={<CoursesPage />} />
               <Route path="/groups" element={<PlaceholderPage title="Guruhlar" />} />
               <Route path="/students" element={<PlaceholderPage title="O'quvchilar" />} />
               <Route path="/attendance" element={<PlaceholderPage title="Davomat" />} />
 
-              <Route element={<ProtectedRoute allowedRoles={["director", "admin"]} />}>
-                <Route path="/staff" element={<PlaceholderPage title="Xodimlar" />} />
-              </Route>
+<Route element={<ProtectedRoute allowedRoles={["director", "admin"]} />}>
+  <Route path="/staff" element={<StaffPage />} />
+</Route>
             </Route>
           </Route>
 
