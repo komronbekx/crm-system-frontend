@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { AuthProvider } from "@/context/AuthContext";
 import { LoginPage } from "@/pages/LoginPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
+import { DashboardPage } from "@/pages/DashboardPage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -28,7 +29,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route element={<ProtectedRoute allowedRoles={["director", "admin", "accountant"]} />}>
-                <Route path="/" element={<PlaceholderPage title="Dashboard" />} />
+                <Route path="/" element={<DashboardPage/>} />
                 <Route path="/finance" element={<PlaceholderPage title="Moliya va Qarzdorlar" />} />
               </Route>
 
