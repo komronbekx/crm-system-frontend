@@ -11,6 +11,7 @@ import { CoursesPage } from "./pages/CoursesPage";
 import { StaffPage } from "./pages/StaffPage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { StudentsPage } from "@/pages/StudentsPage";
+import { FinancePage } from "@/pages/FinancePage";
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -34,7 +35,7 @@ export default function App() {
             <Route element={<AppLayout />}>
               <Route element={<ProtectedRoute allowedRoles={["director", "admin", "accountant"]} />}>
                 <Route path="/" element={<DashboardPage/>} />
-                <Route path="/finance" element={<PlaceholderPage title="Moliya va Qarzdorlar" />} />
+                <Route path="/finance" element={<FinancePage />} />
               </Route>
 
 <Route path="/courses" element={<CoursesPage />} />
