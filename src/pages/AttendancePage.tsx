@@ -21,19 +21,29 @@ import { useAuth } from "@/context/AuthContext";
 import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
 
+function getLocalToday(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function extractErrorMessage(err: unknown, fallback: string): string {
-  const axiosErr = err as AxiosError<Record<string, string[] | string> | string[]>;
+  const axiosErr = err as AxiosError<unknown>;
   const data = axiosErr.response?.data;
-  if (Array.isArray(data) && data.length > 0) return String(data[0]);
-  if (data && typeof data === "object") {
-    if ("detail" in data && typeof data.detail === "string") return data.detail;
-    const [key, firstVal] = Object.entries(data)[0] ?? [];
-    if (key && firstVal) {
-      const msg = Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal);
-      return `${key}: ${msg}`;
+
+  const format = (val: unknown): string => {
+    if (typeof val === "string") return val;
+    if (Array.isArray(val) && val.length > 0) return format(val[0]);
+    if (val && typeof val === "object") {
+      const [k, v] = Object.entries(val as Record<string, unknown>)[0] ?? [];
+      if (k && v !== undefined) return `${k}: ${format(v)}`;
     }
-  }
-  return fallback;
+    return fallback;
+  };
+
+  return data ? format(data) : fallback;
 }
 
 export function AttendancePage() {
@@ -42,6 +52,7 @@ export function AttendancePage() {
     user?.role === "director" ||
     user?.role === "admin" ||
     user?.role === "teacher";
+  const isTeacher = user?.role === "teacher";
 
   const [groups, setGroups] = useState<Group[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -57,12 +68,15 @@ export function AttendancePage() {
   // Create lesson modal
   const [lessonModalOpen, setLessonModalOpen] = useState(false);
   const [lessonGroupId, setLessonGroupId] = useState("");
-  const [lessonDate, setLessonDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [lessonDate, setLessonDate] = useState(getLocalToday);
   const [startTime, setStartTime] = useState("14:00");
   const [endTime, setEndTime] = useState("16:00");
   const [submittingLesson, setSubmittingLesson] = useState(false);
+
+  const todayStr = getLocalToday();
+  const isLockedForTeacher =
+    isTeacher && selectedLesson !== null && selectedLesson.lesson_date !== todayStr;
+  const canEditSelectedLesson = canEdit && !isLockedForTeacher;
 
   const loadLessons = useCallback(async () => {
     setLoadingLessons(true);
@@ -128,7 +142,7 @@ export function AttendancePage() {
 
   const openLessonModal = () => {
     setLessonGroupId(groupFilter || groups[0]?.id || "");
-    setLessonDate(new Date().toISOString().slice(0, 10));
+    setLessonDate(getLocalToday());
     setStartTime("14:00");
     setEndTime("16:00");
     setLessonModalOpen(true);
@@ -160,7 +174,9 @@ export function AttendancePage() {
   };
 
   const handleSaveAttendance = async () => {
-    if (!selectedLesson || enrollments.length === 0) return;
+    if (!selectedLesson || enrollments.length === 0 || !canEditSelectedLesson) {
+      return;
+    }
     setSavingAttendance(true);
     try {
       const items = enrollments.map((enr) => ({
@@ -281,9 +297,15 @@ export function AttendancePage() {
                     Vaqt: {selectedLesson.start_time.slice(0, 5)} –{" "}
                     {selectedLesson.end_time.slice(0, 5)}
                   </p>
+                  {isLockedForTeacher && (
+                    <p className="mt-1 text-xs font-medium text-amber-600">
+                      O'tgan yoki kelajakdagi dars davomatini faqat Direktor/Admin
+                      o'zgartirishi mumkin.
+                    </p>
+                  )}
                 </div>
 
-                {canEdit && enrollments.length > 0 && (
+                {canEditSelectedLesson && enrollments.length > 0 && (
                   <Button
                     onClick={handleSaveAttendance}
                     isLoading={savingAttendance}
@@ -323,17 +345,17 @@ export function AttendancePage() {
                           {enr.student_name}
                         </span>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             type="button"
-                            disabled={!canEdit}
+                            disabled={!canEditSelectedLesson}
                             onClick={() =>
                               setStatusMap((prev) => ({
                                 ...prev,
                                 [enr.student_id]: "present",
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                               currentStatus === "present"
                                 ? "border-emerald-600 bg-emerald-50 text-emerald-700"
                                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -345,40 +367,40 @@ export function AttendancePage() {
 
                           <button
                             type="button"
-                            disabled={!canEdit}
+                            disabled={!canEditSelectedLesson}
                             onClick={() =>
                               setStatusMap((prev) => ({
                                 ...prev,
-                                [enr.student_id]: "late",
+                                [enr.student_id]: "absent_excused",
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                              currentStatus === "late"
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                              currentStatus === "absent_excused"
                                 ? "border-amber-500 bg-amber-50 text-amber-700"
                                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                             }`}
                           >
                             <Clock className="h-3.5 w-3.5" />
-                            Kechikdi
+                            Sababli
                           </button>
 
                           <button
                             type="button"
-                            disabled={!canEdit}
+                            disabled={!canEditSelectedLesson}
                             onClick={() =>
                               setStatusMap((prev) => ({
                                 ...prev,
-                                [enr.student_id]: "absent",
+                                [enr.student_id]: "absent_unexcused",
                               }))
                             }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                              currentStatus === "absent"
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                              currentStatus === "absent_unexcused"
                                 ? "border-rose-500 bg-rose-50 text-rose-700"
                                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                             }`}
                           >
                             <XCircle className="h-3.5 w-3.5" />
-                            Kelmadi
+                            Sababsiz
                           </button>
                         </div>
                       </div>

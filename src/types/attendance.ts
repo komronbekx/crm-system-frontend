@@ -1,9 +1,9 @@
-export type AttendanceStatus = "present" | "absent" | "late";
+export type AttendanceStatus = "present" | "absent_excused" | "absent_unexcused";
 
 export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
   present: "Keldi",
-  late: "Kechikdi",
-  absent: "Kelmadi",
+  absent_excused: "Sababli kelmadi",
+  absent_unexcused: "Sababsiz kelmadi",
 };
 
 export interface Lesson {
