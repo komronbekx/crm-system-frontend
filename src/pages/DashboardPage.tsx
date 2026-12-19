@@ -15,10 +15,12 @@ import { reportsApi } from "@/api/reports.api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { useBranch } from "@/context/BranchContext";
 import type { DashboardReport, GroupReportItem } from "@/types/reports";
 import { formatUZS } from "@/utils/format";
 
 export function DashboardPage() {
+  const { activeBranchId, activeBranch } = useBranch();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [dashboard, setDashboard] = useState<DashboardReport | null>(null);
@@ -30,8 +32,8 @@ export function DashboardPage() {
     setLoading(true);
 
     Promise.all([
-      reportsApi.getDashboard(startDate, endDate),
-      reportsApi.getGroupsReport(),
+      reportsApi.getDashboard(startDate, endDate, activeBranchId),
+      reportsApi.getGroupsReport(activeBranchId),
     ])
       .then(([dashData, groupsData]) => {
         if (cancelled) return;
@@ -50,7 +52,7 @@ export function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [startDate, endDate]);
+  }, [startDate, endDate, activeBranchId]);
 
   const totalRev = dashboard ? Number.parseFloat(dashboard.total_revenue) : 0;
   const cashRev = dashboard ? Number.parseFloat(dashboard.cash_revenue) : 0;
@@ -76,7 +78,8 @@ export function DashboardPage() {
             Markaz holati
           </h2>
           <p className="text-sm text-slate-500">
-            Moliyaviy ko'rsatkichlar va guruhlar bo'yicha real-vaqt statistika
+            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
+            moliyaviy ko'rsatkichlar va guruhlar bo'yicha real-vaqt statistika
           </p>
         </div>
 
