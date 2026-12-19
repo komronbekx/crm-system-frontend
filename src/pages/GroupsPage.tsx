@@ -10,11 +10,13 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import type { Course, Group } from "@/types/academics";
 import type { UserProfile } from "@/types/auth";
 
 export function GroupsPage() {
   const { user } = useAuth();
+  const { branches, activeBranchId, activeBranch } = useBranch();
   const canEdit = user?.role === "director" || user?.role === "admin";
 
   const [groups, setGroups] = useState<Group[]>([]);
@@ -27,12 +29,13 @@ export function GroupsPage() {
   const [title, setTitle] = useState("");
   const [courseId, setCourseId] = useState("");
   const [teacherId, setTeacherId] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const groupsRes = await academicsApi.getGroups();
+      const groupsRes = await academicsApi.getGroups(1, activeBranchId);
       setGroups(groupsRes.results);
 
       if (canEdit) {
@@ -48,7 +51,7 @@ export function GroupsPage() {
     } finally {
       setLoading(false);
     }
-  }, [canEdit]);
+  }, [canEdit, activeBranchId]);
 
   useEffect(() => {
     loadData();
@@ -59,6 +62,7 @@ export function GroupsPage() {
     setTitle("");
     setCourseId(courses[0]?.id ?? "");
     setTeacherId(teachers[0]?.id ?? "");
+    setBranchId(activeBranchId ?? branches[0]?.id ?? "");
     setModalOpen(true);
   };
 
@@ -67,6 +71,7 @@ export function GroupsPage() {
     setTitle(group.title);
     setCourseId(group.course_id);
     setTeacherId(group.teacher_id);
+    setBranchId(group.branch_id ?? activeBranchId ?? "");
     setModalOpen(true);
   };
 
@@ -78,7 +83,12 @@ export function GroupsPage() {
     }
     setSubmitting(true);
     try {
-      const payload = { title: title.trim(), course_id: courseId, teacher_id: teacherId };
+      const payload = {
+        title: title.trim(),
+        course_id: courseId,
+        teacher_id: teacherId,
+        branch_id: branchId || null,
+      };
       if (editing) {
         await academicsApi.updateGroup(editing.id, payload);
         toast.success("Guruh yangilandi!");
@@ -99,9 +109,12 @@ export function GroupsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Guruhlar</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            Guruhlar
+          </h2>
           <p className="text-sm text-slate-500">
-            Markazdagi o'quv guruhlari, kurslar va biriktirilgan o'qituvchilar
+            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
+            o'quv guruhlari, kurslar va biriktirilgan o'qituvchilar
           </p>
         </div>
         {canEdit && (
@@ -117,19 +130,25 @@ export function GroupsPage() {
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+                <div
+                  key={i}
+                  className="h-10 animate-pulse rounded-lg bg-slate-100"
+                />
               ))}
             </div>
           ) : groups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
               <GraduationCap className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">Hozircha guruhlar mavjud emas.</p>
+              <p className="mt-2 text-sm text-slate-500">
+                Hozircha guruhlar mavjud emas.
+              </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                   <th className="px-6 py-3.5">Guruh nomi</th>
+                  <th className="px-6 py-3.5">Filial</th>
                   <th className="px-6 py-3.5">Kurs</th>
                   <th className="px-6 py-3.5">O'qituvchi</th>
                   {canEdit && <th className="px-6 py-3.5 text-right">Amal</th>}
@@ -141,10 +160,15 @@ export function GroupsPage() {
                     <td className="px-6 py-4 font-semibold text-slate-900">
                       {group.title}
                     </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {group.branch_name ?? "—"}
+                    </td>
                     <td className="px-6 py-4">
                       <Badge variant="info">{group.course_title}</Badge>
                     </td>
-                    <td className="px-6 py-4 text-slate-600">{group.teacher_name}</td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {group.teacher_name}
+                    </td>
                     {canEdit && (
                       <td className="px-6 py-4 text-right">
                         <button
@@ -180,7 +204,27 @@ export function GroupsPage() {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Kurs</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Filial
+            </label>
+            <select
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+            >
+              <option value="">Filialni tanlang</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              Kurs
+            </label>
             <select
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
@@ -197,7 +241,9 @@ export function GroupsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">O'qituvchi</label>
+            <label className="block text-sm font-medium text-slate-700">
+              O'qituvchi
+            </label>
             <select
               value={teacherId}
               onChange={(e) => setTeacherId(e.target.value)}
@@ -214,7 +260,11 @@ export function GroupsPage() {
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalOpen(false)}
+            >
               Bekor qilish
             </Button>
             <Button type="submit" isLoading={submitting}>

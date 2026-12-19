@@ -18,6 +18,7 @@ export interface StaffCreatePayload {
   phone_number: string;
   password: string;
   role: "ADMIN" | "TEACHER" | "ACCOUNTANT";
+  branch_id?: string | null;
 }
 
 export interface Group {
@@ -27,6 +28,8 @@ export interface Group {
   course_title: string;
   teacher_id: string;
   teacher_name: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
   center_id: string;
   created_at: string;
 }
@@ -35,6 +38,7 @@ export interface GroupPayload {
   title: string;
   course_id: string;
   teacher_id: string;
+  branch_id?: string | null;
 }
 
 export interface Student {
@@ -64,6 +68,8 @@ export interface Enrollment {
   student_name: string;
   group_id: string;
   group_title: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
   status: EnrollmentStatus;
   discount: string;
   discount_note: string;
