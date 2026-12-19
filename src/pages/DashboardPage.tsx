@@ -54,15 +54,16 @@ export function DashboardPage() {
 
   const totalRev = dashboard ? Number.parseFloat(dashboard.total_revenue) : 0;
   const cashRev = dashboard ? Number.parseFloat(dashboard.cash_revenue) : 0;
-  const cardRev = dashboard ? Number.parseFloat(dashboard.card_revenue) : 0;
   const cashPct = totalRev > 0 ? Math.round((cashRev / totalRev) * 100) : 0;
   const cardPct = totalRev > 0 ? 100 - cashPct : 0;
 
   const avgAttendance =
     groups.length > 0
       ? (
-          groups.reduce((sum, g) => sum + Number.parseFloat(g.attendance_rate), 0) /
-          groups.length
+          groups.reduce(
+            (sum, g) => sum + Number.parseFloat(g.attendance_rate),
+            0,
+          ) / groups.length
         ).toFixed(1)
       : "0.0";
 
@@ -124,7 +125,9 @@ export function DashboardPage() {
           <>
             <Card className="p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-500">Jami daromad</span>
+                <span className="text-sm font-medium text-slate-500">
+                  Jami daromad
+                </span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                   <Wallet className="h-4 w-4" />
                 </div>
@@ -139,7 +142,9 @@ export function DashboardPage() {
 
             <Card className="p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-500">Jami qarzdorlik</span>
+                <span className="text-sm font-medium text-slate-500">
+                  Jami qarzdorlik
+                </span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                   <AlertCircle className="h-4 w-4" />
                 </div>
@@ -154,7 +159,9 @@ export function DashboardPage() {
 
             <Card className="p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-500">Faol o'quvchilar</span>
+                <span className="text-sm font-medium text-slate-500">
+                  Faol o'quvchilar
+                </span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                   <Users className="h-4 w-4" />
                 </div>
@@ -169,7 +176,9 @@ export function DashboardPage() {
 
             <Card className="p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-500">Guruhlar soni</span>
+                <span className="text-sm font-medium text-slate-500">
+                  Guruhlar soni
+                </span>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                   <GraduationCap className="h-4 w-4" />
                 </div>
@@ -188,7 +197,9 @@ export function DashboardPage() {
       {/* Revenue Breakdown + Groups Table */}
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="p-6 lg:col-span-2">
-          <h3 className="text-base font-bold text-slate-900">Daromad tarkibi</h3>
+          <h3 className="text-base font-bold text-slate-900">
+            Daromad tarkibi
+          </h3>
           <p className="mt-0.5 text-xs text-slate-500">
             Naqd va karta to'lovlari nisbati
           </p>
@@ -264,14 +275,24 @@ export function DashboardPage() {
                     return (
                       <tr key={g.group_id} className="hover:bg-slate-50/70">
                         <td className="py-3">
-                          <p className="font-semibold text-slate-900">{g.group_title}</p>
-                          <p className="text-xs text-slate-500">{g.course_title}</p>
+                          <p className="font-semibold text-slate-900">
+                            {g.group_title}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {g.course_title}
+                          </p>
                         </td>
-                        <td className="py-3 text-slate-600">{g.teacher_name}</td>
+                        <td className="py-3 text-slate-600">
+                          {g.teacher_name}
+                        </td>
                         <td className="py-3 text-center">
-                          <Badge variant="info">{g.active_students_count}</Badge>
+                          <Badge variant="info">
+                            {g.active_students_count}
+                          </Badge>
                         </td>
-                        <td className="py-3 text-center text-slate-600">{g.lessons_count}</td>
+                        <td className="py-3 text-center text-slate-600">
+                          {g.lessons_count}
+                        </td>
                         <td className="py-3">
                           <div className="flex items-center gap-2">
                             <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
