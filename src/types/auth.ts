@@ -7,6 +7,8 @@ export interface UserProfile {
   role: UserRole;
   center_id: string | null;
   created_at: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
 }
 
 export interface TokenPair {

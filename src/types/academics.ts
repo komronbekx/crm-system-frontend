@@ -3,6 +3,8 @@ export interface Course {
   title: string;
   description: string;
   price: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
   center_id: string;
   created_at: string;
 }
@@ -11,6 +13,7 @@ export interface CoursePayload {
   title: string;
   description: string;
   price: string;
+  branch_id?: string | null;
 }
 
 export interface StaffCreatePayload {
@@ -45,6 +48,8 @@ export interface Student {
   id: string;
   full_name: string;
   phone_number: string;
+  branch_id?: string | null;
+  branch_name?: string | null;
   center_id: string;
   created_at: string;
 }
@@ -52,6 +57,7 @@ export interface Student {
 export interface StudentPayload {
   full_name: string;
   phone_number: string;
+  branch_id?: string | null;
 }
 
 export type EnrollmentStatus = "active" | "frozen" | "left";

@@ -10,11 +10,15 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import type { StaffCreatePayload } from "@/types/academics";
 import { ROLE_LABELS, type UserProfile } from "@/types/auth";
 
 export function StaffPage() {
   const { user } = useAuth();
+  const { branches, activeBranchId, activeBranch } = useBranch();
+  const isDirector = user?.role === "director";
+
   const [staff, setStaff] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
@@ -23,23 +27,33 @@ export function StaffPage() {
   const [phone, setPhone] = useState("+998");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<StaffCreatePayload["role"]>("TEACHER");
+  const [branchId, setBranchId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const loadStaff = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await usersApi.getStaff();
+      const data = await usersApi.getStaff(1, activeBranchId);
       setStaff(data.results);
     } catch {
       toast.error("Xodimlar ro'yxatini yuklashda xatolik yuz berdi.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeBranchId]);
 
   useEffect(() => {
     loadStaff();
   }, [loadStaff]);
+
+  const openCreateModal = () => {
+    setFullName("");
+    setPhone("+998");
+    setPassword("");
+    setRole("TEACHER");
+    setBranchId(activeBranchId ?? user?.branch_id ?? "");
+    setModalOpen(true);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -54,13 +68,10 @@ export function StaffPage() {
         phone_number: phone,
         password,
         role,
+        branch_id: isDirector ? branchId || null : (user?.branch_id ?? null),
       });
       toast.success("Yangi xodim qo'shildi!");
       setModalOpen(false);
-      setFullName("");
-      setPhone("+998");
-      setPassword("");
-      setRole("TEACHER");
       await loadStaff();
     } catch (err) {
       const axiosErr = err as AxiosError<Record<string, string[] | string>>;
@@ -76,28 +87,33 @@ export function StaffPage() {
     }
   };
 
-  const roleOptions: Array<{ value: StaffCreatePayload["role"]; label: string }> =
-    user?.role === "director"
-      ? [
-          { value: "TEACHER", label: "O'qituvchi" },
-          { value: "ADMIN", label: "Administrator" },
-          { value: "ACCOUNTANT", label: "Buxgalter" },
-        ]
-      : [
-          { value: "TEACHER", label: "O'qituvchi" },
-          { value: "ACCOUNTANT", label: "Buxgalter" },
-        ];
+  const roleOptions: Array<{
+    value: StaffCreatePayload["role"];
+    label: string;
+  }> = isDirector
+    ? [
+        { value: "TEACHER", label: "O'qituvchi" },
+        { value: "ADMIN", label: "Administrator" },
+        { value: "ACCOUNTANT", label: "Buxgalter" },
+      ]
+    : [
+        { value: "TEACHER", label: "O'qituvchi" },
+        { value: "ACCOUNTANT", label: "Buxgalter" },
+      ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Xodimlar</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            Xodimlar
+          </h2>
           <p className="text-sm text-slate-500">
-            Markaz xodimlari ro'yxati va yangi xodim qo'shish
+            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
+            markaz xodimlari ro'yxati va yangi xodim qo'shish
           </p>
         </div>
-        <Button onClick={() => setModalOpen(true)}>
+        <Button onClick={openCreateModal}>
           <Plus className="h-4 w-4" />
           Xodim qo'shish
         </Button>
@@ -108,13 +124,18 @@ export function StaffPage() {
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+                <div
+                  key={i}
+                  className="h-10 animate-pulse rounded-lg bg-slate-100"
+                />
               ))}
             </div>
           ) : staff.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
               <UserCog className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">Hozircha xodimlar yo'q.</p>
+              <p className="mt-2 text-sm text-slate-500">
+                Hozircha xodimlar yo'q.
+              </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
@@ -122,6 +143,7 @@ export function StaffPage() {
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                   <th className="px-6 py-3.5">F.I.O</th>
                   <th className="px-6 py-3.5">Telefon raqami</th>
+                  <th className="px-6 py-3.5">Filial</th>
                   <th className="px-6 py-3.5">Lavozim</th>
                 </tr>
               </thead>
@@ -131,7 +153,12 @@ export function StaffPage() {
                     <td className="px-6 py-4 font-semibold text-slate-900">
                       {item.full_name}
                     </td>
-                    <td className="px-6 py-4 text-slate-600">{item.phone_number}</td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {item.phone_number}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      {item.branch_name ?? "Barcha filiallar"}
+                    </td>
                     <td className="px-6 py-4">
                       <Badge variant="info">{ROLE_LABELS[item.role]}</Badge>
                     </td>
@@ -177,10 +204,14 @@ export function StaffPage() {
             required
           />
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Lavozim</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Lavozim
+            </label>
             <select
               value={role}
-              onChange={(e) => setRole(e.target.value as StaffCreatePayload["role"])}
+              onChange={(e) =>
+                setRole(e.target.value as StaffCreatePayload["role"])
+              }
               className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
             >
               {roleOptions.map((opt) => (
@@ -190,8 +221,33 @@ export function StaffPage() {
               ))}
             </select>
           </div>
+
+          {isDirector && (
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-slate-700">
+                Filial (bo'sh qoldirilsa barcha filiallarga kiradi)
+              </label>
+              <select
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              >
+                <option value="">Barcha filiallar</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalOpen(false)}
+            >
               Bekor qilish
             </Button>
             <Button type="submit" isLoading={submitting}>

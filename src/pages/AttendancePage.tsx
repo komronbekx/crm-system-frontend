@@ -18,6 +18,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
 
@@ -48,6 +49,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 
 export function AttendancePage() {
   const { user } = useAuth();
+  const { activeBranchId, activeBranch } = useBranch();
   const canEdit =
     user?.role === "director" ||
     user?.role === "admin" ||
@@ -61,7 +63,9 @@ export function AttendancePage() {
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [statusMap, setStatusMap] = useState<Record<string, AttendanceStatus>>({});
+  const [statusMap, setStatusMap] = useState<Record<string, AttendanceStatus>>(
+    {},
+  );
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const [savingAttendance, setSavingAttendance] = useState(false);
 
@@ -75,15 +79,23 @@ export function AttendancePage() {
 
   const todayStr = getLocalToday();
   const isLockedForTeacher =
-    isTeacher && selectedLesson !== null && selectedLesson.lesson_date !== todayStr;
+    isTeacher &&
+    selectedLesson !== null &&
+    selectedLesson.lesson_date !== todayStr;
   const canEditSelectedLesson = canEdit && !isLockedForTeacher;
+
+  // Filial o'zgarganda guruh filtrini tozalash
+  useEffect(() => {
+    setGroupFilter("");
+  }, [activeBranchId]);
 
   const loadLessons = useCallback(async () => {
     setLoadingLessons(true);
     try {
+      const branchParam = activeBranchId ?? undefined;
       const [groupsRes, lessonsRes] = await Promise.all([
-        academicsApi.getGroups(),
-        attendanceApi.getLessons(groupFilter || undefined),
+        academicsApi.getGroups(1, branchParam),
+        attendanceApi.getLessons(groupFilter || undefined, 1, branchParam),
       ]);
       setGroups(groupsRes.results);
       setLessons(lessonsRes.results);
@@ -101,7 +113,7 @@ export function AttendancePage() {
     } finally {
       setLoadingLessons(false);
     }
-  }, [groupFilter]);
+  }, [groupFilter, activeBranchId]);
 
   useEffect(() => {
     loadLessons();
@@ -111,7 +123,10 @@ export function AttendancePage() {
     setLoadingAttendance(true);
     try {
       const [enrollmentsRes, records] = await Promise.all([
-        academicsApi.getEnrollments({ group_id: lesson.group_id, status: "active" }),
+        academicsApi.getEnrollments({
+          group_id: lesson.group_id,
+          status: "active",
+        }),
         attendanceApi.getLessonAttendance(lesson.id),
       ]);
       setEnrollments(enrollmentsRes.results);
@@ -167,7 +182,9 @@ export function AttendancePage() {
       await loadLessons();
       setSelectedLesson(created);
     } catch (err) {
-      toast.error(extractErrorMessage(err, "Dars yaratishda xatolik yuz berdi."));
+      toast.error(
+        extractErrorMessage(err, "Dars yaratishda xatolik yuz berdi."),
+      );
     } finally {
       setSubmittingLesson(false);
     }
@@ -200,7 +217,9 @@ export function AttendancePage() {
             Davomat
           </h2>
           <p className="text-sm text-slate-500">
-            Darslarni yaratish va o'quvchilar davomatini belgilash
+            {activeBranch
+              ? `${activeBranch.name} filiali bo'yicha darslar va davomat`
+              : "Darslarni yaratish va o'quvchilar davomatini belgilash"}
           </p>
         </div>
 
@@ -236,13 +255,18 @@ export function AttendancePage() {
           {loadingLessons ? (
             <div className="space-y-2.5">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+                <div
+                  key={i}
+                  className="h-14 animate-pulse rounded-xl bg-slate-100"
+                />
               ))}
             </div>
           ) : lessons.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Calendar className="h-9 w-9 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">Hozircha darslar yo'q.</p>
+              <p className="mt-2 text-sm text-slate-500">
+                Hozircha darslar yo'q.
+              </p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -268,7 +292,8 @@ export function AttendancePage() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-slate-500">
-                      {lesson.start_time.slice(0, 5)} – {lesson.end_time.slice(0, 5)}
+                      {lesson.start_time.slice(0, 5)} –{" "}
+                      {lesson.end_time.slice(0, 5)}
                     </p>
                   </button>
                 );
@@ -283,7 +308,8 @@ export function AttendancePage() {
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Users className="h-10 w-10 text-slate-300" />
               <p className="mt-2 text-sm text-slate-500">
-                Davomat belgilash uchun chapdan darsni tanlang yoki yangi dars yarating.
+                Davomat belgilash uchun chapdan darsni tanlang yoki yangi dars
+                yarating.
               </p>
             </div>
           ) : (
@@ -299,8 +325,8 @@ export function AttendancePage() {
                   </p>
                   {isLockedForTeacher && (
                     <p className="mt-1 text-xs font-medium text-amber-600">
-                      O'tgan yoki kelajakdagi dars davomatini faqat Direktor/Admin
-                      o'zgartirishi mumkin.
+                      O'tgan yoki kelajakdagi dars davomatini faqat
+                      Direktor/Admin o'zgartirishi mumkin.
                     </p>
                   )}
                 </div>
@@ -335,7 +361,8 @@ export function AttendancePage() {
               ) : (
                 <div className="divide-y divide-slate-100">
                   {enrollments.map((enr) => {
-                    const currentStatus = statusMap[enr.student_id] ?? "present";
+                    const currentStatus =
+                      statusMap[enr.student_id] ?? "present";
                     return (
                       <div
                         key={enr.id}
@@ -421,7 +448,9 @@ export function AttendancePage() {
       >
         <form onSubmit={handleCreateLesson} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Guruh</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Guruh
+            </label>
             <select
               value={lessonGroupId}
               onChange={(e) => setLessonGroupId(e.target.value)}

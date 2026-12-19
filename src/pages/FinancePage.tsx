@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import type { Enrollment, Group } from "@/types/academics";
 import {
   PAYMENT_METHOD_LABELS,
@@ -28,14 +29,18 @@ function formatMoney(value: string | number): string {
 }
 
 function extractErrorMessage(err: unknown, fallback: string): string {
-  const axiosErr = err as AxiosError<Record<string, string[] | string> | string[]>;
+  const axiosErr = err as AxiosError<
+    Record<string, string[] | string> | string[]
+  >;
   const data = axiosErr.response?.data;
   if (Array.isArray(data) && data.length > 0) return String(data[0]);
   if (data && typeof data === "object") {
     if ("detail" in data && typeof data.detail === "string") return data.detail;
     const [key, firstVal] = Object.entries(data)[0] ?? [];
     if (key && firstVal) {
-      const msg = Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal);
+      const msg = Array.isArray(firstVal)
+        ? String(firstVal[0])
+        : String(firstVal);
       return `${key}: ${msg}`;
     }
   }
@@ -44,6 +49,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 
 export function FinancePage() {
   const { user } = useAuth();
+  const { activeBranchId, activeBranch } = useBranch();
   const canEdit =
     user?.role === "director" ||
     user?.role === "admin" ||
@@ -67,7 +73,9 @@ export function FinancePage() {
   const [payEnrollmentId, setPayEnrollmentId] = useState("");
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState<PaymentMethod>("cash");
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(() =>
+    new Date().toISOString().slice(0, 10),
+  );
   const [submittingPayment, setSubmittingPayment] = useState(false);
 
   // Charge modal
@@ -80,16 +88,27 @@ export function FinancePage() {
   const [chargeDescription, setChargeDescription] = useState("");
   const [submittingCharge, setSubmittingCharge] = useState(false);
 
+  useEffect(() => {
+    setGroupFilter("");
+  }, [activeBranchId]);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const [debtorsRes, paymentsRes, chargesRes, groupsRes, enrollmentsRes] =
         await Promise.all([
-          financeApi.getDebtors({ group_id: groupFilter || undefined, search }),
-          financeApi.getPayments(),
-          financeApi.getCharges(),
-          academicsApi.getGroups(),
-          academicsApi.getEnrollments({ status: "active" }),
+          financeApi.getDebtors({
+            group_id: groupFilter || undefined,
+            search,
+            branch_id: activeBranchId,
+          }),
+          financeApi.getPayments(1, activeBranchId),
+          financeApi.getCharges(1, activeBranchId),
+          academicsApi.getGroups(1, activeBranchId),
+          academicsApi.getEnrollments({
+            status: "active",
+            branch_id: activeBranchId,
+          }),
         ]);
       setDebtors(debtorsRes);
       setPayments(paymentsRes.results);
@@ -101,7 +120,7 @@ export function FinancePage() {
     } finally {
       setLoading(false);
     }
-  }, [groupFilter, search]);
+  }, [groupFilter, search, activeBranchId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -144,14 +163,17 @@ export function FinancePage() {
       setPaymentModalOpen(false);
       await loadAll();
     } catch (err) {
-      toast.error(extractErrorMessage(err, "To'lovni saqlashda xatolik yuz berdi."));
+      toast.error(
+        extractErrorMessage(err, "To'lovni saqlashda xatolik yuz berdi."),
+      );
     } finally {
       setSubmittingPayment(false);
     }
   };
 
   const handleCancelPayment = async (paymentId: string) => {
-    if (!window.confirm("Haqiqatan ham ushbu to'lovni bekor qilmoqchimisiz?")) return;
+    if (!window.confirm("Haqiqatan ham ushbu to'lovni bekor qilmoqchimisiz?"))
+      return;
     try {
       await financeApi.cancelPayment(paymentId);
       toast.success("To'lov bekor qilindi!");
@@ -179,7 +201,9 @@ export function FinancePage() {
       setChargeModalOpen(false);
       await loadAll();
     } catch (err) {
-      toast.error(extractErrorMessage(err, "Hisob yaratishda xatolik yuz berdi."));
+      toast.error(
+        extractErrorMessage(err, "Hisob yaratishda xatolik yuz berdi."),
+      );
     } finally {
       setSubmittingCharge(false);
     }
@@ -193,7 +217,8 @@ export function FinancePage() {
             Moliya
           </h2>
           <p className="text-sm text-slate-500">
-            Qarzdorlar, to'lovlar va oylik hisob-kitoblar
+            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
+            qarzdorlar, to'lovlar va oylik hisob-kitoblar
           </p>
         </div>
 
@@ -284,14 +309,19 @@ export function FinancePage() {
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+                <div
+                  key={i}
+                  className="h-12 animate-pulse rounded-lg bg-slate-100"
+                />
               ))}
             </div>
           ) : activeTab === "debtors" ? (
             debtors.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center">
                 <Wallet className="h-10 w-10 text-slate-300" />
-                <p className="mt-2 text-sm text-slate-500">Qarzdorlar topilmadi.</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Qarzdorlar topilmadi.
+                </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -302,7 +332,9 @@ export function FinancePage() {
                     <th className="px-6 py-3.5">Hisoblangan</th>
                     <th className="px-6 py-3.5">To'langan</th>
                     <th className="px-6 py-3.5">Qarz</th>
-                    {canEdit && <th className="px-6 py-3.5 text-right">Amal</th>}
+                    {canEdit && (
+                      <th className="px-6 py-3.5 text-right">Amal</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -312,9 +344,13 @@ export function FinancePage() {
                         <div className="font-semibold text-slate-900">
                           {d.student_name}
                         </div>
-                        <div className="text-xs text-slate-500">{d.phone_number}</div>
+                        <div className="text-xs text-slate-500">
+                          {d.phone_number}
+                        </div>
                       </td>
-                      <td className="px-6 py-4 text-slate-600">{d.group_title}</td>
+                      <td className="px-6 py-4 text-slate-600">
+                        {d.group_title}
+                      </td>
                       <td className="px-6 py-4 text-slate-600">
                         {formatMoney(d.total_charged)}
                       </td>
@@ -329,7 +365,9 @@ export function FinancePage() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            onClick={() => openPaymentModal(d.enrollment_id, d.debt)}
+                            onClick={() =>
+                              openPaymentModal(d.enrollment_id, d.debt)
+                            }
                           >
                             <CreditCard className="h-3.5 w-3.5" />
                             To'lov qilish
@@ -345,7 +383,9 @@ export function FinancePage() {
             payments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center">
                 <CreditCard className="h-10 w-10 text-slate-300" />
-                <p className="mt-2 text-sm text-slate-500">Hozircha to'lovlar yo'q.</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  Hozircha to'lovlar yo'q.
+                </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -356,7 +396,9 @@ export function FinancePage() {
                     <th className="px-6 py-3.5">Usul</th>
                     <th className="px-6 py-3.5">Holat</th>
                     <th className="px-6 py-3.5">Sana</th>
-                    {canEdit && <th className="px-6 py-3.5 text-right">Amal</th>}
+                    {canEdit && (
+                      <th className="px-6 py-3.5 text-right">Amal</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -368,20 +410,25 @@ export function FinancePage() {
                           <div className="font-semibold text-slate-900">
                             {p.student_name}
                           </div>
-                          <div className="text-xs text-slate-500">{p.group_title}</div>
+                          <div className="text-xs text-slate-500">
+                            {p.group_title}
+                          </div>
                         </td>
                         <td className="px-6 py-4 font-semibold text-slate-900">
                           {formatMoney(p.amount)}
                         </td>
                         <td className="px-6 py-4 text-slate-600">
-                          {PAYMENT_METHOD_LABELS[p.payment_type] ?? p.payment_type}
+                          {PAYMENT_METHOD_LABELS[p.payment_type] ??
+                            p.payment_type}
                         </td>
                         <td className="px-6 py-4">
                           <Badge variant={cancelled ? "warning" : "success"}>
                             {cancelled ? "Bekor qilingan" : "Tasdiqlangan"}
                           </Badge>
                         </td>
-                        <td className="px-6 py-4 text-slate-500">{p.payment_date}</td>
+                        <td className="px-6 py-4 text-slate-500">
+                          {p.payment_date}
+                        </td>
                         {canEdit && (
                           <td className="px-6 py-4 text-right">
                             {!cancelled && (
@@ -427,7 +474,9 @@ export function FinancePage() {
                       <div className="font-semibold text-slate-900">
                         {c.student_name}
                       </div>
-                      <div className="text-xs text-slate-500">{c.group_title}</div>
+                      <div className="text-xs text-slate-500">
+                        {c.group_title}
+                      </div>
                     </td>
                     <td className="px-6 py-4 font-medium text-slate-700">
                       {c.for_month.slice(0, 7)}

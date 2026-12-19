@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import {
   ENROLLMENT_STATUS_LABELS,
   type Enrollment,
@@ -18,7 +19,10 @@ import {
   type Student,
 } from "@/types/academics";
 
-const STATUS_BADGE: Record<EnrollmentStatus, "success" | "warning" | "default"> = {
+const STATUS_BADGE: Record<
+  EnrollmentStatus,
+  "success" | "warning" | "default"
+> = {
   active: "success",
   frozen: "warning",
   left: "default",
@@ -26,7 +30,9 @@ const STATUS_BADGE: Record<EnrollmentStatus, "success" | "warning" | "default"> 
 
 export function StudentsPage() {
   const { user } = useAuth();
+  const { branches, activeBranchId, activeBranch } = useBranch();
   const canEdit = user?.role === "director" || user?.role === "admin";
+  const isDirector = user?.role === "director";
 
   const [students, setStudents] = useState<Student[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -39,6 +45,7 @@ export function StudentsPage() {
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("+998");
+  const [branchId, setBranchId] = useState("");
   const [submittingStudent, setSubmittingStudent] = useState(false);
 
   // Enroll modal state
@@ -46,16 +53,19 @@ export function StudentsPage() {
   const [groupId, setGroupId] = useState("");
   const [discount, setDiscount] = useState("0");
   const [discountNote, setDiscountNote] = useState("");
-  const [startDate, setStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(() =>
+    new Date().toISOString().slice(0, 10),
+  );
   const [submittingEnroll, setSubmittingEnroll] = useState(false);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
+      const branchParam = activeBranchId ?? undefined;
       const [studentsRes, enrollmentsRes, groupsRes] = await Promise.all([
-        academicsApi.getStudents(search),
-        academicsApi.getEnrollments(),
-        academicsApi.getGroups(),
+        academicsApi.getStudents(search, 1, branchParam),
+        academicsApi.getEnrollments({ branch_id: branchParam }),
+        academicsApi.getGroups(1, branchParam),
       ]);
       setStudents(studentsRes.results);
       setEnrollments(enrollmentsRes.results);
@@ -65,7 +75,7 @@ export function StudentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search]);
+  }, [search, activeBranchId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -78,6 +88,7 @@ export function StudentsPage() {
     setEditingStudent(null);
     setFullName("");
     setPhone("+998");
+    setBranchId(activeBranchId || branches[0]?.id || "");
     setStudentModalOpen(true);
   };
 
@@ -85,6 +96,7 @@ export function StudentsPage() {
     setEditingStudent(student);
     setFullName(student.full_name);
     setPhone(student.phone_number);
+    setBranchId(student.branch_id || activeBranchId || "");
     setStudentModalOpen(true);
   };
 
@@ -96,7 +108,11 @@ export function StudentsPage() {
     }
     setSubmittingStudent(true);
     try {
-      const payload = { full_name: fullName.trim(), phone_number: phone };
+      const payload = {
+        full_name: fullName.trim(),
+        phone_number: phone,
+        ...(isDirector && branchId ? { branch_id: branchId } : {}),
+      };
       if (editingStudent) {
         await academicsApi.updateStudent(editingStudent.id, payload);
         toast.success("O'quvchi ma'lumotlari yangilandi!");
@@ -137,13 +153,17 @@ export function StudentsPage() {
       setEnrollStudent(null);
       await loadAll();
     } catch (err) {
-      const axiosErr = err as AxiosError<Record<string, string[] | string> | string[]>;
+      const axiosErr = err as AxiosError<
+        Record<string, string[] | string> | string[]
+      >;
       const data = axiosErr.response?.data;
       if (Array.isArray(data) && data.length > 0) {
         toast.error(String(data[0]));
       } else if (data && typeof data === "object") {
         const firstVal = Object.values(data)[0];
-        toast.error(Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal));
+        toast.error(
+          Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal),
+        );
       } else {
         toast.error("Guruhga yozishda xatolik yuz berdi.");
       }
@@ -152,7 +172,10 @@ export function StudentsPage() {
     }
   };
 
-  const handleStatusChange = async (enrollmentId: string, status: EnrollmentStatus) => {
+  const handleStatusChange = async (
+    enrollmentId: string,
+    status: EnrollmentStatus,
+  ) => {
     try {
       await academicsApi.updateEnrollment(enrollmentId, { status });
       toast.success("Holat yangilandi!");
@@ -170,7 +193,8 @@ export function StudentsPage() {
             O'quvchilar
           </h2>
           <p className="text-sm text-slate-500">
-            O'quvchilarni boshqarish va tezkor guruhga yozish
+            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
+            o'quvchilarni boshqarish va tezkor guruhga yozish
           </p>
         </div>
 
@@ -199,13 +223,18 @@ export function StudentsPage() {
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+                <div
+                  key={i}
+                  className="h-12 animate-pulse rounded-lg bg-slate-100"
+                />
               ))}
             </div>
           ) : students.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
               <Users className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">O'quvchilar topilmadi.</p>
+              <p className="mt-2 text-sm text-slate-500">
+                O'quvchilar topilmadi.
+              </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
@@ -213,8 +242,11 @@ export function StudentsPage() {
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                   <th className="px-6 py-3.5">F.I.O</th>
                   <th className="px-6 py-3.5">Telefon</th>
+                  <th className="px-6 py-3.5">Filial</th>
                   <th className="px-6 py-3.5">Guruhlari</th>
-                  {canEdit && <th className="px-6 py-3.5 text-right">Amallar</th>}
+                  {canEdit && (
+                    <th className="px-6 py-3.5 text-right">Amallar</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -231,8 +263,17 @@ export function StudentsPage() {
                         {student.phone_number}
                       </td>
                       <td className="px-6 py-4">
+                        {student.branch_name ? (
+                          <Badge variant="default">{student.branch_name}</Badge>
+                        ) : (
+                          <span className="text-xs text-slate-400">—</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
                         {studentEnrollments.length === 0 ? (
-                          <span className="text-xs text-slate-400">Guruhsiz</span>
+                          <span className="text-xs text-slate-400">
+                            {activeBranch ? "Bu filialda guruhsiz" : "Guruhsiz"}
+                          </span>
                         ) : (
                           <div className="flex flex-wrap gap-2">
                             {studentEnrollments.map((enr) => (
@@ -242,6 +283,9 @@ export function StudentsPage() {
                               >
                                 <span className="font-medium text-slate-800">
                                   {enr.group_title}
+                                  {!activeBranchId && enr.branch_name
+                                    ? ` (${enr.branch_name})`
+                                    : ""}
                                 </span>
                                 {canEdit ? (
                                   <select
@@ -302,7 +346,9 @@ export function StudentsPage() {
       <Modal
         open={studentModalOpen}
         onClose={() => setStudentModalOpen(false)}
-        title={editingStudent ? "O'quvchini tahrirlash" : "Yangi o'quvchi qo'shish"}
+        title={
+          editingStudent ? "O'quvchini tahrirlash" : "Yangi o'quvchi qo'shish"
+        }
       >
         <form onSubmit={handleSaveStudent} className="space-y-4">
           <Input
@@ -321,6 +367,30 @@ export function StudentsPage() {
             onChange={(e) => setPhone(e.target.value)}
             required
           />
+          {isDirector && branches.length > 0 && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="student-branch"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Filial
+              </label>
+              <select
+                id="student-branch"
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+                required
+              >
+                <option value="">Filialni tanlang</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
@@ -341,11 +411,15 @@ export function StudentsPage() {
         open={enrollStudent !== null}
         onClose={() => setEnrollStudent(null)}
         title="Guruhga yozish"
-        description={enrollStudent ? `O'quvchi: ${enrollStudent.full_name}` : ""}
+        description={
+          enrollStudent ? `O'quvchi: ${enrollStudent.full_name}` : ""
+        }
       >
         <form onSubmit={handleEnrollSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">Guruh</label>
+            <label className="block text-sm font-medium text-slate-700">
+              Guruh
+            </label>
             <select
               value={groupId}
               onChange={(e) => setGroupId(e.target.value)}
@@ -356,6 +430,9 @@ export function StudentsPage() {
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title} ({g.course_title})
+                  {!activeBranchId && g.branch_name
+                    ? ` — ${g.branch_name}`
+                    : ""}
                 </option>
               ))}
             </select>

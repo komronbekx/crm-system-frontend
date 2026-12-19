@@ -3,17 +3,21 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
+import { useBranch } from "@/context/BranchContext";
 import type { Course } from "@/types/academics";
 import { formatUZS } from "@/utils/format";
 
 export function CoursesPage() {
   const { user } = useAuth();
+  const { branches, activeBranchId, activeBranch } = useBranch();
   const canEdit = user?.role === "director" || user?.role === "admin";
+  const isDirector = user?.role === "director";
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,19 +27,23 @@ export function CoursesPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const loadCourses = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await academicsApi.getCourses();
+      const data = await academicsApi.getCourses(
+        1,
+        activeBranchId ?? undefined,
+      );
       setCourses(data.results);
     } catch {
       toast.error("Kurslarni yuklashda xatolik yuz berdi.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [activeBranchId]);
 
   useEffect(() => {
     loadCourses();
@@ -46,6 +54,7 @@ export function CoursesPage() {
     setTitle("");
     setDescription("");
     setPrice("");
+    setBranchId(activeBranchId || branches[0]?.id || "");
     setModalOpen(true);
   };
 
@@ -54,6 +63,7 @@ export function CoursesPage() {
     setTitle(course.title);
     setDescription(course.description);
     setPrice(course.price);
+    setBranchId(course.branch_id || activeBranchId || "");
     setModalOpen(true);
   };
 
@@ -61,7 +71,12 @@ export function CoursesPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const payload = { title: title.trim(), description: description.trim(), price };
+      const payload = {
+        title: title.trim(),
+        description: description.trim(),
+        price,
+        ...(isDirector && branchId ? { branch_id: branchId } : {}),
+      };
       if (editing) {
         await academicsApi.updateCourse(editing.id, payload);
         toast.success("Kurs yangilandi!");
@@ -82,8 +97,14 @@ export function CoursesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Kurslar</h2>
-          <p className="text-sm text-slate-500">O'quv markazidagi barcha kurslar va narxlari</p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            Kurslar
+          </h2>
+          <p className="text-sm text-slate-500">
+            {activeBranch
+              ? `${activeBranch.name} filiali kurslari va narxlari`
+              : "O'quv markazidagi barcha kurslar va narxlari"}
+          </p>
         </div>
         {canEdit && (
           <Button onClick={openCreate}>
@@ -106,7 +127,9 @@ export function CoursesPage() {
       ) : courses.length === 0 ? (
         <Card className="flex flex-col items-center justify-center py-14 text-center">
           <BookOpen className="h-10 w-10 text-slate-300" />
-          <p className="mt-2 text-sm text-slate-500">Hozircha kurslar qo'shilmagan.</p>
+          <p className="mt-2 text-sm text-slate-500">
+            Hozircha kurslar qo'shilmagan.
+          </p>
         </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -117,7 +140,14 @@ export function CoursesPage() {
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-lg font-bold text-slate-900">{course.title}</h3>
+                  <div className="space-y-1.5">
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {course.title}
+                    </h3>
+                    {course.branch_name && (
+                      <Badge variant="default">{course.branch_name}</Badge>
+                    )}
+                  </div>
                   {canEdit && (
                     <button
                       type="button"
@@ -128,7 +158,7 @@ export function CoursesPage() {
                     </button>
                   )}
                 </div>
-                <p className="mt-2 line-clamp-2 text-sm text-slate-500">
+                <p className="mt-3 line-clamp-2 text-sm text-slate-500">
                   {course.description || "Tavsif kiritilmagan"}
                 </p>
               </div>
@@ -157,8 +187,35 @@ export function CoursesPage() {
             onChange={(e) => setTitle(e.target.value)}
             required
           />
+          {isDirector && branches.length > 0 && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="course-branch"
+                className="block text-sm font-medium text-slate-700"
+              >
+                Filial
+              </label>
+              <select
+                id="course-branch"
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+                required
+              >
+                <option value="">Filialni tanlang</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="space-y-1.5">
-            <label htmlFor="course-desc" className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="course-desc"
+              className="block text-sm font-medium text-slate-700"
+            >
               Tavsif (ixtiyoriy)
             </label>
             <textarea
@@ -182,7 +239,11 @@ export function CoursesPage() {
             required
           />
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setModalOpen(false)}
+            >
               Bekor qilish
             </Button>
             <Button type="submit" isLoading={submitting}>

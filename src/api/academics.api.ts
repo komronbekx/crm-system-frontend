@@ -14,9 +14,14 @@ import type {
 import type { PaginatedResponse } from "@/types/auth";
 
 export const academicsApi = {
-  async getCourses(page = 1): Promise<PaginatedResponse<Course>> {
+  async getCourses(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Course>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
     const res = await apiClient.get<PaginatedResponse<Course>>("/courses/", {
-      params: { page },
+      params,
     });
     return res.data;
   },
@@ -26,14 +31,22 @@ export const academicsApi = {
     return res.data;
   },
 
-  async updateCourse(id: string, payload: Partial<CoursePayload>): Promise<Course> {
+  async updateCourse(
+    id: string,
+    payload: Partial<CoursePayload>,
+  ): Promise<Course> {
     const res = await apiClient.patch<Course>(`/courses/${id}/`, payload);
     return res.data;
   },
 
-  async getGroups(page = 1): Promise<PaginatedResponse<Group>> {
+  async getGroups(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Group>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
     const res = await apiClient.get<PaginatedResponse<Group>>("/groups/", {
-      params: { page },
+      params,
     });
     return res.data;
   },
@@ -43,15 +56,25 @@ export const academicsApi = {
     return res.data;
   },
 
-  async updateGroup(id: string, payload: Partial<GroupPayload>): Promise<Group> {
+  async updateGroup(
+    id: string,
+    payload: Partial<GroupPayload>,
+  ): Promise<Group> {
     const res = await apiClient.patch<Group>(`/groups/${id}/`, payload);
     return res.data;
   },
 
-  async getStudents(search = "", page = 1): Promise<PaginatedResponse<Student>> {
+  async getStudents(
+    search = "",
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Student>> {
     const params: Record<string, string | number> = { page };
     if (search.trim()) params.search = search.trim();
-    const res = await apiClient.get<PaginatedResponse<Student>>("/students/", { params });
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<PaginatedResponse<Student>>("/students/", {
+      params,
+    });
     return res.data;
   },
 
@@ -60,7 +83,10 @@ export const academicsApi = {
     return res.data;
   },
 
-  async updateStudent(id: string, payload: Partial<StudentPayload>): Promise<Student> {
+  async updateStudent(
+    id: string,
+    payload: Partial<StudentPayload>,
+  ): Promise<Student> {
     const res = await apiClient.patch<Student>(`/students/${id}/`, payload);
     return res.data;
   },
@@ -69,14 +95,20 @@ export const academicsApi = {
     group_id?: string;
     student_id?: string;
     status?: EnrollmentStatus;
+    branch_id?: string;
   }): Promise<PaginatedResponse<Enrollment>> {
-    const res = await apiClient.get<PaginatedResponse<Enrollment>>("/enrollments/", {
-      params: filters,
-    });
+    const res = await apiClient.get<PaginatedResponse<Enrollment>>(
+      "/enrollments/",
+      {
+        params: filters,
+      },
+    );
     return res.data;
   },
 
-  async createEnrollment(payload: EnrollmentCreatePayload): Promise<Enrollment> {
+  async createEnrollment(
+    payload: EnrollmentCreatePayload,
+  ): Promise<Enrollment> {
     const res = await apiClient.post<Enrollment>("/enrollments/", payload);
     return res.data;
   },
@@ -85,7 +117,10 @@ export const academicsApi = {
     id: string,
     payload: EnrollmentUpdatePayload,
   ): Promise<Enrollment> {
-    const res = await apiClient.patch<Enrollment>(`/enrollments/${id}/`, payload);
+    const res = await apiClient.patch<Enrollment>(
+      `/enrollments/${id}/`,
+      payload,
+    );
     return res.data;
   },
 };

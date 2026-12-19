@@ -10,10 +10,16 @@ function normalizeUser(user: UserProfile): UserProfile {
 }
 
 export const usersApi = {
-  async getStaff(page = 1): Promise<PaginatedResponse<UserProfile>> {
-    const res = await apiClient.get<PaginatedResponse<UserProfile>>("/users/staff/", {
-      params: { page },
-    });
+  async getStaff(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<UserProfile>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<PaginatedResponse<UserProfile>>(
+      "/users/staff/",
+      { params },
+    );
     return {
       ...res.data,
       results: res.data.results.map(normalizeUser),
