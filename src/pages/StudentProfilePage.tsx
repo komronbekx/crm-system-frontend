@@ -1,19 +1,25 @@
+import { AxiosError } from "axios";
 import {
   ArrowLeft,
   CalendarCheck,
   CreditCard,
   GraduationCap,
+  KeyRound,
   Phone,
   Receipt,
   Wallet,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Modal } from "@/components/ui/Modal";
+import { useAuth } from "@/context/AuthContext";
 import {
   ENROLLMENT_STATUS_LABELS,
   type EnrollmentStatus,
@@ -44,29 +50,63 @@ const ATTENDANCE_META: Record<
 
 export function StudentProfilePage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const canCreateAccount = user?.role === "director" || user?.role === "admin";
+
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<ProfileTab>("groups");
 
-  useEffect(() => {
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [creatingAccount, setCreatingAccount] = useState(false);
+
+  const loadProfile = useCallback(async () => {
     if (!id) return;
-    let cancelled = false;
     setLoading(true);
-    academicsApi
-      .getStudentProfile(id)
-      .then((data) => {
-        if (!cancelled) setProfile(data);
-      })
-      .catch(() => {
-        if (!cancelled) toast.error("O'quvchi profilini yuklashda xatolik.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+    try {
+      const data = await academicsApi.getStudentProfile(id);
+      setProfile(data);
+    } catch {
+      toast.error("O'quvchi profilini yuklashda xatolik.");
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  const handleCreateAccount = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!id || password.length < 6) {
+      toast.error("Parol kamida 6 ta belgidan iborat bo'lishi kerak.");
+      return;
+    }
+    setCreatingAccount(true);
+    try {
+      await academicsApi.createStudentAccount(id, password);
+      toast.success("O'quvchi shaxsiy kabineti yaratildi!");
+      setAccountModalOpen(false);
+      setPassword("");
+      await loadProfile();
+    } catch (err) {
+      console.error("CREATE ACCOUNT ERROR:", err);
+      const axiosErr = err as AxiosError<Record<string, string | string[]>>;
+      const data = axiosErr.response?.data;
+      const firstVal = data ? Object.values(data)[0] : undefined;
+      toast.error(
+        Array.isArray(firstVal)
+          ? String(firstVal[0])
+          : firstVal
+            ? String(firstVal)
+            : "Kabinet yaratishda xatolik.",
+      );
+    } finally {
+      setCreatingAccount(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -134,6 +174,9 @@ export function StudentProfilePage() {
               {student.branch_name && (
                 <Badge variant="default">{student.branch_name}</Badge>
               )}
+              {profile.has_account && (
+                <Badge variant="success">Kabinet faol</Badge>
+              )}
             </div>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-500">
               <Phone className="h-3.5 w-3.5" />
@@ -141,6 +184,13 @@ export function StudentProfilePage() {
             </p>
           </div>
         </div>
+
+        {canCreateAccount && !profile.has_account && (
+          <Button onClick={() => setAccountModalOpen(true)}>
+            <KeyRound className="h-4 w-4" />
+            Kabinet yaratish
+          </Button>
+        )}
       </Card>
 
       {/* KPI Summary */}
@@ -233,7 +283,7 @@ export function StudentProfilePage() {
                     <th className="px-6 py-3">O'qituvchi</th>
                     <th className="px-6 py-3">Chegirma</th>
                     <th className="px-6 py-3">Holat</th>
-                    <th className="px-6 py-3">Boshlanish</th>
+                    <th className="px-6 py-3">Boshlangan sana</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -390,6 +440,38 @@ export function StudentProfilePage() {
             ))}
         </div>
       </Card>
+
+      {/* Create Student Account Modal */}
+      <Modal
+        open={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+        title="O'quvchi kabinetini yaratish"
+        description={`Login: ${student.phone_number}`}
+      >
+        <form onSubmit={handleCreateAccount} className="space-y-4">
+          <Input
+            id="student-account-password"
+            label="Parol"
+            type="password"
+            placeholder="Kamida 6 ta belgi"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setAccountModalOpen(false)}
+            >
+              Bekor qilish
+            </Button>
+            <Button type="submit" isLoading={creatingAccount}>
+              Yaratish
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

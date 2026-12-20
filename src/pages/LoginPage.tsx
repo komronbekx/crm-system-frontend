@@ -1,5 +1,12 @@
 import { AxiosError } from "axios";
-import { CheckCircle2, Eye, EyeOff, GraduationCap, ShieldCheck, TrendingUp } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  ShieldCheck,
+  TrendingUp,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -7,12 +14,31 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
+import type { UserRole } from "@/types/auth";
 
 const FEATURES = [
-  { icon: TrendingUp, title: "Real-vaqt moliya", desc: "To'lovlar, chegirmalar va qarzdorlar bitta sahifada." },
-  { icon: CheckCircle2, title: "Tezkor davomat", desc: "O'qituvchilar uchun qulay jurnal va darslar nazorati." },
-  { icon: ShieldCheck, title: "Qat'iy rol nazorati", desc: "Har bir xodim faqat o'z vakolati doirasida ishlaydi." },
+  {
+    icon: TrendingUp,
+    title: "Real-vaqt moliya",
+    desc: "To'lovlar, chegirmalar va qarzdorlar bitta sahifada.",
+  },
+  {
+    icon: CheckCircle2,
+    title: "Tezkor davomat",
+    desc: "O'qituvchilar uchun qulay jurnal va darslar nazorati.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Qat'iy rol nazorati",
+    desc: "Har bir xodim faqat o'z vakolati doirasida ishlaydi.",
+  },
 ];
+
+function getHomePath(role: UserRole): string {
+  if (role === "teacher") return "/groups";
+  if (role === "student") return "/my-profile";
+  return "/";
+}
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -25,7 +51,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   if (user) {
-    return <Navigate to={user.role === "teacher" ? "/groups" : "/"} replace />;
+    return <Navigate to={getHomePath(user.role)} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -40,7 +66,7 @@ export function LoginPage() {
     try {
       const profile = await login(phone, password);
       toast.success(`Xush kelibsiz, ${profile.full_name}!`);
-      navigate(profile.role === "teacher" ? "/groups" : "/", { replace: true });
+      navigate(getHomePath(profile.role), { replace: true });
     } catch (err) {
       const axiosErr = err as AxiosError;
       if (axiosErr.response?.status === 429) {
@@ -65,7 +91,9 @@ export function LoginPage() {
           </div>
           <div>
             <span className="text-xl font-bold tracking-tight">EduCRM</span>
-            <p className="text-xs text-slate-400">O'quv markazlari boshqaruv tizimi</p>
+            <p className="text-xs text-slate-400">
+              O'quv markazlari boshqaruv tizimi
+            </p>
           </div>
         </div>
 
@@ -76,7 +104,8 @@ export function LoginPage() {
               <span className="text-blue-400">real vaqtda</span> boshqaring
             </h1>
             <p className="max-w-md text-sm text-slate-400">
-              Excel va daftarlardan voz keching. O'quvchilar, to'lovlar, qarzdorlik va davomat yagona tizimda.
+              Excel va daftarlardan voz keching. O'quvchilar, to'lovlar,
+              qarzdorlik va davomat yagona tizimda.
             </p>
           </div>
 
@@ -101,7 +130,9 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-slate-500">© 2026 EduCRM Platform</p>
+        <p className="relative z-10 text-xs text-slate-500">
+          © 2026 EduCRM Platform
+        </p>
       </div>
 
       <div className="flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] p-6 md:p-12">
@@ -110,8 +141,12 @@ export function LoginPage() {
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white lg:hidden">
               <GraduationCap className="h-6 w-6" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">Tizimga kirish</h2>
-            <p className="text-sm text-slate-500">Telefon raqamingiz va parolingizni kiriting</p>
+            <h2 className="text-2xl font-bold text-slate-900">
+              Tizimga kirish
+            </h2>
+            <p className="text-sm text-slate-500">
+              Telefon raqamingiz va parolingizni kiriting
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -139,11 +174,20 @@ export function LoginPage() {
                 onClick={() => setShowPassword((prev) => !prev)}
                 className="absolute right-3 top-9 text-slate-400 hover:text-slate-700"
               >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
               </button>
             </div>
 
-            <Button type="submit" size="lg" className="w-full" isLoading={submitting}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              isLoading={submitting}
+            >
               Kirish
             </Button>
           </form>

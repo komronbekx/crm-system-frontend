@@ -12,6 +12,7 @@ import { FinancePage } from "@/pages/FinancePage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { StaffPage } from "@/pages/StaffPage";
+import { StudentPortalPage } from "@/pages/StudentPortalPage";
 import { StudentProfilePage } from "@/pages/StudentProfilePage";
 import { StudentsPage } from "@/pages/StudentsPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
@@ -37,11 +38,27 @@ export default function App() {
                   <Route path="/finance" element={<FinancePage />} />
                 </Route>
 
-                <Route path="/courses" element={<CoursesPage />} />
-                <Route path="/groups" element={<GroupsPage />} />
-                <Route path="/students" element={<StudentsPage />} />
-                <Route path="/students/:id" element={<StudentProfilePage />} />
-                <Route path="/attendance" element={<AttendancePage />} />
+                <Route
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={[
+                        "director",
+                        "admin",
+                        "teacher",
+                        "accountant",
+                      ]}
+                    />
+                  }
+                >
+                  <Route path="/courses" element={<CoursesPage />} />
+                  <Route path="/groups" element={<GroupsPage />} />
+                  <Route path="/students" element={<StudentsPage />} />
+                  <Route
+                    path="/students/:id"
+                    element={<StudentProfilePage />}
+                  />
+                  <Route path="/attendance" element={<AttendancePage />} />
+                </Route>
 
                 <Route
                   element={
@@ -53,6 +70,10 @@ export default function App() {
 
                 <Route element={<ProtectedRoute allowedRoles={["director"]} />}>
                   <Route path="/branches" element={<BranchesPage />} />
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
+                  <Route path="/my-profile" element={<StudentPortalPage />} />
                 </Route>
               </Route>
             </Route>
