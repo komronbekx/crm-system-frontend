@@ -1,4 +1,9 @@
-export type UserRole = "director" | "admin" | "teacher" | "accountant";
+export type UserRole =
+  | "director"
+  | "admin"
+  | "teacher"
+  | "accountant"
+  | "student";
 
 export interface UserProfile {
   id: string;
@@ -28,4 +33,5 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: "Administrator",
   teacher: "O'qituvchi",
   accountant: "Buxgalter",
+  student: "O'quvchi",
 };

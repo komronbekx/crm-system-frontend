@@ -92,6 +92,28 @@ export const academicsApi = {
     return res.data;
   },
 
+  async getStudentProfile(studentId: string): Promise<StudentProfile> {
+    const res = await apiClient.get<StudentProfile>(
+      `/students/${studentId}/profile/`,
+    );
+    return res.data;
+  },
+
+  async getMyStudentProfile(): Promise<StudentProfile> {
+    const res = await apiClient.get<StudentProfile>("/students/me/profile/");
+    return res.data;
+  },
+
+  async createStudentAccount(
+    studentId: string,
+    password: string,
+  ): Promise<{ user_id: string; phone_number: string; full_name: string }> {
+    const res = await apiClient.post(`/students/${studentId}/account/`, {
+      password,
+    });
+    return res.data;
+  },
+
   async getEnrollments(filters?: {
     group_id?: string;
     student_id?: string;
@@ -121,12 +143,6 @@ export const academicsApi = {
     const res = await apiClient.patch<Enrollment>(
       `/enrollments/${id}/`,
       payload,
-    );
-    return res.data;
-  },
-  async getStudentProfile(studentId: string): Promise<StudentProfile> {
-    const res = await apiClient.get<StudentProfile>(
-      `/students/${studentId}/profile/`,
     );
     return res.data;
   },

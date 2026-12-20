@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  User,
   UserCog,
   Users,
   Wallet,
@@ -74,6 +75,12 @@ const NAV_ITEMS: NavItem[] = [
     roles: ["director", "admin"],
   },
   { to: "/branches", label: "Filiallar", icon: Building2, roles: ["director"] },
+  {
+    to: "/my-profile",
+    label: "Mening profilim",
+    icon: User,
+    roles: ["student"],
+  },
 ];
 
 export function AppLayout() {
