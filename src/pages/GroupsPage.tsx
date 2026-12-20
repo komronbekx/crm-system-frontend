@@ -1,5 +1,6 @@
 import { GraduationCap, Pencil, Plus } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
@@ -40,7 +41,7 @@ export function GroupsPage() {
 
       if (canEdit) {
         const [coursesRes, staffRes] = await Promise.all([
-          academicsApi.getCourses(),
+          academicsApi.getCourses(1, activeBranchId),
           usersApi.getStaff(),
         ]);
         setCourses(coursesRes.results);
@@ -157,8 +158,13 @@ export function GroupsPage() {
               <tbody className="divide-y divide-slate-100">
                 {groups.map((group) => (
                   <tr key={group.id} className="hover:bg-slate-50/60">
-                    <td className="px-6 py-4 font-semibold text-slate-900">
-                      {group.title}
+                    <td className="px-6 py-4">
+                      <Link
+                        to={`/groups/${group.id}`}
+                        className="font-semibold text-slate-900 transition-colors hover:text-blue-600 hover:underline"
+                      >
+                        {group.title}
+                      </Link>
                     </td>
                     <td className="px-6 py-4 text-slate-600">
                       {group.branch_name ?? "—"}
