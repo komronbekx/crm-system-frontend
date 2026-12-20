@@ -56,3 +56,15 @@ export interface Debtor {
   total_paid: string;
   debt: string;
 }
+export interface BulkChargePayload {
+  for_month: string;
+  description?: string;
+  group_id?: string | null;
+  branch_id?: string | null;
+}
+
+export interface BulkChargeResult {
+  for_month: string;
+  created_count: number;
+  skipped_count: number;
+}
