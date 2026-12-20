@@ -10,6 +10,7 @@ import { CoursesPage } from "@/pages/CoursesPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { FinancePage } from "@/pages/FinancePage";
 import { GroupsPage } from "@/pages/GroupsPage";
+import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { StaffPage } from "@/pages/StaffPage";
 import { StudentPortalPage } from "@/pages/StudentPortalPage";
@@ -65,6 +66,7 @@ export default function App() {
                     <ProtectedRoute allowedRoles={["director", "admin"]} />
                   }
                 >
+                  <Route path="/leads" element={<LeadsPage />} />
                   <Route path="/staff" element={<StaffPage />} />
                 </Route>
 

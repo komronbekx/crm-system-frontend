@@ -11,6 +11,7 @@ import {
   Menu,
   User,
   UserCog,
+  UserPlus,
   Users,
   Wallet,
   X,
@@ -37,6 +38,12 @@ const NAV_ITEMS: NavItem[] = [
     label: "Dashboard",
     icon: LayoutDashboard,
     roles: ["director", "admin", "accountant"],
+  },
+  {
+    to: "/leads",
+    label: "Lidlar",
+    icon: UserPlus,
+    roles: ["director", "admin"],
   },
   {
     to: "/courses",
