@@ -8,7 +8,14 @@ import {
   Search,
   Wallet,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
@@ -146,6 +153,14 @@ export function FinancePage() {
     return () => clearTimeout(timer);
   }, [loadAll]);
 
+  const enrollmentMap = useMemo(() => {
+    const map: Record<string, { student_id: string; group_id: string }> = {};
+    for (const enr of enrollments) {
+      map[enr.id] = { student_id: enr.student_id, group_id: enr.group_id };
+    }
+    return map;
+  }, [enrollments]);
+
   const openPaymentModal = (enrollmentId = "", suggestedAmount = "") => {
     setPayEnrollmentId(enrollmentId || enrollments[0]?.id || "");
     setPayAmount(suggestedAmount);
@@ -260,6 +275,36 @@ export function FinancePage() {
     } finally {
       setSubmittingBulk(false);
     }
+  };
+
+  const renderStudentName = (enrollmentId: string, name: string) => {
+    const info = enrollmentMap[enrollmentId];
+    if (!info) {
+      return <span className="font-semibold text-slate-900">{name}</span>;
+    }
+    return (
+      <Link
+        to={`/students/${info.student_id}`}
+        className="font-semibold text-slate-900 transition-colors hover:text-blue-600"
+      >
+        {name}
+      </Link>
+    );
+  };
+
+  const renderGroupName = (enrollmentId: string, title: string) => {
+    const info = enrollmentMap[enrollmentId];
+    if (!info) {
+      return <span>{title}</span>;
+    }
+    return (
+      <Link
+        to={`/groups/${info.group_id}`}
+        className="transition-colors hover:text-blue-600"
+      >
+        {title}
+      </Link>
+    );
   };
 
   return (
@@ -398,15 +443,15 @@ export function FinancePage() {
                   {debtors.map((d) => (
                     <tr key={d.enrollment_id} className="hover:bg-slate-50/60">
                       <td className="px-6 py-4">
-                        <div className="font-semibold text-slate-900">
-                          {d.student_name}
+                        <div>
+                          {renderStudentName(d.enrollment_id, d.student_name)}
                         </div>
                         <div className="text-xs text-slate-500">
                           {d.phone_number}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-slate-600">
-                        {d.group_title}
+                        {renderGroupName(d.enrollment_id, d.group_title)}
                       </td>
                       <td className="px-6 py-4 text-slate-600">
                         {formatMoney(d.total_charged)}
@@ -464,11 +509,11 @@ export function FinancePage() {
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/60">
                         <td className="px-6 py-4">
-                          <div className="font-semibold text-slate-900">
-                            {p.student_name}
+                          <div>
+                            {renderStudentName(p.enrollment_id, p.student_name)}
                           </div>
                           <div className="text-xs text-slate-500">
-                            {p.group_title}
+                            {renderGroupName(p.enrollment_id, p.group_title)}
                           </div>
                         </td>
                         <td className="px-6 py-4 font-semibold text-slate-900">
@@ -528,11 +573,11 @@ export function FinancePage() {
                 {charges.map((c) => (
                   <tr key={c.id} className="hover:bg-slate-50/60">
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-slate-900">
-                        {c.student_name}
+                      <div>
+                        {renderStudentName(c.enrollment_id, c.student_name)}
                       </div>
                       <div className="text-xs text-slate-500">
-                        {c.group_title}
+                        {renderGroupName(c.enrollment_id, c.group_title)}
                       </div>
                     </td>
                     <td className="px-6 py-4 font-medium text-slate-700">

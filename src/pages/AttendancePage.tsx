@@ -1,18 +1,32 @@
 import { AxiosError } from "axios";
 import {
   Calendar,
+  CalendarDays,
+  CheckCheck,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  List,
   Plus,
   Save,
+  Search,
   Users,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { attendanceApi } from "@/api/attendance.api";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -22,12 +36,70 @@ import { useBranch } from "@/context/BranchContext";
 import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
 
-function getLocalToday(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+type ViewMode = "list" | "week";
+
+const WEEK_DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+const UZ_MONTHS_SHORT = [
+  "Yan",
+  "Fev",
+  "Mar",
+  "Apr",
+  "May",
+  "Iyn",
+  "Iyl",
+  "Avg",
+  "Sen",
+  "Okt",
+  "Noy",
+  "Dek",
+];
+
+function toISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function getLocalToday(): string {
+  return toISODate(new Date());
+}
+
+function formatUzDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return `${d} ${UZ_MONTHS_SHORT[m - 1]}, ${y}`;
+}
+
+function getMonday(date: Date): Date {
+  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const day = copy.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  copy.setDate(copy.getDate() + diff);
+  return copy;
+}
+
+function addDays(date: Date, days: number): Date {
+  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  copy.setDate(copy.getDate() + days);
+  return copy;
+}
+
+function formatWeekRange(monday: Date): string {
+  const sunday = addDays(monday, 6);
+  const startPart = `${monday.getDate()} ${UZ_MONTHS_SHORT[monday.getMonth()]}`;
+  const endPart = `${sunday.getDate()} ${UZ_MONTHS_SHORT[sunday.getMonth()]}, ${sunday.getFullYear()}`;
+  return `${startPart} – ${endPart}`;
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 function extractErrorMessage(err: unknown, fallback: string): string {
@@ -47,6 +119,15 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return data ? format(data) : fallback;
 }
 
+const STATUS_META: Record<
+  AttendanceStatus,
+  { label: string; badge: "success" | "warning" | "danger" }
+> = {
+  present: { label: "Keldi", badge: "success" },
+  absent_excused: { label: "Sababli", badge: "warning" },
+  absent_unexcused: { label: "Sababsiz", badge: "danger" },
+};
+
 export function AttendancePage() {
   const { user } = useAuth();
   const { activeBranchId, activeBranch } = useBranch();
@@ -56,9 +137,13 @@ export function AttendancePage() {
     user?.role === "teacher";
   const isTeacher = user?.role === "teacher";
 
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [weekStart, setWeekStart] = useState<Date>(() => getMonday(new Date()));
+
   const [groups, setGroups] = useState<Group[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [groupFilter, setGroupFilter] = useState("");
+  const [studentSearch, setStudentSearch] = useState("");
   const [loadingLessons, setLoadingLessons] = useState(true);
 
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
@@ -66,6 +151,7 @@ export function AttendancePage() {
   const [statusMap, setStatusMap] = useState<Record<string, AttendanceStatus>>(
     {},
   );
+  const [isDirty, setIsDirty] = useState(false);
   const [loadingAttendance, setLoadingAttendance] = useState(false);
   const [savingAttendance, setSavingAttendance] = useState(false);
 
@@ -84,7 +170,6 @@ export function AttendancePage() {
     selectedLesson.lesson_date !== todayStr;
   const canEditSelectedLesson = canEdit && !isLockedForTeacher;
 
-  // Filial o'zgarganda guruh filtrini tozalash
   useEffect(() => {
     setGroupFilter("");
   }, [activeBranchId]);
@@ -121,6 +206,8 @@ export function AttendancePage() {
 
   const loadAttendanceForLesson = useCallback(async (lesson: Lesson) => {
     setLoadingAttendance(true);
+    setStudentSearch("");
+    setIsDirty(false);
     try {
       const [enrollmentsRes, records] = await Promise.all([
         academicsApi.getEnrollments({
@@ -152,12 +239,91 @@ export function AttendancePage() {
     } else {
       setEnrollments([]);
       setStatusMap({});
+      setIsDirty(false);
     }
   }, [selectedLesson, loadAttendanceForLesson]);
 
-  const openLessonModal = () => {
+  // Group lessons by date for the left sidebar journal
+  const groupedLessons = useMemo(() => {
+    const groupsMap: Record<string, Lesson[]> = {};
+    for (const lesson of lessons) {
+      if (!groupsMap[lesson.lesson_date]) {
+        groupsMap[lesson.lesson_date] = [];
+      }
+      groupsMap[lesson.lesson_date].push(lesson);
+    }
+    return Object.entries(groupsMap).sort(([a], [b]) => b.localeCompare(a));
+  }, [lessons]);
+
+  // Weekly grid helpers
+  const weekDays = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const d = addDays(weekStart, i);
+        return {
+          label: WEEK_DAYS[i],
+          iso: toISODate(d),
+          dayNum: d.getDate(),
+        };
+      }),
+    [weekStart],
+  );
+
+  const lessonsByDate = useMemo(() => {
+    const map: Record<string, Lesson[]> = {};
+    for (const lesson of lessons) {
+      if (!map[lesson.lesson_date]) {
+        map[lesson.lesson_date] = [];
+      }
+      map[lesson.lesson_date].push(lesson);
+    }
+    for (const key of Object.keys(map)) {
+      map[key].sort((a, b) => a.start_time.localeCompare(b.start_time));
+    }
+    return map;
+  }, [lessons]);
+
+  // Filtered students & live stats for selected lesson
+  const filteredEnrollments = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    if (!q) return enrollments;
+    return enrollments.filter((enr) =>
+      enr.student_name.toLowerCase().includes(q),
+    );
+  }, [enrollments, studentSearch]);
+
+  const stats = useMemo(() => {
+    let present = 0;
+    let excused = 0;
+    let unexcused = 0;
+    for (const enr of enrollments) {
+      const s = statusMap[enr.student_id] ?? "present";
+      if (s === "present") present += 1;
+      else if (s === "absent_excused") excused += 1;
+      else unexcused += 1;
+    }
+    const total = enrollments.length;
+    const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+    return { total, present, excused, unexcused, rate };
+  }, [enrollments, statusMap]);
+
+  const setStudentStatus = (studentId: string, status: AttendanceStatus) => {
+    setStatusMap((prev) => ({ ...prev, [studentId]: status }));
+    setIsDirty(true);
+  };
+
+  const handleMarkAllPresent = () => {
+    const next: Record<string, AttendanceStatus> = {};
+    for (const enr of enrollments) {
+      next[enr.student_id] = "present";
+    }
+    setStatusMap(next);
+    setIsDirty(true);
+  };
+
+  const openLessonModal = (prefillDate?: string) => {
     setLessonGroupId(groupFilter || groups[0]?.id || "");
-    setLessonDate(getLocalToday());
+    setLessonDate(prefillDate ?? getLocalToday());
     setStartTime("14:00");
     setEndTime("16:00");
     setLessonModalOpen(true);
@@ -201,6 +367,7 @@ export function AttendancePage() {
         status: statusMap[enr.student_id] ?? "present",
       }));
       await attendanceApi.saveLessonAttendance(selectedLesson.id, { items });
+      setIsDirty(false);
       toast.success("Davomat muvaffaqiyatli saqlandi!");
     } catch (err) {
       toast.error(extractErrorMessage(err, "Davomatni saqlashda xatolik."));
@@ -209,25 +376,58 @@ export function AttendancePage() {
     }
   };
 
+  const handleSelectFromCalendar = (lesson: Lesson) => {
+    setSelectedLesson(lesson);
+    setViewMode("list");
+  };
+
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Davomat
+            Davomat jurnali
           </h2>
           <p className="text-sm text-slate-500">
             {activeBranch
-              ? `${activeBranch.name} filiali bo'yicha darslar va davomat`
-              : "Darslarni yaratish va o'quvchilar davomatini belgilash"}
+              ? `${activeBranch.name} — darslar va kunlik yo'qlama`
+              : "Barcha filiallar bo'yicha darslar, haftalik jadval va yo'qlama"}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === "list"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              Jurnal
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("week")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === "week"
+                  ? "bg-blue-600 text-white shadow-xs"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <CalendarDays className="h-3.5 w-3.5" />
+              Haftalik jadval
+            </button>
+          </div>
+
           <select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600"
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-600"
           >
             <option value="">Barcha guruhlar</option>
             {groups.map((g) => (
@@ -238,7 +438,7 @@ export function AttendancePage() {
           </select>
 
           {canEdit && (
-            <Button onClick={openLessonModal}>
+            <Button onClick={() => openLessonModal()}>
               <Plus className="h-4 w-4" />
               Yangi dars
             </Button>
@@ -246,199 +446,516 @@ export function AttendancePage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Lessons List */}
-        <Card className="p-4 lg:col-span-4">
-          <h3 className="mb-3 px-2 text-sm font-semibold text-slate-700">
-            Darslar ({lessons.length})
-          </h3>
+      {viewMode === "week" ? (
+        <Card className="p-4 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-bold text-slate-900">
+              {formatWeekRange(weekStart)}
+            </h3>
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setWeekStart((prev) => addDays(prev, -7))}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setWeekStart(getMonday(new Date()))}
+              >
+                Bugun
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setWeekStart((prev) => addDays(prev, 7))}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
           {loadingLessons ? (
-            <div className="space-y-2.5">
-              {Array.from({ length: 4 }).map((_, i) => (
+            <div className="grid gap-3 md:grid-cols-7">
+              {Array.from({ length: 7 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-14 animate-pulse rounded-xl bg-slate-100"
+                  className="h-52 animate-pulse rounded-xl bg-slate-100"
                 />
               ))}
             </div>
-          ) : lessons.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-center">
-              <Calendar className="h-9 w-9 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">
-                Hozircha darslar yo'q.
-              </p>
-            </div>
           ) : (
-            <div className="space-y-2">
-              {lessons.map((lesson) => {
-                const isSelected = selectedLesson?.id === lesson.id;
+            <div className="grid gap-3 md:grid-cols-7">
+              {weekDays.map((day) => {
+                const isToday = day.iso === todayStr;
+                const dayLessons = lessonsByDate[day.iso] ?? [];
                 return (
-                  <button
-                    key={lesson.id}
-                    type="button"
-                    onClick={() => setSelectedLesson(lesson)}
-                    className={`w-full rounded-xl border p-3 text-left transition-colors ${
-                      isSelected
-                        ? "border-blue-600 bg-blue-50/70"
-                        : "border-slate-100 bg-white hover:bg-slate-50"
+                  <div
+                    key={day.iso}
+                    className={`flex min-h-52 flex-col rounded-xl border p-2.5 transition-colors ${
+                      isToday
+                        ? "border-blue-500 bg-blue-50/40"
+                        : "border-slate-200 bg-slate-50/60"
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-900">
-                        {lesson.group_title}
-                      </span>
-                      <span className="text-xs font-medium text-slate-500">
-                        {lesson.lesson_date}
-                      </span>
+                    <div className="mb-2 flex items-center justify-between border-b border-slate-200/70 pb-2">
+                      <div>
+                        <p
+                          className={`text-xs font-semibold ${
+                            isToday ? "text-blue-700" : "text-slate-500"
+                          }`}
+                        >
+                          {day.label}
+                        </p>
+                        <p
+                          className={`text-base font-bold ${
+                            isToday ? "text-blue-700" : "text-slate-900"
+                          }`}
+                        >
+                          {day.dayNum}
+                        </p>
+                      </div>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          title="Shu kunga dars qo'shish"
+                          onClick={() => openLessonModal(day.iso)}
+                          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white hover:text-blue-600"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {lesson.start_time.slice(0, 5)} –{" "}
-                      {lesson.end_time.slice(0, 5)}
-                    </p>
-                  </button>
+
+                    <div className="flex-1 space-y-2">
+                      {dayLessons.length === 0 ? (
+                        <p className="py-6 text-center text-[11px] text-slate-400">
+                          Dars yo'q
+                        </p>
+                      ) : (
+                        dayLessons.map((lesson) => (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            onClick={() => handleSelectFromCalendar(lesson)}
+                            className="w-full rounded-lg border border-blue-100 border-l-4 border-l-blue-600 bg-white p-2 text-left shadow-xs transition-all hover:shadow-sm"
+                          >
+                            <p className="truncate text-xs font-semibold text-slate-900">
+                              {lesson.group_title}
+                            </p>
+                            <p className="mt-0.5 text-[11px] font-medium text-blue-600">
+                              {lesson.start_time.slice(0, 5)}–
+                              {lesson.end_time.slice(0, 5)}
+                            </p>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
           )}
         </Card>
-
-        {/* Attendance Sheet */}
-        <Card className="overflow-hidden lg:col-span-8">
-          {!selectedLesson ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Users className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">
-                Davomat belgilash uchun chapdan darsni tanlang yoki yangi dars
-                yarating.
-              </p>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Left: Date-grouped Lesson Selector */}
+          <Card className="flex flex-col overflow-hidden lg:col-span-4 xl:col-span-3">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                Darslar tarixi
+              </span>
+              <Badge variant="info">{lessons.length}</Badge>
             </div>
-          ) : (
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
-                <div>
-                  <h3 className="font-semibold text-slate-900">
-                    {selectedLesson.group_title} — {selectedLesson.lesson_date}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Vaqt: {selectedLesson.start_time.slice(0, 5)} –{" "}
-                    {selectedLesson.end_time.slice(0, 5)}
-                  </p>
-                  {isLockedForTeacher && (
-                    <p className="mt-1 text-xs font-medium text-amber-600">
-                      O'tgan yoki kelajakdagi dars davomatini faqat
-                      Direktor/Admin o'zgartirishi mumkin.
-                    </p>
-                  )}
-                </div>
 
-                {canEditSelectedLesson && enrollments.length > 0 && (
-                  <Button
-                    onClick={handleSaveAttendance}
-                    isLoading={savingAttendance}
-                  >
-                    <Save className="h-4 w-4" />
-                    Davomatni saqlash
-                  </Button>
-                )}
-              </div>
-
-              {loadingAttendance ? (
-                <div className="space-y-3 p-6">
-                  {Array.from({ length: 4 }).map((_, i) => (
+            <div className="max-h-[600px] overflow-y-auto p-3">
+              {loadingLessons ? (
+                <div className="space-y-2.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className="h-12 animate-pulse rounded-lg bg-slate-100"
+                      className="h-14 animate-pulse rounded-xl bg-slate-100"
                     />
                   ))}
                 </div>
-              ) : enrollments.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center">
-                  <Users className="h-10 w-10 text-slate-300" />
+              ) : groupedLessons.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <Calendar className="h-9 w-9 text-slate-300" />
                   <p className="mt-2 text-sm text-slate-500">
-                    Ushbu guruhda faol o'quvchilar mavjud emas.
+                    Hozircha darslar yo'q.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
-                  {enrollments.map((enr) => {
-                    const currentStatus =
-                      statusMap[enr.student_id] ?? "present";
-                    return (
-                      <div
-                        key={enr.id}
-                        className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <span className="font-medium text-slate-900">
-                          {enr.student_name}
+                <div className="space-y-4">
+                  {groupedLessons.map(([dateKey, dayLessons]) => (
+                    <div key={dateKey} className="space-y-1.5">
+                      <div className="flex items-center justify-between px-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                          {dateKey === todayStr
+                            ? "Bugun"
+                            : formatUzDate(dateKey)}
                         </span>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={!canEditSelectedLesson}
-                            onClick={() =>
-                              setStatusMap((prev) => ({
-                                ...prev,
-                                [enr.student_id]: "present",
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                              currentStatus === "present"
-                                ? "border-emerald-600 bg-emerald-50 text-emerald-700"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Keldi
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={!canEditSelectedLesson}
-                            onClick={() =>
-                              setStatusMap((prev) => ({
-                                ...prev,
-                                [enr.student_id]: "absent_excused",
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                              currentStatus === "absent_excused"
-                                ? "border-amber-500 bg-amber-50 text-amber-700"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                          >
-                            <Clock className="h-3.5 w-3.5" />
-                            Sababli
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={!canEditSelectedLesson}
-                            onClick={() =>
-                              setStatusMap((prev) => ({
-                                ...prev,
-                                [enr.student_id]: "absent_unexcused",
-                              }))
-                            }
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                              currentStatus === "absent_unexcused"
-                                ? "border-rose-500 bg-rose-50 text-rose-700"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                          >
-                            <XCircle className="h-3.5 w-3.5" />
-                            Sababsiz
-                          </button>
-                        </div>
+                        <span className="text-[11px] text-slate-400">
+                          {dayLessons.length} ta
+                        </span>
                       </div>
-                    );
-                  })}
+
+                      <div className="space-y-1.5">
+                        {dayLessons.map((lesson) => {
+                          const isSelected = selectedLesson?.id === lesson.id;
+                          return (
+                            <button
+                              key={lesson.id}
+                              type="button"
+                              onClick={() => setSelectedLesson(lesson)}
+                              className={`relative w-full rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                                isSelected
+                                  ? "border-blue-200 bg-blue-50/90 shadow-xs"
+                                  : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
+                              }`}
+                            >
+                              {isSelected && (
+                                <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-blue-600" />
+                              )}
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`truncate text-sm font-semibold ${
+                                    isSelected
+                                      ? "text-blue-700"
+                                      : "text-slate-900"
+                                  }`}
+                                >
+                                  {lesson.group_title}
+                                </span>
+                                <span
+                                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
+                                    isSelected
+                                      ? "bg-blue-100 text-blue-700"
+                                      : "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {lesson.start_time.slice(0, 5)}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-[11px] text-slate-500">
+                                {lesson.start_time.slice(0, 5)} –{" "}
+                                {lesson.end_time.slice(0, 5)}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
-          )}
-        </Card>
-      </div>
+          </Card>
+
+          {/* Right: HEMIS / Najot Ta'lim Style Journal */}
+          <div className="space-y-4 lg:col-span-8 xl:col-span-9">
+            {!selectedLesson ? (
+              <Card className="flex flex-col items-center justify-center py-24 text-center">
+                <Users className="h-12 w-12 text-slate-300" />
+                <p className="mt-3 text-sm font-medium text-slate-600">
+                  Chapdan darsni tanlang yoki yangi dars yarating
+                </p>
+              </Card>
+            ) : (
+              <>
+                {/* Live Lesson KPI Bar */}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Card className="flex items-center justify-between p-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500">
+                        Jami o'quvchi
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-slate-900">
+                        {stats.total}
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+                      <Users className="h-4 w-4" />
+                    </div>
+                  </Card>
+
+                  <Card className="flex items-center justify-between p-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500">
+                        Keldi ({stats.rate}%)
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-emerald-600">
+                        {stats.present}
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </div>
+                  </Card>
+
+                  <Card className="flex items-center justify-between p-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500">
+                        Sababli
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-amber-600">
+                        {stats.excused}
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                      <Clock className="h-4 w-4" />
+                    </div>
+                  </Card>
+
+                  <Card className="flex items-center justify-between p-4">
+                    <div>
+                      <p className="text-xs font-medium text-slate-500">
+                        Sababsiz
+                      </p>
+                      <p className="mt-1 text-xl font-bold text-rose-600">
+                        {stats.unexcused}
+                      </p>
+                    </div>
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                      <XCircle className="h-4 w-4" />
+                    </div>
+                  </Card>
+                </div>
+
+                {/* Journal Table Card */}
+                <Card className="overflow-hidden">
+                  {/* Toolbar */}
+                  <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          to={`/groups/${selectedLesson.group_id}`}
+                          className="text-lg font-bold text-slate-900 transition-colors hover:text-blue-600"
+                        >
+                          {selectedLesson.group_title}
+                        </Link>
+                        <Badge variant="info">
+                          {formatUzDate(selectedLesson.lesson_date)}
+                        </Badge>
+                        <Badge variant="neutral">
+                          {selectedLesson.start_time.slice(0, 5)} –{" "}
+                          {selectedLesson.end_time.slice(0, 5)}
+                        </Badge>
+                      </div>
+                      {isLockedForTeacher && (
+                        <p className="mt-1 text-xs font-medium text-amber-600">
+                          O'tgan yoki kelajakdagi dars davomatini faqat
+                          Direktor/Admin o'zgartirishi mumkin.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canEditSelectedLesson && enrollments.length > 0 && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={handleMarkAllPresent}
+                          >
+                            <CheckCheck className="h-4 w-4 text-emerald-600" />
+                            Barchasi keldi
+                          </Button>
+                          <Button
+                            size="sm"
+                            onClick={handleSaveAttendance}
+                            isLoading={savingAttendance}
+                          >
+                            <Save className="h-4 w-4" />
+                            Saqlash
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Progress strip + Search */}
+                  {enrollments.length > 0 && (
+                    <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-1 items-center gap-3">
+                        <div className="h-2 max-w-xs flex-1 overflow-hidden rounded-full bg-slate-100">
+                          <div
+                            className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                            style={{ width: `${stats.rate}%` }}
+                          />
+                        </div>
+                        <span className="text-xs font-semibold text-slate-600">
+                          {stats.rate}% davomat
+                        </span>
+                        {isDirty && (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                            Saqlanmagan o'zgarishlar
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="relative">
+                        <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                        <input
+                          type="text"
+                          value={studentSearch}
+                          onChange={(e) => setStudentSearch(e.target.value)}
+                          placeholder="O'quvchi qidirish..."
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-blue-600 sm:w-52"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Table */}
+                  {loadingAttendance ? (
+                    <div className="space-y-3 p-6">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="h-12 animate-pulse rounded-lg bg-slate-100"
+                        />
+                      ))}
+                    </div>
+                  ) : enrollments.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center py-16 text-center">
+                      <Users className="h-10 w-10 text-slate-300" />
+                      <p className="mt-2 text-sm text-slate-500">
+                        Ushbu guruhda faol o'quvchilar mavjud emas.
+                      </p>
+                    </div>
+                  ) : filteredEnrollments.length === 0 ? (
+                    <div className="py-12 text-center text-sm text-slate-500">
+                      Qidiruv bo'yicha o'quvchi topilmadi.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-100 text-xs font-semibold text-slate-500">
+                            <th className="w-12 px-6 py-3">#</th>
+                            <th className="px-4 py-3">O'quvchi</th>
+                            <th className="hidden px-4 py-3 sm:table-cell">
+                              Holat
+                            </th>
+                            <th className="px-6 py-3 text-right">Yo'qlama</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredEnrollments.map((enr, index) => {
+                            const currentStatus =
+                              statusMap[enr.student_id] ?? "present";
+                            const meta = STATUS_META[currentStatus];
+                            return (
+                              <tr
+                                key={enr.id}
+                                className="transition-colors hover:bg-slate-50/70"
+                              >
+                                <td className="px-6 py-3.5 text-xs font-medium text-slate-400">
+                                  {index + 1}
+                                </td>
+                                <td className="px-4 py-3.5">
+                                  <Link
+                                    to={`/students/${enr.student_id}`}
+                                    className="group flex items-center gap-3"
+                                  >
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
+                                      {getInitials(enr.student_name)}
+                                    </div>
+                                    <span className="font-semibold text-slate-900 transition-colors group-hover:text-blue-600">
+                                      {enr.student_name}
+                                    </span>
+                                  </Link>
+                                </td>
+                                <td className="hidden px-4 py-3.5 sm:table-cell">
+                                  <Badge variant={meta.badge}>
+                                    {meta.label}
+                                  </Badge>
+                                </td>
+                                <td className="px-6 py-3.5">
+                                  <div className="flex justify-end">
+                                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                                      <button
+                                        type="button"
+                                        disabled={!canEditSelectedLesson}
+                                        onClick={() =>
+                                          setStudentStatus(
+                                            enr.student_id,
+                                            "present",
+                                          )
+                                        }
+                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                                          currentStatus === "present"
+                                            ? "bg-emerald-600 text-white shadow-xs"
+                                            : "text-slate-600 hover:text-emerald-700"
+                                        }`}
+                                      >
+                                        <CheckCircle2 className="h-3.5 w-3.5" />
+                                        <span className="hidden md:inline">
+                                          Keldi
+                                        </span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        disabled={!canEditSelectedLesson}
+                                        onClick={() =>
+                                          setStudentStatus(
+                                            enr.student_id,
+                                            "absent_excused",
+                                          )
+                                        }
+                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                                          currentStatus === "absent_excused"
+                                            ? "bg-amber-500 text-white shadow-xs"
+                                            : "text-slate-600 hover:text-amber-700"
+                                        }`}
+                                      >
+                                        <Clock className="h-3.5 w-3.5" />
+                                        <span className="hidden md:inline">
+                                          Sababli
+                                        </span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        disabled={!canEditSelectedLesson}
+                                        onClick={() =>
+                                          setStudentStatus(
+                                            enr.student_id,
+                                            "absent_unexcused",
+                                          )
+                                        }
+                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                                          currentStatus === "absent_unexcused"
+                                            ? "bg-rose-600 text-white shadow-xs"
+                                            : "text-slate-600 hover:text-rose-700"
+                                        }`}
+                                      >
+                                        <XCircle className="h-3.5 w-3.5" />
+                                        <span className="hidden md:inline">
+                                          Sababsiz
+                                        </span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </Card>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Create Lesson Modal */}
       <Modal
