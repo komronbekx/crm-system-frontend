@@ -20,6 +20,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
+import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
@@ -387,6 +388,7 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            <GlobalSearch />
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-none">
                 {user.full_name}
