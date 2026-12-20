@@ -12,6 +12,7 @@ import type {
   StudentPayload,
 } from "@/types/academics";
 import type { PaginatedResponse } from "@/types/auth";
+import type { StudentProfile } from "@/types/studentProfile";
 
 export const academicsApi = {
   async getCourses(
@@ -120,6 +121,12 @@ export const academicsApi = {
     const res = await apiClient.patch<Enrollment>(
       `/enrollments/${id}/`,
       payload,
+    );
+    return res.data;
+  },
+  async getStudentProfile(studentId: string): Promise<StudentProfile> {
+    const res = await apiClient.get<StudentProfile>(
+      `/students/${studentId}/profile/`,
     );
     return res.data;
   },

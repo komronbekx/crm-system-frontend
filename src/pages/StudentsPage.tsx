@@ -1,6 +1,7 @@
 import { AxiosError } from "axios";
 import { Pencil, Plus, Search, UserPlus, Users } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
@@ -256,8 +257,13 @@ export function StudentsPage() {
                   );
                   return (
                     <tr key={student.id} className="hover:bg-slate-50/60">
-                      <td className="px-6 py-4 font-semibold text-slate-900">
-                        {student.full_name}
+                      <td className="px-6 py-4">
+                        <Link
+                          to={`/students/${student.id}`}
+                          className="font-semibold text-slate-900 transition-colors hover:text-blue-600 hover:underline"
+                        >
+                          {student.full_name}
+                        </Link>
                       </td>
                       <td className="px-6 py-4 text-slate-600">
                         {student.phone_number}

@@ -12,6 +12,7 @@ import { FinancePage } from "@/pages/FinancePage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { StaffPage } from "@/pages/StaffPage";
+import { StudentProfilePage } from "@/pages/StudentProfilePage";
 import { StudentsPage } from "@/pages/StudentsPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 
@@ -39,6 +40,7 @@ export default function App() {
                 <Route path="/courses" element={<CoursesPage />} />
                 <Route path="/groups" element={<GroupsPage />} />
                 <Route path="/students" element={<StudentsPage />} />
+                <Route path="/students/:id" element={<StudentProfilePage />} />
                 <Route path="/attendance" element={<AttendancePage />} />
 
                 <Route
