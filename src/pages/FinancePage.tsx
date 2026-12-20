@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { financeApi } from "@/api/finance.api";
+import { ExpensesTab } from "@/components/finance/ExpensesTab";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -36,7 +37,7 @@ import {
   type PaymentMethod,
 } from "@/types/finance";
 
-type FinanceTab = "debtors" | "payments" | "charges";
+type FinanceTab = "debtors" | "payments" | "charges" | "expenses";
 
 function formatMoney(value: string | number): string {
   const num = Number(value || 0);
@@ -316,7 +317,7 @@ export function FinancePage() {
           </h2>
           <p className="text-sm text-slate-500">
             {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            qarzdorlar, to'lovlar va oylik hisob-kitoblar
+            qarzdorlar, to'lovlar, xarajatlar va sof foyda
           </p>
         </div>
 
@@ -340,7 +341,7 @@ export function FinancePage() {
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1">
           <button
             type="button"
             onClick={() => setActiveTab("debtors")}
@@ -374,6 +375,17 @@ export function FinancePage() {
           >
             Oylik hisoblar ({charges.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("expenses")}
+            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              activeTab === "expenses"
+                ? "bg-blue-600 text-white"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Xarajatlar
+          </button>
         </div>
 
         {activeTab === "debtors" && (
@@ -406,87 +418,165 @@ export function FinancePage() {
       </div>
 
       {/* Content */}
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          {loading ? (
-            <div className="space-y-3 p-6">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-12 animate-pulse rounded-lg bg-slate-100"
-                />
-              ))}
-            </div>
-          ) : activeTab === "debtors" ? (
-            debtors.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 text-center">
-                <Wallet className="h-10 w-10 text-slate-300" />
-                <p className="mt-2 text-sm text-slate-500">
-                  Qarzdorlar topilmadi.
-                </p>
+      {activeTab === "expenses" ? (
+        <ExpensesTab />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            {loading ? (
+              <div className="space-y-3 p-6">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-12 animate-pulse rounded-lg bg-slate-100"
+                  />
+                ))}
               </div>
-            ) : (
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
-                    <th className="px-6 py-3.5">O'quvchi</th>
-                    <th className="px-6 py-3.5">Guruh</th>
-                    <th className="px-6 py-3.5">Hisoblangan</th>
-                    <th className="px-6 py-3.5">To'langan</th>
-                    <th className="px-6 py-3.5">Qarz</th>
-                    {canEdit && (
-                      <th className="px-6 py-3.5 text-right">Amal</th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {debtors.map((d) => (
-                    <tr key={d.enrollment_id} className="hover:bg-slate-50/60">
-                      <td className="px-6 py-4">
-                        <div>
-                          {renderStudentName(d.enrollment_id, d.student_name)}
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          {d.phone_number}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-slate-600">
-                        {renderGroupName(d.enrollment_id, d.group_title)}
-                      </td>
-                      <td className="px-6 py-4 text-slate-600">
-                        {formatMoney(d.total_charged)}
-                      </td>
-                      <td className="px-6 py-4 text-emerald-600">
-                        {formatMoney(d.total_paid)}
-                      </td>
-                      <td className="px-6 py-4 font-semibold text-rose-600">
-                        {formatMoney(d.debt)}
-                      </td>
+            ) : activeTab === "debtors" ? (
+              debtors.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                  <Wallet className="h-10 w-10 text-slate-300" />
+                  <p className="mt-2 text-sm text-slate-500">
+                    Qarzdorlar topilmadi.
+                  </p>
+                </div>
+              ) : (
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                      <th className="px-6 py-3.5">O'quvchi</th>
+                      <th className="px-6 py-3.5">Guruh</th>
+                      <th className="px-6 py-3.5">Hisoblangan</th>
+                      <th className="px-6 py-3.5">To'langan</th>
+                      <th className="px-6 py-3.5">Qarz</th>
                       {canEdit && (
-                        <td className="px-6 py-4 text-right">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              openPaymentModal(d.enrollment_id, d.debt)
-                            }
-                          >
-                            <CreditCard className="h-3.5 w-3.5" />
-                            To'lov qilish
-                          </Button>
-                        </td>
+                        <th className="px-6 py-3.5 text-right">Amal</th>
                       )}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )
-          ) : activeTab === "payments" ? (
-            payments.length === 0 ? (
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {debtors.map((d) => (
+                      <tr
+                        key={d.enrollment_id}
+                        className="hover:bg-slate-50/60"
+                      >
+                        <td className="px-6 py-4">
+                          <div>
+                            {renderStudentName(d.enrollment_id, d.student_name)}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {d.phone_number}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-slate-600">
+                          {renderGroupName(d.enrollment_id, d.group_title)}
+                        </td>
+                        <td className="px-6 py-4 text-slate-600">
+                          {formatMoney(d.total_charged)}
+                        </td>
+                        <td className="px-6 py-4 text-emerald-600">
+                          {formatMoney(d.total_paid)}
+                        </td>
+                        <td className="px-6 py-4 font-semibold text-rose-600">
+                          {formatMoney(d.debt)}
+                        </td>
+                        {canEdit && (
+                          <td className="px-6 py-4 text-right">
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() =>
+                                openPaymentModal(d.enrollment_id, d.debt)
+                              }
+                            >
+                              <CreditCard className="h-3.5 w-3.5" />
+                              To'lov qilish
+                            </Button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )
+            ) : activeTab === "payments" ? (
+              payments.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                  <CreditCard className="h-10 w-10 text-slate-300" />
+                  <p className="mt-2 text-sm text-slate-500">
+                    Hozircha to'lovlar yo'q.
+                  </p>
+                </div>
+              ) : (
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                      <th className="px-6 py-3.5">O'quvchi / Guruh</th>
+                      <th className="px-6 py-3.5">Summa</th>
+                      <th className="px-6 py-3.5">Usul</th>
+                      <th className="px-6 py-3.5">Holat</th>
+                      <th className="px-6 py-3.5">Sana</th>
+                      {canEdit && (
+                        <th className="px-6 py-3.5 text-right">Amal</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {payments.map((p) => {
+                      const cancelled = p.status === "cancelled";
+                      return (
+                        <tr key={p.id} className="hover:bg-slate-50/60">
+                          <td className="px-6 py-4">
+                            <div>
+                              {renderStudentName(
+                                p.enrollment_id,
+                                p.student_name,
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {renderGroupName(p.enrollment_id, p.group_title)}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 font-semibold text-slate-900">
+                            {formatMoney(p.amount)}
+                          </td>
+                          <td className="px-6 py-4 text-slate-600">
+                            {PAYMENT_METHOD_LABELS[p.payment_type] ??
+                              p.payment_type}
+                          </td>
+                          <td className="px-6 py-4">
+                            <Badge variant={cancelled ? "warning" : "success"}>
+                              {cancelled ? "Bekor qilingan" : "Tasdiqlangan"}
+                            </Badge>
+                          </td>
+                          <td className="px-6 py-4 text-slate-500">
+                            {p.payment_date}
+                          </td>
+                          {canEdit && (
+                            <td className="px-6 py-4 text-right">
+                              {!cancelled && (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  onClick={() => handleCancelPayment(p.id)}
+                                >
+                                  <Ban className="h-3.5 w-3.5 text-rose-500" />
+                                  Bekor qilish
+                                </Button>
+                              )}
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )
+            ) : charges.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-14 text-center">
-                <CreditCard className="h-10 w-10 text-slate-300" />
+                <Receipt className="h-10 w-10 text-slate-300" />
                 <p className="mt-2 text-sm text-slate-500">
-                  Hozircha to'lovlar yo'q.
+                  Hozircha oylik hisoblar yaratilmagan.
                 </p>
               </div>
             ) : (
@@ -494,111 +584,43 @@ export function FinancePage() {
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
                     <th className="px-6 py-3.5">O'quvchi / Guruh</th>
+                    <th className="px-6 py-3.5">Oy</th>
                     <th className="px-6 py-3.5">Summa</th>
-                    <th className="px-6 py-3.5">Usul</th>
-                    <th className="px-6 py-3.5">Holat</th>
-                    <th className="px-6 py-3.5">Sana</th>
-                    {canEdit && (
-                      <th className="px-6 py-3.5 text-right">Amal</th>
-                    )}
+                    <th className="px-6 py-3.5">Izoh</th>
+                    <th className="px-6 py-3.5">Yaratilgan sana</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {payments.map((p) => {
-                    const cancelled = p.status === "cancelled";
-                    return (
-                      <tr key={p.id} className="hover:bg-slate-50/60">
-                        <td className="px-6 py-4">
-                          <div>
-                            {renderStudentName(p.enrollment_id, p.student_name)}
-                          </div>
-                          <div className="text-xs text-slate-500">
-                            {renderGroupName(p.enrollment_id, p.group_title)}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 font-semibold text-slate-900">
-                          {formatMoney(p.amount)}
-                        </td>
-                        <td className="px-6 py-4 text-slate-600">
-                          {PAYMENT_METHOD_LABELS[p.payment_type] ??
-                            p.payment_type}
-                        </td>
-                        <td className="px-6 py-4">
-                          <Badge variant={cancelled ? "warning" : "success"}>
-                            {cancelled ? "Bekor qilingan" : "Tasdiqlangan"}
-                          </Badge>
-                        </td>
-                        <td className="px-6 py-4 text-slate-500">
-                          {p.payment_date}
-                        </td>
-                        {canEdit && (
-                          <td className="px-6 py-4 text-right">
-                            {!cancelled && (
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                onClick={() => handleCancelPayment(p.id)}
-                              >
-                                <Ban className="h-3.5 w-3.5 text-rose-500" />
-                                Bekor qilish
-                              </Button>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
+                  {charges.map((c) => (
+                    <tr key={c.id} className="hover:bg-slate-50/60">
+                      <td className="px-6 py-4">
+                        <div>
+                          {renderStudentName(c.enrollment_id, c.student_name)}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {renderGroupName(c.enrollment_id, c.group_title)}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 font-medium text-slate-700">
+                        {c.for_month.slice(0, 7)}
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-slate-900">
+                        {formatMoney(c.amount)}
+                      </td>
+                      <td className="px-6 py-4 text-slate-500">
+                        {c.description || "—"}
+                      </td>
+                      <td className="px-6 py-4 text-slate-500">
+                        {c.created_at.slice(0, 10)}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
-            )
-          ) : charges.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-14 text-center">
-              <Receipt className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">
-                Hozircha oylik hisoblar yaratilmagan.
-              </p>
-            </div>
-          ) : (
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
-                  <th className="px-6 py-3.5">O'quvchi / Guruh</th>
-                  <th className="px-6 py-3.5">Oy</th>
-                  <th className="px-6 py-3.5">Summa</th>
-                  <th className="px-6 py-3.5">Izoh</th>
-                  <th className="px-6 py-3.5">Yaratilgan sana</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {charges.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/60">
-                    <td className="px-6 py-4">
-                      <div>
-                        {renderStudentName(c.enrollment_id, c.student_name)}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {renderGroupName(c.enrollment_id, c.group_title)}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 font-medium text-slate-700">
-                      {c.for_month.slice(0, 7)}
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-slate-900">
-                      {formatMoney(c.amount)}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500">
-                      {c.description || "—"}
-                    </td>
-                    <td className="px-6 py-4 text-slate-500">
-                      {c.created_at.slice(0, 10)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </Card>
+            )}
+          </div>
+        </Card>
+      )}
 
       {/* Create Payment Modal */}
       <Modal
