@@ -13,6 +13,7 @@ import { GroupDetailPage } from "@/pages/GroupDetailPage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { SettingsPage } from "@/pages/SettingsPage";
 import { StaffPage } from "@/pages/StaffPage";
 import { StudentPortalPage } from "@/pages/StudentPortalPage";
 import { StudentProfilePage } from "@/pages/StudentProfilePage";
@@ -29,6 +30,8 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
+                <Route path="/settings" element={<SettingsPage />} />
+
                 <Route
                   element={
                     <ProtectedRoute

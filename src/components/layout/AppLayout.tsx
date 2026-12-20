@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   User,
   UserCog,
   UserPlus,
@@ -100,7 +101,9 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const branchMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -109,6 +112,12 @@ export function AppLayout() {
         !branchMenuRef.current.contains(e.target as Node)
       ) {
         setBranchMenuOpen(false);
+      }
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(e.target as Node)
+      ) {
+        setProfileMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -121,12 +130,13 @@ export function AppLayout() {
   const visibleItems = NAV_ITEMS.filter((item) =>
     item.roles.includes(user.role),
   );
-  const currentTitle =
-    visibleItems.find((item) =>
-      item.to === "/"
-        ? location.pathname === "/"
-        : location.pathname.startsWith(item.to),
-    )?.label ?? "EduCRM";
+  const currentTitle = location.pathname.startsWith("/settings")
+    ? "Sozlamalar"
+    : (visibleItems.find((item) =>
+        item.to === "/"
+          ? location.pathname === "/"
+          : location.pathname.startsWith(item.to),
+      )?.label ?? "EduCRM");
 
   const initials = user.full_name
     .split(" ")
@@ -136,6 +146,7 @@ export function AppLayout() {
     .toUpperCase();
 
   const handleLogout = () => {
+    setProfileMenuOpen(false);
     logout();
     navigate("/login");
   };
@@ -292,18 +303,7 @@ export function AppLayout() {
           })}
         </nav>
 
-        <div className="border-t border-slate-100 p-3">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600 ${
-              collapsed ? "justify-center px-0" : ""
-            }`}
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Chiqish</span>}
-          </button>
-        </div>
+        <div className="border-t border-slate-100 p-3"></div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -389,15 +389,61 @@ export function AppLayout() {
 
           <div className="flex items-center gap-3">
             <GlobalSearch />
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-semibold leading-none">
-                {user.full_name}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">{user.phone_number}</p>
-            </div>
-            <Badge variant="info">{ROLE_LABELS[user.role]}</Badge>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-2 ring-blue-100">
-              {initials}
+
+            {/* Profile Dropdown */}
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-slate-100"
+              >
+                <div className="hidden text-right sm:block">
+                  <p className="text-sm font-semibold leading-none text-slate-900">
+                    {user.full_name}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {user.phone_number}
+                  </p>
+                </div>
+                <Badge variant="info">{ROLE_LABELS[user.role]}</Badge>
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white ring-2 ring-blue-100">
+                  {initials}
+                </div>
+              </button>
+
+              {profileMenuOpen && (
+                <div className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                  <div className="border-b border-slate-100 px-3 py-2.5 sm:hidden">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {user.full_name}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {user.phone_number}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      navigate("/settings");
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+                  >
+                    <Settings className="h-4 w-4 text-slate-500" />
+                    Sozlamalar
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="mt-0.5 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Chiqish
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
