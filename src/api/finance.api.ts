@@ -1,6 +1,8 @@
 import { apiClient } from "@/api/client";
 import type { PaginatedResponse } from "@/types/auth";
 import type {
+  BulkChargeResult,
+  BulkChargePayload,
   Charge,
   ChargeCreatePayload,
   Debtor,
@@ -51,5 +53,14 @@ export const financeApi = {
       { params },
     );
     return Array.isArray(res.data) ? res.data : res.data.results;
+  },
+  async bulkCreateCharges(
+    payload: BulkChargePayload,
+  ): Promise<BulkChargeResult> {
+    const res = await apiClient.post<BulkChargeResult>(
+      "/charges/bulk/",
+      payload,
+    );
+    return res.data;
   },
 };

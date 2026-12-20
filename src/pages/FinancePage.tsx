@@ -1,5 +1,13 @@
 import { AxiosError } from "axios";
-import { Ban, CreditCard, Plus, Receipt, Search, Wallet } from "lucide-react";
+import {
+  Ban,
+  CreditCard,
+  Layers,
+  Plus,
+  Receipt,
+  Search,
+  Wallet,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -88,6 +96,15 @@ export function FinancePage() {
   const [chargeDescription, setChargeDescription] = useState("");
   const [submittingCharge, setSubmittingCharge] = useState(false);
 
+  // Bulk charge modal
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [bulkMonth, setBulkMonth] = useState(() =>
+    new Date().toISOString().slice(0, 7),
+  );
+  const [bulkGroupId, setBulkGroupId] = useState("");
+  const [bulkDescription, setBulkDescription] = useState("");
+  const [submittingBulk, setSubmittingBulk] = useState(false);
+
   useEffect(() => {
     setGroupFilter("");
   }, [activeBranchId]);
@@ -107,7 +124,7 @@ export function FinancePage() {
           academicsApi.getGroups(1, activeBranchId),
           academicsApi.getEnrollments({
             status: "active",
-            branch_id: activeBranchId,
+            branch_id: activeBranchId ?? undefined,
           }),
         ]);
       setDebtors(debtorsRes);
@@ -143,6 +160,13 @@ export function FinancePage() {
     setChargeAmount("");
     setChargeDescription("");
     setChargeModalOpen(true);
+  };
+
+  const openBulkModal = () => {
+    setBulkMonth(new Date().toISOString().slice(0, 7));
+    setBulkGroupId("");
+    setBulkDescription("");
+    setBulkModalOpen(true);
   };
 
   const handleCreatePayment = async (e: FormEvent) => {
@@ -209,6 +233,35 @@ export function FinancePage() {
     }
   };
 
+  const handleBulkCreateCharges = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!bulkMonth) {
+      toast.error("Oyni tanlang.");
+      return;
+    }
+    setSubmittingBulk(true);
+    try {
+      const res = await financeApi.bulkCreateCharges({
+        for_month: `${bulkMonth}-01`,
+        description: bulkDescription.trim() || undefined,
+        group_id: bulkGroupId || null,
+        branch_id: activeBranchId || null,
+      });
+      toast.success(
+        `${res.created_count} ta hisob yaratildi, ${res.skipped_count} ta o'tkazib yuborildi!`,
+      );
+      setBulkModalOpen(false);
+      setActiveTab("charges");
+      await loadAll();
+    } catch (err) {
+      toast.error(
+        extractErrorMessage(err, "Ommaviy hisob yaratishda xatolik yuz berdi."),
+      );
+    } finally {
+      setSubmittingBulk(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -224,6 +277,10 @@ export function FinancePage() {
 
         {canEdit && (
           <div className="flex flex-wrap items-center gap-2.5">
+            <Button variant="secondary" onClick={openBulkModal}>
+              <Layers className="h-4 w-4" />
+              Ommaviy hisob
+            </Button>
             <Button variant="secondary" onClick={openChargeModal}>
               <Receipt className="h-4 w-4" />
               Hisob yaratish
@@ -638,6 +695,68 @@ export function FinancePage() {
             </Button>
             <Button type="submit" isLoading={submittingCharge}>
               Yaratish
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Bulk Create Charges Modal */}
+      <Modal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        title="Ommaviy oylik hisob yaratish"
+        description={
+          activeBranch
+            ? `${activeBranch.name} filialidagi barcha faol o'quvchilar uchun`
+            : "Tanlangan oyda allaqachon hisobi bor o'quvchilar o'tkazib yuboriladi"
+        }
+      >
+        <form onSubmit={handleBulkCreateCharges} className="space-y-4">
+          <Input
+            id="bulk-charge-month"
+            label="Oy"
+            type="month"
+            value={bulkMonth}
+            onChange={(e) => setBulkMonth(e.target.value)}
+            required
+          />
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              Guruh (ixtiyoriy)
+            </label>
+            <select
+              value={bulkGroupId}
+              onChange={(e) => setBulkGroupId(e.target.value)}
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+            >
+              <option value="">Barcha faol guruhlar</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <Input
+            id="bulk-charge-desc"
+            label="Izoh (ixtiyoriy)"
+            placeholder="Masalan: Yanvar oyi uchun"
+            value={bulkDescription}
+            onChange={(e) => setBulkDescription(e.target.value)}
+          />
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setBulkModalOpen(false)}
+            >
+              Bekor qilish
+            </Button>
+            <Button type="submit" isLoading={submittingBulk}>
+              Barchasiga yaratish
             </Button>
           </div>
         </form>
