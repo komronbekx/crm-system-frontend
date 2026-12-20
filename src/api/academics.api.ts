@@ -13,6 +13,7 @@ import type {
 } from "@/types/academics";
 import type { PaginatedResponse } from "@/types/auth";
 import type { StudentProfile } from "@/types/studentProfile";
+import type { GroupDetail } from "@/types/groupDetail";
 
 export const academicsApi = {
   async getCourses(
@@ -144,6 +145,10 @@ export const academicsApi = {
       `/enrollments/${id}/`,
       payload,
     );
+    return res.data;
+  },
+  async getGroupDetail(groupId: string): Promise<GroupDetail> {
+    const res = await apiClient.get<GroupDetail>(`/groups/${groupId}/detail/`);
     return res.data;
   },
 };

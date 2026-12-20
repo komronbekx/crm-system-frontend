@@ -9,6 +9,7 @@ import { BranchesPage } from "@/pages/BranchesPage";
 import { CoursesPage } from "@/pages/CoursesPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { FinancePage } from "@/pages/FinancePage";
+import { GroupDetailPage } from "@/pages/GroupDetailPage";
 import { GroupsPage } from "@/pages/GroupsPage";
 import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -53,6 +54,7 @@ export default function App() {
                 >
                   <Route path="/courses" element={<CoursesPage />} />
                   <Route path="/groups" element={<GroupsPage />} />
+                  <Route path="/groups/:id" element={<GroupDetailPage />} />
                   <Route path="/students" element={<StudentsPage />} />
                   <Route
                     path="/students/:id"
