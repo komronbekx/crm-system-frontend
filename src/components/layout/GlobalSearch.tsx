@@ -1,4 +1,5 @@
 import {
+  CornerDownLeft,
   GraduationCap,
   Loader2,
   Search,
@@ -61,25 +62,25 @@ export function GlobalSearch() {
         ...item,
         category: "O'quvchilar",
         icon: Users,
-        colorClass: "bg-blue-50 text-blue-600",
+        colorClass: "bg-blue-50 text-blue-600 ring-1 ring-blue-200/60",
       })),
       ...results.groups.map((item) => ({
         ...item,
         category: "Guruhlar",
         icon: GraduationCap,
-        colorClass: "bg-violet-50 text-violet-600",
+        colorClass: "bg-violet-50 text-violet-600 ring-1 ring-violet-200/60",
       })),
       ...results.leads.map((item) => ({
         ...item,
         category: "Lidlar",
         icon: UserPlus,
-        colorClass: "bg-amber-50 text-amber-600",
+        colorClass: "bg-amber-50 text-amber-600 ring-1 ring-amber-200/60",
       })),
       ...results.staff.map((item) => ({
         ...item,
         category: "Xodimlar",
         icon: UserCog,
-        colorClass: "bg-emerald-50 text-emerald-600",
+        colorClass: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/60",
       })),
     ];
   }, [results]);
@@ -175,13 +176,15 @@ export function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="hidden h-9 w-56 items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs text-slate-500 transition-colors hover:border-slate-300 hover:bg-white sm:flex lg:w-64"
+        className="group hidden h-10 w-64 cursor-pointer items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/90 px-3.5 text-[13px] text-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all duration-150 hover:border-blue-300/80 hover:bg-white hover:shadow-[0_2px_10px_-2px_rgba(59,130,246,0.14)] sm:flex md:w-72 lg:w-[400px] xl:w-[440px]"
       >
-        <span className="flex items-center gap-2">
-          <Search className="h-3.5 w-3.5 text-slate-400" />
-          Qidirish...
+        <span className="flex min-w-0 items-center gap-2.5 truncate">
+          <Search className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600" />
+          <span className="truncate font-medium text-slate-400 transition-colors group-hover:text-slate-600">
+            O'quvchi, guruh, lid qidirish...
+          </span>
         </span>
-        <kbd className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+        <kbd className="ml-3 shrink-0 rounded-lg border border-slate-200/90 border-b-2 bg-white px-2 py-0.5 text-[10.5px] font-semibold tracking-wide text-slate-500 shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-colors group-hover:border-blue-200/80 group-hover:text-blue-600">
           Ctrl K
         </kbd>
       </button>
@@ -189,7 +192,7 @@ export function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 sm:hidden"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 shadow-xs transition-colors hover:border-blue-300 hover:text-blue-600 sm:hidden"
         aria-label="Qidirish"
       >
         <Search className="h-4 w-4" />
@@ -198,18 +201,20 @@ export function GlobalSearch() {
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-900/45 px-4 pt-[12vh] backdrop-blur-xs"
+            className="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/45 px-4 pt-[12vh] backdrop-blur-sm"
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_24px_70px_-15px_rgba(15,23,42,0.28)]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5">
+              <div className="flex items-center gap-3 border-b border-slate-100 bg-slate-50/50 px-4 py-3.5">
                 {loading ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-600" />
                 ) : (
-                  <Search className="h-4 w-4 shrink-0 text-slate-400" />
+                  <Search className="h-4 w-4 shrink-0 text-blue-600" />
                 )}
                 <input
                   ref={inputRef}
@@ -218,12 +223,13 @@ export function GlobalSearch() {
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleInputKeyDown}
                   placeholder="O'quvchi, guruh, lid yoki xodim qidirish..."
-                  className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                  className="w-full bg-transparent text-[14.5px] font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                 />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  aria-label="Yopish"
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -231,9 +237,14 @@ export function GlobalSearch() {
 
               <div className="max-h-96 overflow-y-auto p-2">
                 {query.trim().length < 2 ? (
-                  <p className="py-10 text-center text-xs text-slate-400">
-                    Kamida 2 ta belgi kiriting (ism, telefon yoki guruh nomi)
-                  </p>
+                  <div className="py-10 text-center">
+                    <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                      <Search className="h-4 w-4" />
+                    </div>
+                    <p className="text-xs font-medium text-slate-500">
+                      Kamida 2 ta belgi kiriting (ism, telefon yoki guruh nomi)
+                    </p>
+                  </div>
                 ) : !loading && flatItems.length === 0 ? (
                   <p className="py-10 text-center text-sm text-slate-500">
                     "{query}" bo'yicha hech narsa topilmadi.
@@ -249,7 +260,7 @@ export function GlobalSearch() {
                       return (
                         <div key={`${item.category}-${item.id}`}>
                           {showHeader && (
-                            <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <p className="px-3 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
                               {item.category}
                             </p>
                           )}
@@ -257,23 +268,32 @@ export function GlobalSearch() {
                             type="button"
                             onMouseEnter={() => setActiveIndex(idx)}
                             onClick={() => goToItem(item)}
-                            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
-                              isActive ? "bg-blue-50" : "hover:bg-slate-50"
+                            className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-100 ${
+                              isActive
+                                ? "bg-blue-50/90 ring-1 ring-inset ring-blue-200/70"
+                                : "hover:bg-slate-50"
                             }`}
                           >
                             <div
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.colorClass}`}
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.colorClass}`}
                             >
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-slate-900">
+                              <p
+                                className={`truncate text-sm font-semibold ${
+                                  isActive ? "text-blue-950" : "text-slate-900"
+                                }`}
+                              >
                                 {item.title}
                               </p>
                               <p className="truncate text-xs text-slate-500">
                                 {item.subtitle}
                               </p>
                             </div>
+                            {isActive && (
+                              <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                            )}
                           </button>
                         </div>
                       );
@@ -282,9 +302,27 @@ export function GlobalSearch() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2 text-[11px] text-slate-400">
-                <span>↑ ↓ — tanlash • Enter — ochish</span>
-                <span>Esc — yopish</span>
+              <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] font-medium text-slate-500">
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1">
+                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
+                      ↑↓
+                    </kbd>
+                    tanlash
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
+                      Enter
+                    </kbd>
+                    ochish
+                  </span>
+                </div>
+                <span className="flex items-center gap-1">
+                  <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
+                    Esc
+                  </kbd>
+                  yopish
+                </span>
               </div>
             </div>
           </div>,

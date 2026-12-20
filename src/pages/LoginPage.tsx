@@ -19,18 +19,18 @@ import type { UserRole } from "@/types/auth";
 const FEATURES = [
   {
     icon: TrendingUp,
-    title: "Real-vaqt moliya",
-    desc: "To'lovlar, chegirmalar va qarzdorlar bitta sahifada.",
+    title: "Real-vaqt moliya va sof foyda",
+    desc: "To'lovlar, xarajatlar, chegirmalar va qarzdorlar bitta tizimda.",
   },
   {
     icon: CheckCircle2,
-    title: "Tezkor davomat",
-    desc: "O'qituvchilar uchun qulay jurnal va darslar nazorati.",
+    title: "Aqlli davomat va avto jadval",
+    desc: "Haftalik jadval, 1-klikli yo'qlama va o'quvchi portali.",
   },
   {
     icon: ShieldCheck,
-    title: "Qat'iy rol nazorati",
-    desc: "Har bir xodim faqat o'z vakolati doirasida ishlaydi.",
+    title: "Ko'p filial va rol nazorati",
+    desc: "Direktor, admin, buxgalter, o'qituvchi va o'quvchi kabinetlari.",
   },
 ];
 
@@ -101,11 +101,14 @@ export function LoginPage() {
           <div className="space-y-3">
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight">
               Markazingizni tartibli va{" "}
-              <span className="text-blue-400">real vaqtda</span> boshqaring
+              <span className="bg-gradient-to-r from-blue-400 to-sky-300 bg-clip-text text-transparent">
+                real vaqtda
+              </span>{" "}
+              boshqaring
             </h1>
             <p className="max-w-md text-sm text-slate-400">
-              Excel va daftarlardan voz keching. O'quvchilar, to'lovlar,
-              qarzdorlik va davomat yagona tizimda.
+              Excel va daftarlardan voz keching. Lidlar, o'quvchilar, to'lovlar,
+              xarajatlar va davomat yagona zamonaviy tizimda.
             </p>
           </div>
 
@@ -115,9 +118,9 @@ export function LoginPage() {
               return (
                 <div
                   key={f.title}
-                  className="flex items-start gap-3.5 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-xs"
+                  className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xs transition-colors hover:bg-white/[0.08]"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
@@ -136,12 +139,12 @@ export function LoginPage() {
       </div>
 
       <div className="flex items-center justify-center bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] p-6 md:p-12">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white/95 p-8 shadow-xl shadow-slate-200/60 backdrop-blur-xs">
           <div className="mb-8 space-y-2">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white lg:hidden">
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/25 lg:hidden">
               <GraduationCap className="h-6 w-6" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
               Tizimga kirish
             </h2>
             <p className="text-sm text-slate-500">
@@ -172,7 +175,8 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-9 text-slate-400 hover:text-slate-700"
+                className="absolute right-3 top-[38px] text-slate-400 transition-colors hover:text-slate-700"
+                aria-label="Parolni ko'rsatish"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
