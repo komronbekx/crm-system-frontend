@@ -11,6 +11,7 @@ import {
   Plus,
   Save,
   Search,
+  Sparkles,
   Users,
   XCircle,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { attendanceApi } from "@/api/attendance.api";
+import { BulkLessonModal } from "@/components/attendance/BulkLessonModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -37,6 +39,7 @@ import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
 
 type ViewMode = "list" | "week";
+type TimeFilter = "all" | "today" | "past" | "upcoming";
 
 const WEEK_DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
 const UZ_MONTHS_SHORT = [
@@ -128,6 +131,19 @@ const STATUS_META: Record<
   absent_unexcused: { label: "Sababsiz", badge: "danger" },
 };
 
+async function fetchAllLessons(
+  groupId?: string,
+  branchId?: string,
+): Promise<Lesson[]> {
+  const all: Lesson[] = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const res = await attendanceApi.getLessons(groupId, page, branchId);
+    all.push(...res.results);
+    if (!res.next) break;
+  }
+  return all;
+}
+
 export function AttendancePage() {
   const { user } = useAuth();
   const { activeBranchId, activeBranch } = useBranch();
@@ -138,6 +154,7 @@ export function AttendancePage() {
   const isTeacher = user?.role === "teacher";
 
   const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [timeFilter, setTimeFilter] = useState<TimeFilter>("all");
   const [weekStart, setWeekStart] = useState<Date>(() => getMonday(new Date()));
 
   const [groups, setGroups] = useState<Group[]>([]);
@@ -163,6 +180,9 @@ export function AttendancePage() {
   const [endTime, setEndTime] = useState("16:00");
   const [submittingLesson, setSubmittingLesson] = useState(false);
 
+  // Bulk lesson modal
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+
   const todayStr = getLocalToday();
   const isLockedForTeacher =
     isTeacher &&
@@ -178,18 +198,21 @@ export function AttendancePage() {
     setLoadingLessons(true);
     try {
       const branchParam = activeBranchId ?? undefined;
-      const [groupsRes, lessonsRes] = await Promise.all([
+      const [groupsRes, allLessons] = await Promise.all([
         academicsApi.getGroups(1, branchParam),
-        attendanceApi.getLessons(groupFilter || undefined, 1, branchParam),
+        fetchAllLessons(groupFilter || undefined, branchParam),
       ]);
       setGroups(groupsRes.results);
-      setLessons(lessonsRes.results);
-      if (lessonsRes.results.length > 0) {
-        setSelectedLesson((prev) =>
-          prev && lessonsRes.results.some((l) => l.id === prev.id)
-            ? prev
-            : lessonsRes.results[0],
-        );
+      setLessons(allLessons);
+
+      if (allLessons.length > 0) {
+        setSelectedLesson((prev) => {
+          if (prev && allLessons.some((l) => l.id === prev.id)) return prev;
+          const todayLesson = allLessons.find(
+            (l) => l.lesson_date === getLocalToday(),
+          );
+          return todayLesson ?? allLessons[0];
+        });
       } else {
         setSelectedLesson(null);
       }
@@ -243,19 +266,32 @@ export function AttendancePage() {
     }
   }, [selectedLesson, loadAttendanceForLesson]);
 
-  // Group lessons by date for the left sidebar journal
+  const filteredSidebarLessons = useMemo(() => {
+    return lessons.filter((l) => {
+      if (timeFilter === "today") return l.lesson_date === todayStr;
+      if (timeFilter === "past") return l.lesson_date < todayStr;
+      if (timeFilter === "upcoming") return l.lesson_date > todayStr;
+      return true;
+    });
+  }, [lessons, timeFilter, todayStr]);
+
   const groupedLessons = useMemo(() => {
     const groupsMap: Record<string, Lesson[]> = {};
-    for (const lesson of lessons) {
+    for (const lesson of filteredSidebarLessons) {
       if (!groupsMap[lesson.lesson_date]) {
         groupsMap[lesson.lesson_date] = [];
       }
       groupsMap[lesson.lesson_date].push(lesson);
     }
-    return Object.entries(groupsMap).sort(([a], [b]) => b.localeCompare(a));
-  }, [lessons]);
+    const entries = Object.entries(groupsMap).sort(([a], [b]) =>
+      timeFilter === "upcoming" ? a.localeCompare(b) : b.localeCompare(a),
+    );
+    for (const [, list] of entries) {
+      list.sort((a, b) => a.start_time.localeCompare(b.start_time));
+    }
+    return entries;
+  }, [filteredSidebarLessons, timeFilter]);
 
-  // Weekly grid helpers
   const weekDays = useMemo(
     () =>
       Array.from({ length: 7 }, (_, i) => {
@@ -283,7 +319,6 @@ export function AttendancePage() {
     return map;
   }, [lessons]);
 
-  // Filtered students & live stats for selected lesson
   const filteredEnrollments = useMemo(() => {
     const q = studentSearch.trim().toLowerCase();
     if (!q) return enrollments;
@@ -438,10 +473,19 @@ export function AttendancePage() {
           </select>
 
           {canEdit && (
-            <Button onClick={() => openLessonModal()}>
-              <Plus className="h-4 w-4" />
-              Yangi dars
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setBulkModalOpen(true)}
+              >
+                <Sparkles className="h-4 w-4" />
+                Avto jadval
+              </Button>
+              <Button onClick={() => openLessonModal()}>
+                <Plus className="h-4 w-4" />
+                Yangi dars
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -562,95 +606,107 @@ export function AttendancePage() {
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left: Date-grouped Lesson Selector */}
+          {/* Left: Clean Compact Lesson List */}
           <Card className="flex flex-col overflow-hidden lg:col-span-4 xl:col-span-3">
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-4 py-3">
-              <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
-                Darslar tarixi
-              </span>
-              <Badge variant="info">{lessons.length}</Badge>
+            <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 p-3">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  Darslar
+                </span>
+                <Badge variant="info">{filteredSidebarLessons.length}</Badge>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-200/60 p-0.5">
+                {(
+                  [
+                    { key: "all", label: "Bari" },
+                    { key: "today", label: "Bugun" },
+                    { key: "past", label: "O'tgan" },
+                    { key: "upcoming", label: "Yangi" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setTimeFilter(item.key)}
+                    className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
+                      timeFilter === item.key
+                        ? "bg-white text-blue-700 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="max-h-[600px] overflow-y-auto p-3">
+            <div className="max-h-[580px] overflow-y-auto divide-y divide-slate-100">
               {loadingLessons ? (
-                <div className="space-y-2.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
+                <div className="space-y-2 p-3">
+                  {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
-                      className="h-14 animate-pulse rounded-xl bg-slate-100"
+                      className="h-9 animate-pulse rounded-lg bg-slate-100"
                     />
                   ))}
                 </div>
               ) : groupedLessons.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Calendar className="h-9 w-9 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">
-                    Hozircha darslar yo'q.
+                <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
+                  <Calendar className="h-8 w-8 text-slate-300" />
+                  <p className="mt-2 text-xs text-slate-500">
+                    Ushbu filtrda darslar yo'q.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {groupedLessons.map(([dateKey, dayLessons]) => (
-                    <div key={dateKey} className="space-y-1.5">
-                      <div className="flex items-center justify-between px-2">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          {dateKey === todayStr
-                            ? "Bugun"
-                            : formatUzDate(dateKey)}
-                        </span>
-                        <span className="text-[11px] text-slate-400">
-                          {dayLessons.length} ta
-                        </span>
-                      </div>
+                groupedLessons.map(([dateKey, dayLessons]) => (
+                  <div key={dateKey}>
+                    <div className="sticky top-0 z-10 flex items-center justify-between bg-slate-50/95 px-3.5 py-1.5 backdrop-blur-xs">
+                      <span
+                        className={`text-[11px] font-bold ${
+                          dateKey === todayStr
+                            ? "text-blue-700"
+                            : "text-slate-500"
+                        }`}
+                      >
+                        {dateKey === todayStr ? "Bugun" : formatUzDate(dateKey)}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-400">
+                        {dayLessons.length}
+                      </span>
+                    </div>
 
-                      <div className="space-y-1.5">
-                        {dayLessons.map((lesson) => {
-                          const isSelected = selectedLesson?.id === lesson.id;
-                          return (
-                            <button
-                              key={lesson.id}
-                              type="button"
-                              onClick={() => setSelectedLesson(lesson)}
-                              className={`relative w-full rounded-xl border px-3.5 py-2.5 text-left transition-all ${
-                                isSelected
-                                  ? "border-blue-200 bg-blue-50/90 shadow-xs"
-                                  : "border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50"
+                    <div className="divide-y divide-slate-50">
+                      {dayLessons.map((lesson) => {
+                        const isSelected = selectedLesson?.id === lesson.id;
+                        return (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            onClick={() => setSelectedLesson(lesson)}
+                            className={`flex w-full items-center justify-between border-l-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
+                              isSelected
+                                ? "border-l-blue-600 bg-blue-50/80 font-semibold text-blue-700"
+                                : "border-l-transparent text-slate-800 hover:bg-slate-50"
+                            }`}
+                          >
+                            <span className="truncate font-medium">
+                              {lesson.group_title}
+                            </span>
+                            <span
+                              className={`ml-2 shrink-0 text-[11px] tabular-nums ${
+                                isSelected ? "text-blue-600" : "text-slate-400"
                               }`}
                             >
-                              {isSelected && (
-                                <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-blue-600" />
-                              )}
-                              <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className={`truncate text-sm font-semibold ${
-                                    isSelected
-                                      ? "text-blue-700"
-                                      : "text-slate-900"
-                                  }`}
-                                >
-                                  {lesson.group_title}
-                                </span>
-                                <span
-                                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium ${
-                                    isSelected
-                                      ? "bg-blue-100 text-blue-700"
-                                      : "bg-slate-100 text-slate-600"
-                                  }`}
-                                >
-                                  {lesson.start_time.slice(0, 5)}
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-[11px] text-slate-500">
-                                {lesson.start_time.slice(0, 5)} –{" "}
-                                {lesson.end_time.slice(0, 5)}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
+                              {lesson.start_time.slice(0, 5)}–
+                              {lesson.end_time.slice(0, 5)}
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))
               )}
             </div>
           </Card>
@@ -666,7 +722,6 @@ export function AttendancePage() {
               </Card>
             ) : (
               <>
-                {/* Live Lesson KPI Bar */}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Card className="flex items-center justify-between p-4">
                     <div>
@@ -725,9 +780,7 @@ export function AttendancePage() {
                   </Card>
                 </div>
 
-                {/* Journal Table Card */}
                 <Card className="overflow-hidden">
-                  {/* Toolbar */}
                   <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -777,7 +830,6 @@ export function AttendancePage() {
                     </div>
                   </div>
 
-                  {/* Progress strip + Search */}
                   {enrollments.length > 0 && (
                     <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex flex-1 items-center gap-3">
@@ -810,7 +862,6 @@ export function AttendancePage() {
                     </div>
                   )}
 
-                  {/* Table */}
                   {loadingAttendance ? (
                     <div className="space-y-3 p-6">
                       {Array.from({ length: 4 }).map((_, i) => (
@@ -1025,6 +1076,15 @@ export function AttendancePage() {
           </div>
         </form>
       </Modal>
+
+      {/* Bulk Auto Schedule Modal */}
+      <BulkLessonModal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        groups={groups}
+        defaultGroupId={groupFilter}
+        onGenerated={loadLessons}
+      />
     </div>
   );
 }
