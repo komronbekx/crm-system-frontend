@@ -1,5 +1,5 @@
 import { AxiosError } from "axios";
-import { Building2, KeyRound, Save, User } from "lucide-react";
+import { Building2, KeyRound, Save, ShieldCheck } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +16,15 @@ interface CenterSettings {
   name: string;
   phone_number: string | null;
   address: string;
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 function extractError(err: unknown, fallback: string): string {
@@ -145,30 +154,35 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
           Sozlamalar
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500">
           Shaxsiy profil, parol xavfsizligi va markaz ma'lumotlarini boshqarish
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Profile Card */}
-        <Card className="p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <User className="h-4 w-4" />
+        <Card className="relative overflow-hidden p-6">
+          <div className="bg-theme-gradient absolute inset-x-0 top-0 h-[3px]" />
+          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-theme-gradient-br shadow-theme flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white">
+                {getInitials(user.full_name)}
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
                   Mening profilim
                 </h3>
-                <p className="text-xs text-slate-500">{user.phone_number}</p>
+                <p className="text-xs font-medium text-slate-500">
+                  {user.phone_number}
+                </p>
               </div>
             </div>
-            <Badge variant="info">{ROLE_LABELS[user.role]}</Badge>
+            <Badge variant="info" dot>
+              {ROLE_LABELS[user.role]}
+            </Badge>
           </div>
 
           <form onSubmit={handleSaveProfile} className="space-y-4">
@@ -185,7 +199,7 @@ export function SettingsPage() {
               value={user.phone_number}
               disabled
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end pt-1">
               <Button type="submit" isLoading={savingProfile}>
                 <Save className="h-4 w-4" />
                 Saqlash
@@ -195,17 +209,18 @@ export function SettingsPage() {
         </Card>
 
         {/* Password Card */}
-        <Card className="p-6">
-          <div className="mb-5 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <KeyRound className="h-4 w-4" />
+        <Card className="relative overflow-hidden p-6">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 to-orange-500" />
+          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-200/60">
+              <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">
                 Parolni o'zgartirish
               </h3>
               <p className="text-xs text-slate-500">
-                Kamida 8 ta belgidan iborat bo'lsin
+                Xavfsizlik uchun kamida 8 ta belgi kiriting
               </p>
             </div>
           </div>
@@ -215,6 +230,7 @@ export function SettingsPage() {
               id="old-password"
               label="Joriy parol"
               type="password"
+              placeholder="••••••••"
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
               required
@@ -223,6 +239,7 @@ export function SettingsPage() {
               id="new-password"
               label="Yangi parol"
               type="password"
+              placeholder="Kamida 8 ta belgi"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
@@ -231,11 +248,12 @@ export function SettingsPage() {
               id="confirm-password"
               label="Yangi parolni tasdiqlang"
               type="password"
+              placeholder="Yangi parolni qayta kiriting"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
-            <div className="flex justify-end">
+            <div className="flex justify-end pt-1">
               <Button type="submit" isLoading={savingPassword}>
                 <KeyRound className="h-4 w-4" />
                 Yangilash
@@ -247,10 +265,11 @@ export function SettingsPage() {
 
       {/* Center Settings (Director only) */}
       {isDirector && (
-        <Card className="p-6">
-          <div className="mb-5 flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-              <Building2 className="h-4 w-4" />
+        <Card className="relative overflow-hidden p-6">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
+          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/60">
+              <Building2 className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">
@@ -263,7 +282,7 @@ export function SettingsPage() {
           </div>
 
           {loadingCenter ? (
-            <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-28 animate-pulse rounded-xl bg-slate-100" />
           ) : (
             <form
               onSubmit={handleSaveCenter}
@@ -292,7 +311,7 @@ export function SettingsPage() {
                   onChange={(e) => setCenterAddress(e.target.value)}
                 />
               </div>
-              <div className="flex justify-end sm:col-span-2">
+              <div className="flex justify-end pt-1 sm:col-span-2">
                 <Button type="submit" isLoading={savingCenter}>
                   <Save className="h-4 w-4" />
                   Markazni saqlash

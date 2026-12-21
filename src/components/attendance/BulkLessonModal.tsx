@@ -1,4 +1,5 @@
 import { AxiosError } from "axios";
+import { Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -88,6 +89,11 @@ export function BulkLessonModal({
     );
   };
 
+  const isOddPreset =
+    weekdays.length === 3 && [0, 2, 4].every((d) => weekdays.includes(d));
+  const isEvenPreset =
+    weekdays.length === 3 && [1, 3, 5].every((d) => weekdays.includes(d));
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!groupId || !startDate || !endDate || weekdays.length === 0) {
@@ -121,17 +127,21 @@ export function BulkLessonModal({
       open={open}
       onClose={onClose}
       title="Avtomatik dars jadvali yaratish"
-      description="Tanlangan sanalar va hafta kunlari bo'yicha darslar bir klikda yaratiladi"
+      description="Tanlangan sanalar va hafta kunlari bo'yicha darslar bir klikda yaratiladi."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="bulk-group"
+            className="block text-sm font-medium text-slate-700"
+          >
             Guruh
           </label>
           <select
+            id="bulk-group"
             value={groupId}
             onChange={(e) => setGroupId(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600"
             required
           >
             <option value="">Guruhni tanlang</option>
@@ -150,6 +160,7 @@ export function BulkLessonModal({
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
+            className="font-num"
             required
           />
           <Input
@@ -158,12 +169,13 @@ export function BulkLessonModal({
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
+            className="font-num"
             required
           />
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <label className="block text-sm font-medium text-slate-700">
               Hafta kunlari
             </label>
@@ -171,14 +183,22 @@ export function BulkLessonModal({
               <button
                 type="button"
                 onClick={() => setWeekdays([0, 2, 4])}
-                className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                  isOddPreset
+                    ? "bg-theme-soft text-theme"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
               >
                 Du-Ch-Ju
               </button>
               <button
                 type="button"
                 onClick={() => setWeekdays([1, 3, 5])}
-                className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200"
+                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                  isEvenPreset
+                    ? "bg-theme-soft text-theme"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
               >
                 Se-Pa-Sh
               </button>
@@ -193,9 +213,9 @@ export function BulkLessonModal({
                   key={opt.value}
                   type="button"
                   onClick={() => toggleDay(opt.value)}
-                  className={`h-9 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`h-9 rounded-xl border text-xs font-semibold transition-all ${
                     active
-                      ? "border-blue-600 bg-blue-600 text-white"
+                      ? "border-transparent bg-theme-gradient text-white shadow-theme"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -213,6 +233,7 @@ export function BulkLessonModal({
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
+            className="font-num"
             required
           />
           <Input
@@ -221,15 +242,17 @@ export function BulkLessonModal({
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
+            className="font-num"
             required
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
           <Button type="submit" isLoading={submitting}>
+            <Sparkles className="h-4 w-4" />
             Jadval yaratish
           </Button>
         </div>

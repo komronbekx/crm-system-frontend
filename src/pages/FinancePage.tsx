@@ -1,6 +1,8 @@
 import { AxiosError } from "axios";
 import {
+  AlertCircle,
   Ban,
+  Banknote,
   CreditCard,
   Layers,
   Plus,
@@ -42,6 +44,15 @@ type FinanceTab = "debtors" | "payments" | "charges" | "expenses";
 function formatMoney(value: string | number): string {
   const num = Number(value || 0);
   return `${num.toLocaleString("uz-UZ")} so'm`;
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 function extractErrorMessage(err: unknown, fallback: string): string {
@@ -161,6 +172,24 @@ export function FinancePage() {
     }
     return map;
   }, [enrollments]);
+
+  const totalDebtSum = useMemo(
+    () => debtors.reduce((sum, d) => sum + Number(d.debt || 0), 0),
+    [debtors],
+  );
+
+  const activePaymentsSum = useMemo(
+    () =>
+      payments
+        .filter((p) => p.status !== "cancelled")
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0),
+    [payments],
+  );
+
+  const totalChargesSum = useMemo(
+    () => charges.reduce((sum, c) => sum + Number(c.amount || 0), 0),
+    [charges],
+  );
 
   const openPaymentModal = (enrollmentId = "", suggestedAmount = "") => {
     setPayEnrollmentId(enrollmentId || enrollments[0]?.id || "");
@@ -308,14 +337,21 @@ export function FinancePage() {
     );
   };
 
+  const tabs: { key: FinanceTab; label: string; count?: number }[] = [
+    { key: "debtors", label: "Qarzdorlar", count: debtors.length },
+    { key: "payments", label: "To'lovlar", count: payments.length },
+    { key: "charges", label: "Oylik hisoblar", count: charges.length },
+    { key: "expenses", label: "Xarajatlar" },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
             Moliya
           </h2>
-          <p className="text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
             qarzdorlar, to'lovlar, xarajatlar va sof foyda
           </p>
@@ -339,61 +375,103 @@ export function FinancePage() {
         )}
       </div>
 
-      {/* Tabs */}
+      {/* Summary KPI Strip */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-400" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              Jami qarzdorlik
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70">
+              <AlertCircle className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-rose-600">
+            {formatMoney(totalDebtSum)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {debtors.length} ta qarzdor yozilish
+          </p>
+        </Card>
+
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              Faol to'lovlar
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
+              <Wallet className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-emerald-600">
+            {formatMoney(activePaymentsSum)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {payments.filter((p) => p.status !== "cancelled").length} ta
+            tasdiqlangan to'lov
+          </p>
+        </Card>
+
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              Hisoblangan summa
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
+              <Receipt className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-slate-900">
+            {formatMoney(totalChargesSum)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {charges.length} ta oylik hisob
+          </p>
+        </Card>
+      </div>
+
+      {/* Tabs & Filters */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab("debtors")}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === "debtors"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Qarzdorlar ({debtors.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("payments")}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === "payments"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            To'lovlar ({payments.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("charges")}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === "charges"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Oylik hisoblar ({charges.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("expenses")}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === "expenses"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            Xarajatlar
-          </button>
+        <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-xs">
+          {tabs.map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all duration-150 ${
+                  active
+                    ? "bg-theme-gradient text-white shadow-theme"
+                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {tab.count !== undefined && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {activeTab === "debtors" && (
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-600"
+              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
             >
               <option value="">Barcha guruhlar</option>
               {groups.map((g) => (
@@ -404,13 +482,13 @@ export function FinancePage() {
             </select>
 
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="Ism yoki telefon..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-10 w-56 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-600"
+                className="h-10 w-56 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
               />
             </div>
           </div>
@@ -428,22 +506,24 @@ export function FinancePage() {
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-12 animate-pulse rounded-lg bg-slate-100"
+                    className="h-12 animate-pulse rounded-xl bg-slate-100"
                   />
                 ))}
               </div>
             ) : activeTab === "debtors" ? (
               debtors.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center">
-                  <Wallet className="h-10 w-10 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">
-                    Qarzdorlar topilmadi.
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                    <Wallet className="h-7 w-7" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                    Qarzdorlar topilmadi
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                    <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <th className="px-6 py-3.5">O'quvchi</th>
                       <th className="px-6 py-3.5">Guruh</th>
                       <th className="px-6 py-3.5">Hisoblangan</th>
@@ -458,26 +538,38 @@ export function FinancePage() {
                     {debtors.map((d) => (
                       <tr
                         key={d.enrollment_id}
-                        className="hover:bg-slate-50/60"
+                        className="transition-colors hover:bg-slate-50/70"
                       >
                         <td className="px-6 py-4">
-                          <div>
-                            {renderStudentName(d.enrollment_id, d.student_name)}
-                          </div>
-                          <div className="text-xs text-slate-500">
-                            {d.phone_number}
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs font-bold text-rose-600">
+                              {getInitials(d.student_name)}
+                            </div>
+                            <div className="min-w-0">
+                              <div>
+                                {renderStudentName(
+                                  d.enrollment_id,
+                                  d.student_name,
+                                )}
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                {d.phone_number}
+                              </div>
+                            </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4 text-slate-600">
-                          {renderGroupName(d.enrollment_id, d.group_title)}
+                        <td className="px-6 py-4">
+                          <Badge variant="default">
+                            {renderGroupName(d.enrollment_id, d.group_title)}
+                          </Badge>
                         </td>
-                        <td className="px-6 py-4 text-slate-600">
+                        <td className="px-6 py-4 font-medium tabular-nums text-slate-600">
                           {formatMoney(d.total_charged)}
                         </td>
-                        <td className="px-6 py-4 text-emerald-600">
+                        <td className="px-6 py-4 font-semibold tabular-nums text-emerald-600">
                           {formatMoney(d.total_paid)}
                         </td>
-                        <td className="px-6 py-4 font-semibold text-rose-600">
+                        <td className="px-6 py-4 font-bold tabular-nums text-rose-600">
                           {formatMoney(d.debt)}
                         </td>
                         {canEdit && (
@@ -501,16 +593,18 @@ export function FinancePage() {
               )
             ) : activeTab === "payments" ? (
               payments.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-14 text-center">
-                  <CreditCard className="h-10 w-10 text-slate-300" />
-                  <p className="mt-2 text-sm text-slate-500">
-                    Hozircha to'lovlar yo'q.
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                    <CreditCard className="h-7 w-7" />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                    Hozircha to'lovlar yo'q
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                    <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <th className="px-6 py-3.5">O'quvchi / Guruh</th>
                       <th className="px-6 py-3.5">Summa</th>
                       <th className="px-6 py-3.5">Usul</th>
@@ -524,32 +618,62 @@ export function FinancePage() {
                   <tbody className="divide-y divide-slate-100">
                     {payments.map((p) => {
                       const cancelled = p.status === "cancelled";
+                      const isCash = p.payment_type === "cash";
                       return (
-                        <tr key={p.id} className="hover:bg-slate-50/60">
+                        <tr
+                          key={p.id}
+                          className="transition-colors hover:bg-slate-50/70"
+                        >
                           <td className="px-6 py-4">
-                            <div>
-                              {renderStudentName(
-                                p.enrollment_id,
-                                p.student_name,
-                              )}
-                            </div>
-                            <div className="text-xs text-slate-500">
-                              {renderGroupName(p.enrollment_id, p.group_title)}
+                            <div className="flex items-center gap-3">
+                              <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                                {getInitials(p.student_name)}
+                              </div>
+                              <div className="min-w-0">
+                                <div>
+                                  {renderStudentName(
+                                    p.enrollment_id,
+                                    p.student_name,
+                                  )}
+                                </div>
+                                <div className="text-xs text-slate-500">
+                                  {renderGroupName(
+                                    p.enrollment_id,
+                                    p.group_title,
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           </td>
-                          <td className="px-6 py-4 font-semibold text-slate-900">
+                          <td
+                            className={`px-6 py-4 font-bold tabular-nums ${
+                              cancelled
+                                ? "text-slate-400 line-through"
+                                : "text-slate-900"
+                            }`}
+                          >
                             {formatMoney(p.amount)}
                           </td>
-                          <td className="px-6 py-4 text-slate-600">
-                            {PAYMENT_METHOD_LABELS[p.payment_type] ??
-                              p.payment_type}
+                          <td className="px-6 py-4">
+                            <span className="inline-flex items-center gap-1.5 text-slate-600">
+                              {isCash ? (
+                                <Banknote className="h-4 w-4 text-emerald-500" />
+                              ) : (
+                                <CreditCard className="h-4 w-4 text-blue-500" />
+                              )}
+                              {PAYMENT_METHOD_LABELS[p.payment_type] ??
+                                p.payment_type}
+                            </span>
                           </td>
                           <td className="px-6 py-4">
-                            <Badge variant={cancelled ? "warning" : "success"}>
+                            <Badge
+                              variant={cancelled ? "warning" : "success"}
+                              dot
+                            >
                               {cancelled ? "Bekor qilingan" : "Tasdiqlangan"}
                             </Badge>
                           </td>
-                          <td className="px-6 py-4 text-slate-500">
+                          <td className="px-6 py-4 tabular-nums text-slate-500">
                             {p.payment_date}
                           </td>
                           {canEdit && (
@@ -573,16 +697,18 @@ export function FinancePage() {
                 </table>
               )
             ) : charges.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-14 text-center">
-                <Receipt className="h-10 w-10 text-slate-300" />
-                <p className="mt-2 text-sm text-slate-500">
-                  Hozircha oylik hisoblar yaratilmagan.
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                  <Receipt className="h-7 w-7" />
+                </div>
+                <p className="mt-3 text-sm font-semibold text-slate-700">
+                  Hozircha oylik hisoblar yaratilmagan
                 </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="px-6 py-3.5">O'quvchi / Guruh</th>
                     <th className="px-6 py-3.5">Oy</th>
                     <th className="px-6 py-3.5">Summa</th>
@@ -592,25 +718,38 @@ export function FinancePage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {charges.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-50/60">
+                    <tr
+                      key={c.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
                       <td className="px-6 py-4">
-                        <div>
-                          {renderStudentName(c.enrollment_id, c.student_name)}
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          {renderGroupName(c.enrollment_id, c.group_title)}
+                        <div className="flex items-center gap-3">
+                          <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                            {getInitials(c.student_name)}
+                          </div>
+                          <div className="min-w-0">
+                            <div>
+                              {renderStudentName(
+                                c.enrollment_id,
+                                c.student_name,
+                              )}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {renderGroupName(c.enrollment_id, c.group_title)}
+                            </div>
+                          </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-medium text-slate-700">
-                        {c.for_month.slice(0, 7)}
+                      <td className="px-6 py-4">
+                        <Badge variant="info">{c.for_month.slice(0, 7)}</Badge>
                       </td>
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td className="px-6 py-4 font-bold tabular-nums text-slate-900">
                         {formatMoney(c.amount)}
                       </td>
                       <td className="px-6 py-4 text-slate-500">
                         {c.description || "—"}
                       </td>
-                      <td className="px-6 py-4 text-slate-500">
+                      <td className="px-6 py-4 tabular-nums text-slate-500">
                         {c.created_at.slice(0, 10)}
                       </td>
                     </tr>
@@ -627,16 +766,17 @@ export function FinancePage() {
         open={paymentModalOpen}
         onClose={() => setPaymentModalOpen(false)}
         title="To'lov qabul qilish"
+        description="O'quvchidan naqd yoki karta orqali to'lov kiritish"
       >
         <form onSubmit={handleCreatePayment} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700">
               O'quvchi (guruh bo'yicha)
             </label>
             <select
               value={payEnrollmentId}
               onChange={(e) => setPayEnrollmentId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
               <option value="">Yozilishni tanlang</option>
@@ -661,13 +801,13 @@ export function FinancePage() {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700">
               To'lov usuli
             </label>
             <select
               value={payMethod}
               onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
               <option value="cash">Naqd</option>
               <option value="card">Karta</option>
@@ -706,13 +846,13 @@ export function FinancePage() {
       >
         <form onSubmit={handleCreateCharge} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700">
               O'quvchi (guruh bo'yicha)
             </label>
             <select
               value={chargeEnrollmentId}
               onChange={(e) => setChargeEnrollmentId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
               <option value="">Yozilishni tanlang</option>
@@ -789,13 +929,13 @@ export function FinancePage() {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700">
               Guruh (ixtiyoriy)
             </label>
             <select
               value={bulkGroupId}
               onChange={(e) => setBulkGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
               <option value="">Barcha faol guruhlar</option>
               {groups.map((g) => (

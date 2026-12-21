@@ -1,4 +1,4 @@
-import { BookOpen, Pencil, Plus } from "lucide-react";
+import { BookOpen, Building2, Pencil, Plus } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -12,6 +12,29 @@ import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import type { Course } from "@/types/academics";
 import { formatUZS } from "@/utils/format";
+
+const CARD_ACCENTS = [
+  {
+    bar: "from-blue-600 to-indigo-500",
+    icon: "bg-blue-50 text-blue-600 ring-blue-200/60",
+  },
+  {
+    bar: "from-emerald-500 to-teal-500",
+    icon: "bg-emerald-50 text-emerald-600 ring-emerald-200/70",
+  },
+  {
+    bar: "from-violet-600 to-purple-500",
+    icon: "bg-violet-50 text-violet-600 ring-violet-200/60",
+  },
+  {
+    bar: "from-amber-400 to-orange-500",
+    icon: "bg-amber-50 text-amber-600 ring-amber-200/60",
+  },
+  {
+    bar: "from-sky-500 to-cyan-500",
+    icon: "bg-blue-50 text-blue-600 ring-blue-200/60",
+  },
+];
 
 export function CoursesPage() {
   const { user } = useAuth();
@@ -95,12 +118,15 @@ export function CoursesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Kurslar
-          </h2>
-          <p className="text-sm text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+              Kurslar
+            </h2>
+            {!loading && <Badge variant="info">{courses.length} ta</Badge>}
+          </div>
+          <p className="mt-1 text-sm text-slate-500">
             {activeBranch
               ? `${activeBranch.name} filiali kurslari va narxlari`
               : "O'quv markazidagi barcha kurslar va narxlari"}
@@ -115,61 +141,96 @@ export function CoursesPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="p-6">
-              <div className="h-5 w-32 animate-pulse rounded bg-slate-200" />
-              <div className="mt-3 h-4 w-full animate-pulse rounded bg-slate-100" />
-              <div className="mt-4 h-6 w-28 animate-pulse rounded bg-slate-200" />
+            <Card key={i} className="overflow-hidden p-6">
+              <div className="flex items-center gap-3">
+                <div className="h-11 w-11 animate-pulse rounded-xl bg-slate-200" />
+                <div className="h-5 w-32 animate-pulse rounded bg-slate-200" />
+              </div>
+              <div className="mt-4 h-4 w-full animate-pulse rounded bg-slate-100" />
+              <div className="mt-6 h-6 w-28 animate-pulse rounded bg-slate-200" />
             </Card>
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center py-14 text-center">
-          <BookOpen className="h-10 w-10 text-slate-300" />
-          <p className="mt-2 text-sm text-slate-500">
-            Hozircha kurslar qo'shilmagan.
+        <Card className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <BookOpen className="h-7 w-7" />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-slate-700">
+            Hozircha kurslar qo'shilmagan
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Yangi kurs yaratish uchun yuqoridagi tugmani bosing
           </p>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((course) => (
-            <Card
-              key={course.id}
-              className="flex flex-col justify-between p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1.5">
-                    <h3 className="text-lg font-bold text-slate-900">
-                      {course.title}
-                    </h3>
-                    {course.branch_name && (
-                      <Badge variant="default">{course.branch_name}</Badge>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {courses.map((course, idx) => {
+            const accent = CARD_ACCENTS[idx % CARD_ACCENTS.length];
+            return (
+              <Card
+                key={course.id}
+                className="group relative flex flex-col justify-between overflow-hidden p-6 hover:-translate-y-0.5"
+              >
+                <div
+                  className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${accent.bar}`}
+                />
+
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${accent.icon}`}
+                      >
+                        <BookOpen className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
+                          {course.title}
+                        </h3>
+                        {course.branch_name && (
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                            <Building2 className="h-3 w-3 shrink-0" />
+                            {course.branch_name}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => openEdit(course)}
+                        aria-label="Kursni tahrirlash"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-slate-100 hover:text-blue-600"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
                     )}
                   </div>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      onClick={() => openEdit(course)}
-                      className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                  )}
+
+                  <p className="mt-4 line-clamp-2 min-h-[40px] text-[13.5px] leading-relaxed text-slate-500">
+                    {course.description ||
+                      "Ushbu kurs uchun tavsif kiritilmagan."}
+                  </p>
                 </div>
-                <p className="mt-3 line-clamp-2 text-sm text-slate-500">
-                  {course.description || "Tavsif kiritilmagan"}
-                </p>
-              </div>
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <p className="text-xs text-slate-400">Oylik narx</p>
-                <p className="text-lg font-bold text-blue-600">
-                  {formatUZS(course.price)}
-                </p>
-              </div>
-            </Card>
-          ))}
+
+                <div className="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Oylik to'lov
+                    </p>
+                    <p className="mt-0.5 text-xl font-extrabold tracking-tight tabular-nums text-theme">
+                      {formatUZS(course.price)}
+                    </p>
+                  </div>
+                  <Badge variant="default">/ oy</Badge>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -177,6 +238,7 @@ export function CoursesPage() {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? "Kursni tahrirlash" : "Yangi kurs qo'shish"}
+        description="Kurs nomi, filial va oylik narxini kiriting"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
@@ -191,7 +253,7 @@ export function CoursesPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="course-branch"
-                className="block text-sm font-medium text-slate-700"
+                className="block text-[13px] font-semibold text-slate-700"
               >
                 Filial
               </label>
@@ -199,7 +261,7 @@ export function CoursesPage() {
                 id="course-branch"
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
                 required
               >
                 <option value="">Filialni tanlang</option>
@@ -214,7 +276,7 @@ export function CoursesPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="course-desc"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-[13px] font-semibold text-slate-700"
             >
               Tavsif (ixtiyoriy)
             </label>
@@ -224,7 +286,7 @@ export function CoursesPage() {
               placeholder="Kurs haqida qisqacha ma'lumot"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 p-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             />
           </div>
           <Input

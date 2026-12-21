@@ -124,12 +124,34 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 
 const STATUS_META: Record<
   AttendanceStatus,
-  { label: string; badge: "success" | "warning" | "danger" }
+  {
+    label: string;
+    badge: "success" | "warning" | "danger";
+    activeClass: string;
+  }
 > = {
-  present: { label: "Keldi", badge: "success" },
-  absent_excused: { label: "Sababli", badge: "warning" },
-  absent_unexcused: { label: "Sababsiz", badge: "danger" },
+  present: {
+    label: "Keldi",
+    badge: "success",
+    activeClass: "bg-emerald-600 text-white shadow-xs",
+  },
+  absent_excused: {
+    label: "Sababli",
+    badge: "warning",
+    activeClass: "bg-amber-500 text-white shadow-xs",
+  },
+  absent_unexcused: {
+    label: "Sababsiz",
+    badge: "danger",
+    activeClass: "bg-rose-600 text-white shadow-xs",
+  },
 };
+
+const STATUS_OPTIONS: AttendanceStatus[] = [
+  "present",
+  "absent_excused",
+  "absent_unexcused",
+];
 
 async function fetchAllLessons(
   groupId?: string,
@@ -421,10 +443,17 @@ export function AttendancePage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-            Davomat jurnali
-          </h2>
-          <p className="text-sm text-slate-500">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              Davomat jurnali
+            </h2>
+            {!loadingLessons && (
+              <span className="font-num inline-flex items-center rounded-full bg-theme-soft px-2.5 py-0.5 text-xs font-semibold text-theme">
+                {lessons.length} ta dars
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-slate-500">
             {activeBranch
               ? `${activeBranch.name} — darslar va kunlik yo'qlama`
               : "Barcha filiallar bo'yicha darslar, haftalik jadval va yo'qlama"}
@@ -436,9 +465,9 @@ export function AttendancePage() {
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 viewMode === "list"
-                  ? "bg-blue-600 text-white shadow-xs"
+                  ? "bg-theme-gradient text-white shadow-theme"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -448,9 +477,9 @@ export function AttendancePage() {
             <button
               type="button"
               onClick={() => setViewMode("week")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 viewMode === "week"
-                  ? "bg-blue-600 text-white shadow-xs"
+                  ? "bg-theme-gradient text-white shadow-theme"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -462,7 +491,7 @@ export function AttendancePage() {
           <select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none focus:border-blue-600"
+            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-600"
           >
             <option value="">Barcha guruhlar</option>
             {groups.map((g) => (
@@ -478,7 +507,7 @@ export function AttendancePage() {
                 variant="secondary"
                 onClick={() => setBulkModalOpen(true)}
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4 text-theme" />
                 Avto jadval
               </Button>
               <Button onClick={() => openLessonModal()}>
@@ -491,8 +520,10 @@ export function AttendancePage() {
       </div>
 
       {viewMode === "week" ? (
-        <Card className="p-4 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Card className="relative overflow-hidden p-4 sm:p-6">
+          <div className="absolute inset-x-0 top-0 h-1 bg-theme-gradient" />
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pt-1">
             <h3 className="text-base font-bold text-slate-900">
               {formatWeekRange(weekStart)}
             </h3>
@@ -541,7 +572,7 @@ export function AttendancePage() {
                     key={day.iso}
                     className={`flex min-h-52 flex-col rounded-xl border p-2.5 transition-colors ${
                       isToday
-                        ? "border-blue-500 bg-blue-50/40"
+                        ? "border-blue-500/70 bg-blue-50/60"
                         : "border-slate-200 bg-slate-50/60"
                     }`}
                   >
@@ -549,14 +580,14 @@ export function AttendancePage() {
                       <div>
                         <p
                           className={`text-xs font-semibold ${
-                            isToday ? "text-blue-700" : "text-slate-500"
+                            isToday ? "text-theme" : "text-slate-500"
                           }`}
                         >
                           {day.label}
                         </p>
                         <p
-                          className={`text-base font-bold ${
-                            isToday ? "text-blue-700" : "text-slate-900"
+                          className={`font-num text-base font-bold ${
+                            isToday ? "text-theme" : "text-slate-900"
                           }`}
                         >
                           {day.dayNum}
@@ -567,7 +598,7 @@ export function AttendancePage() {
                           type="button"
                           title="Shu kunga dars qo'shish"
                           onClick={() => openLessonModal(day.iso)}
-                          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white hover:text-blue-600"
+                          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white hover:text-theme"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -585,12 +616,12 @@ export function AttendancePage() {
                             key={lesson.id}
                             type="button"
                             onClick={() => handleSelectFromCalendar(lesson)}
-                            className="w-full rounded-lg border border-blue-100 border-l-4 border-l-blue-600 bg-white p-2 text-left shadow-xs transition-all hover:shadow-sm"
+                            className="w-full rounded-lg border border-slate-200/80 border-l-4 border-l-blue-600 bg-white p-2 text-left shadow-xs transition-all hover:shadow-sm"
                           >
                             <p className="truncate text-xs font-semibold text-slate-900">
                               {lesson.group_title}
                             </p>
-                            <p className="mt-0.5 text-[11px] font-medium text-blue-600">
+                            <p className="font-num mt-0.5 text-[11px] font-medium text-theme">
                               {lesson.start_time.slice(0, 5)}–
                               {lesson.end_time.slice(0, 5)}
                             </p>
@@ -606,7 +637,7 @@ export function AttendancePage() {
         </Card>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left: Clean Compact Lesson List */}
+          {/* Left: Compact Lesson List */}
           <Card className="flex flex-col overflow-hidden lg:col-span-4 xl:col-span-3">
             <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 p-3">
               <div className="flex items-center justify-between px-1">
@@ -631,7 +662,7 @@ export function AttendancePage() {
                     onClick={() => setTimeFilter(item.key)}
                     className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
                       timeFilter === item.key
-                        ? "bg-white text-blue-700 shadow-xs"
+                        ? "bg-white text-theme shadow-xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
@@ -641,7 +672,7 @@ export function AttendancePage() {
               </div>
             </div>
 
-            <div className="max-h-[580px] overflow-y-auto divide-y divide-slate-100">
+            <div className="max-h-[580px] divide-y divide-slate-100 overflow-y-auto">
               {loadingLessons ? (
                 <div className="space-y-2 p-3">
                   {Array.from({ length: 6 }).map((_, i) => (
@@ -664,19 +695,17 @@ export function AttendancePage() {
                     <div className="sticky top-0 z-10 flex items-center justify-between bg-slate-50/95 px-3.5 py-1.5 backdrop-blur-xs">
                       <span
                         className={`text-[11px] font-bold ${
-                          dateKey === todayStr
-                            ? "text-blue-700"
-                            : "text-slate-500"
+                          dateKey === todayStr ? "text-theme" : "text-slate-500"
                         }`}
                       >
                         {dateKey === todayStr ? "Bugun" : formatUzDate(dateKey)}
                       </span>
-                      <span className="text-[10px] font-medium text-slate-400">
+                      <span className="font-num text-[10px] font-medium text-slate-400">
                         {dayLessons.length}
                       </span>
                     </div>
 
-                    <div className="divide-y divide-slate-50">
+                    <div className="divide-y divide-slate-100">
                       {dayLessons.map((lesson) => {
                         const isSelected = selectedLesson?.id === lesson.id;
                         return (
@@ -684,9 +713,9 @@ export function AttendancePage() {
                             key={lesson.id}
                             type="button"
                             onClick={() => setSelectedLesson(lesson)}
-                            className={`flex w-full items-center justify-between border-l-3 px-3.5 py-2.5 text-left text-sm transition-colors ${
+                            className={`flex w-full items-center justify-between border-l-[3px] px-3.5 py-2.5 text-left text-sm transition-colors ${
                               isSelected
-                                ? "border-l-blue-600 bg-blue-50/80 font-semibold text-blue-700"
+                                ? "border-l-blue-600 bg-blue-50/80 font-semibold text-theme"
                                 : "border-l-transparent text-slate-800 hover:bg-slate-50"
                             }`}
                           >
@@ -694,8 +723,8 @@ export function AttendancePage() {
                               {lesson.group_title}
                             </span>
                             <span
-                              className={`ml-2 shrink-0 text-[11px] tabular-nums ${
-                                isSelected ? "text-blue-600" : "text-slate-400"
+                              className={`font-num ml-2 shrink-0 text-[11px] ${
+                                isSelected ? "text-theme" : "text-slate-400"
                               }`}
                             >
                               {lesson.start_time.slice(0, 5)}–
@@ -711,95 +740,116 @@ export function AttendancePage() {
             </div>
           </Card>
 
-          {/* Right: HEMIS / Najot Ta'lim Style Journal */}
+          {/* Right: Attendance Journal */}
           <div className="space-y-4 lg:col-span-8 xl:col-span-9">
             {!selectedLesson ? (
-              <Card className="flex flex-col items-center justify-center py-24 text-center">
-                <Users className="h-12 w-12 text-slate-300" />
-                <p className="mt-3 text-sm font-medium text-slate-600">
+              <Card className="flex flex-col items-center justify-center border-dashed py-24 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-theme-soft text-theme">
+                  <Users className="h-7 w-7" />
+                </div>
+                <p className="mt-4 text-sm font-semibold text-slate-900">
+                  Dars tanlanmagan
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
                   Chapdan darsni tanlang yoki yangi dars yarating
                 </p>
               </Card>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <Card className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        Jami o'quvchi
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-slate-900">
-                        {stats.total}
-                      </p>
-                    </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                      <Users className="h-4 w-4" />
-                    </div>
-                  </Card>
-
-                  <Card className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        Keldi ({stats.rate}%)
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-emerald-600">
-                        {stats.present}
-                      </p>
-                    </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                      <CheckCircle2 className="h-4 w-4" />
+                  <Card className="relative overflow-hidden p-4">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-theme-gradient" />
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Jami o'quvchi
+                        </p>
+                        <p className="font-num mt-1 text-xl font-bold text-slate-900">
+                          {stats.total}
+                        </p>
+                      </div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-theme-soft text-theme">
+                        <Users className="h-4 w-4" />
+                      </div>
                     </div>
                   </Card>
 
-                  <Card className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        Sababli
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-amber-600">
-                        {stats.excused}
-                      </p>
-                    </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                      <Clock className="h-4 w-4" />
+                  <Card className="relative overflow-hidden p-4">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Keldi ({stats.rate}%)
+                        </p>
+                        <p className="font-num mt-1 text-xl font-bold text-emerald-600">
+                          {stats.present}
+                        </p>
+                      </div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <CheckCircle2 className="h-4 w-4" />
+                      </div>
                     </div>
                   </Card>
 
-                  <Card className="flex items-center justify-between p-4">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        Sababsiz
-                      </p>
-                      <p className="mt-1 text-xl font-bold text-rose-600">
-                        {stats.unexcused}
-                      </p>
+                  <Card className="relative overflow-hidden p-4">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Sababli
+                        </p>
+                        <p className="font-num mt-1 text-xl font-bold text-amber-600">
+                          {stats.excused}
+                        </p>
+                      </div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                        <Clock className="h-4 w-4" />
+                      </div>
                     </div>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-                      <XCircle className="h-4 w-4" />
+                  </Card>
+
+                  <Card className="relative overflow-hidden p-4">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-rose-500" />
+                    <div className="flex items-center justify-between pt-0.5">
+                      <div>
+                        <p className="text-xs font-medium text-slate-500">
+                          Sababsiz
+                        </p>
+                        <p className="font-num mt-1 text-xl font-bold text-rose-600">
+                          {stats.unexcused}
+                        </p>
+                      </div>
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                        <XCircle className="h-4 w-4" />
+                      </div>
                     </div>
                   </Card>
                 </div>
 
-                <Card className="overflow-hidden">
-                  <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <Card className="relative overflow-hidden">
+                  <div className="absolute inset-x-0 top-0 h-1 bg-theme-gradient" />
+
+                  <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/groups/${selectedLesson.group_id}`}
-                          className="text-lg font-bold text-slate-900 transition-colors hover:text-blue-600"
+                          className="font-display text-lg font-bold text-slate-900 transition-colors hover:text-theme"
                         >
                           {selectedLesson.group_title}
                         </Link>
                         <Badge variant="info">
                           {formatUzDate(selectedLesson.lesson_date)}
                         </Badge>
-                        <Badge variant="neutral">
-                          {selectedLesson.start_time.slice(0, 5)} –{" "}
-                          {selectedLesson.end_time.slice(0, 5)}
+                        <Badge variant="default">
+                          <span className="font-num">
+                            {selectedLesson.start_time.slice(0, 5)} –{" "}
+                            {selectedLesson.end_time.slice(0, 5)}
+                          </span>
                         </Badge>
                       </div>
                       {isLockedForTeacher && (
-                        <p className="mt-1 text-xs font-medium text-amber-600">
+                        <p className="mt-1.5 text-xs font-medium text-amber-600">
                           O'tgan yoki kelajakdagi dars davomatini faqat
                           Direktor/Admin o'zgartirishi mumkin.
                         </p>
@@ -832,42 +882,42 @@ export function AttendancePage() {
 
                   {enrollments.length > 0 && (
                     <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-1 items-center gap-3">
-                        <div className="h-2 max-w-xs flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div className="flex flex-1 flex-wrap items-center gap-3">
+                        <div className="h-2 w-full max-w-xs flex-1 overflow-hidden rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                             style={{ width: `${stats.rate}%` }}
                           />
                         </div>
-                        <span className="text-xs font-semibold text-slate-600">
+                        <span className="font-num text-xs font-semibold text-slate-600">
                           {stats.rate}% davomat
                         </span>
                         {isDirty && (
-                          <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
                             Saqlanmagan o'zgarishlar
                           </span>
                         )}
                       </div>
 
                       <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                         <input
                           type="text"
                           value={studentSearch}
                           onChange={(e) => setStudentSearch(e.target.value)}
                           placeholder="O'quvchi qidirish..."
-                          className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs outline-none focus:border-blue-600 sm:w-52"
+                          className="h-8 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 text-xs outline-none transition-colors focus:border-blue-600 sm:w-56"
                         />
                       </div>
                     </div>
                   )}
 
                   {loadingAttendance ? (
-                    <div className="space-y-3 p-6">
-                      {Array.from({ length: 4 }).map((_, i) => (
+                    <div className="space-y-2.5 p-6">
+                      {Array.from({ length: 5 }).map((_, i) => (
                         <div
                           key={i}
-                          className="h-12 animate-pulse rounded-lg bg-slate-100"
+                          className="h-12 animate-pulse rounded-xl bg-slate-100"
                         />
                       ))}
                     </div>
@@ -875,7 +925,7 @@ export function AttendancePage() {
                     <div className="flex flex-col items-center justify-center py-16 text-center">
                       <Users className="h-10 w-10 text-slate-300" />
                       <p className="mt-2 text-sm text-slate-500">
-                        Ushbu guruhda faol o'quvchilar mavjud emas.
+                        Bu guruhda faol o'quvchilar mavjud emas.
                       </p>
                     </div>
                   ) : filteredEnrollments.length === 0 ? (
@@ -885,114 +935,72 @@ export function AttendancePage() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
-                        <thead>
-                          <tr className="border-b border-slate-100 text-xs font-semibold text-slate-500">
+                        <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <tr>
                             <th className="w-12 px-6 py-3">#</th>
                             <th className="px-4 py-3">O'quvchi</th>
-                            <th className="hidden px-4 py-3 sm:table-cell">
-                              Holat
-                            </th>
-                            <th className="px-6 py-3 text-right">Yo'qlama</th>
+                            <th className="px-6 py-3 text-right">Holat</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {filteredEnrollments.map((enr, index) => {
-                            const currentStatus =
+                            const status =
                               statusMap[enr.student_id] ?? "present";
-                            const meta = STATUS_META[currentStatus];
                             return (
                               <tr
                                 key={enr.id}
                                 className="transition-colors hover:bg-slate-50/70"
                               >
-                                <td className="px-6 py-3.5 text-xs font-medium text-slate-400">
+                                <td className="font-num px-6 py-3 text-xs text-slate-400">
                                   {index + 1}
                                 </td>
-                                <td className="px-4 py-3.5">
+                                <td className="px-4 py-3">
                                   <Link
                                     to={`/students/${enr.student_id}`}
                                     className="group flex items-center gap-3"
                                   >
-                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-theme-soft text-xs font-bold text-theme">
                                       {getInitials(enr.student_name)}
                                     </div>
-                                    <span className="font-semibold text-slate-900 transition-colors group-hover:text-blue-600">
+                                    <span className="font-medium text-slate-900 transition-colors group-hover:text-theme">
                                       {enr.student_name}
                                     </span>
                                   </Link>
                                 </td>
-                                <td className="hidden px-4 py-3.5 sm:table-cell">
-                                  <Badge variant={meta.badge}>
-                                    {meta.label}
-                                  </Badge>
-                                </td>
-                                <td className="px-6 py-3.5">
-                                  <div className="flex justify-end">
-                                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
-                                      <button
-                                        type="button"
-                                        disabled={!canEditSelectedLesson}
-                                        onClick={() =>
-                                          setStudentStatus(
-                                            enr.student_id,
-                                            "present",
-                                          )
-                                        }
-                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
-                                          currentStatus === "present"
-                                            ? "bg-emerald-600 text-white shadow-xs"
-                                            : "text-slate-600 hover:text-emerald-700"
-                                        }`}
-                                      >
-                                        <CheckCircle2 className="h-3.5 w-3.5" />
-                                        <span className="hidden md:inline">
-                                          Keldi
-                                        </span>
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        disabled={!canEditSelectedLesson}
-                                        onClick={() =>
-                                          setStudentStatus(
-                                            enr.student_id,
-                                            "absent_excused",
-                                          )
-                                        }
-                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
-                                          currentStatus === "absent_excused"
-                                            ? "bg-amber-500 text-white shadow-xs"
-                                            : "text-slate-600 hover:text-amber-700"
-                                        }`}
-                                      >
-                                        <Clock className="h-3.5 w-3.5" />
-                                        <span className="hidden md:inline">
-                                          Sababli
-                                        </span>
-                                      </button>
-
-                                      <button
-                                        type="button"
-                                        disabled={!canEditSelectedLesson}
-                                        onClick={() =>
-                                          setStudentStatus(
-                                            enr.student_id,
-                                            "absent_unexcused",
-                                          )
-                                        }
-                                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
-                                          currentStatus === "absent_unexcused"
-                                            ? "bg-rose-600 text-white shadow-xs"
-                                            : "text-slate-600 hover:text-rose-700"
-                                        }`}
-                                      >
-                                        <XCircle className="h-3.5 w-3.5" />
-                                        <span className="hidden md:inline">
-                                          Sababsiz
-                                        </span>
-                                      </button>
+                                <td className="px-6 py-3 text-right">
+                                  {canEditSelectedLesson ? (
+                                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                                      {STATUS_OPTIONS.map((opt) => {
+                                        const isActive = status === opt;
+                                        return (
+                                          <button
+                                            key={opt}
+                                            type="button"
+                                            onClick={() =>
+                                              setStudentStatus(
+                                                enr.student_id,
+                                                opt,
+                                              )
+                                            }
+                                            className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                                              isActive
+                                                ? STATUS_META[opt].activeClass
+                                                : "text-slate-600 hover:text-slate-900"
+                                            }`}
+                                          >
+                                            {STATUS_META[opt].label}
+                                          </button>
+                                        );
+                                      })}
                                     </div>
-                                  </div>
+                                  ) : (
+                                    <Badge
+                                      variant={STATUS_META[status].badge}
+                                      dot
+                                    >
+                                      {STATUS_META[status].label}
+                                    </Badge>
+                                  )}
                                 </td>
                               </tr>
                             );
@@ -1012,23 +1020,27 @@ export function AttendancePage() {
       <Modal
         open={lessonModalOpen}
         onClose={() => setLessonModalOpen(false)}
-        title="Yangi dars yaratish"
+        title="Yangi dars qo'shish"
+        description="Guruh uchun sana va vaqtni tanlang."
       >
         <form onSubmit={handleCreateLesson} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="lesson-group"
+              className="block text-sm font-medium text-slate-700"
+            >
               Guruh
             </label>
             <select
+              id="lesson-group"
               value={lessonGroupId}
               onChange={(e) => setLessonGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600"
               required
             >
-              <option value="">Guruhni tanlang</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title} ({g.course_title})
+                  {g.title}
                 </option>
               ))}
             </select>
@@ -1062,7 +1074,7 @@ export function AttendancePage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
             <Button
               type="button"
               variant="secondary"
@@ -1077,7 +1089,6 @@ export function AttendancePage() {
         </form>
       </Modal>
 
-      {/* Bulk Auto Schedule Modal */}
       <BulkLessonModal
         open={bulkModalOpen}
         onClose={() => setBulkModalOpen(false)}

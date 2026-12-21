@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* =========================================================
+   1. RANG MAVZULARI (Light Mode)
+   ========================================================= */
 :root,
 [data-theme="ocean"] {
   --accent-from: #2563eb;
@@ -56,7 +59,9 @@
   --app-glow: rgba(14, 165, 233, 0.09);
 }
 
-/* Dark Mode: fon va aksent sozlamalari */
+/* =========================================================
+   2. DARK MODE: fon va aksent sozlamalari
+   ========================================================= */
 [data-mode="dark"] {
   color-scheme: dark;
   --app-bg: #0b1120;
@@ -84,6 +89,9 @@
   --accent-soft: rgba(14, 165, 233, 0.16);
 }
 
+/* =========================================================
+   3. BASE STYLES VA TIPOGRAFIKA
+   ========================================================= */
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -103,6 +111,32 @@
     transition:
       background-color 250ms ease,
       color 200ms ease;
+  }
+
+  /* Sarlavhalar — Sora */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  /* Kodlar va klaviatura tugmalari — JetBrains Mono */
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* Raqamlar ustunlarda tekis turishi uchun */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   button:not(:disabled),
@@ -132,6 +166,15 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: #94a3b8;
   }
+}
+
+/* =========================================================
+   4. THEME UTILITIES VA ANIMATSIYA
+   ========================================================= */
+.font-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .bg-theme-gradient {
@@ -187,7 +230,18 @@
   animation: pageFadeIn 0.22s ease-out;
 }
 
-/* Dark Mode: umumiy surface, border va matn ranglari */
+/* Light Mode: Recharts yumshoqroq chiziqlar */
+.recharts-cartesian-grid-vertical {
+  display: none;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.2);
+}
+
+/* =========================================================
+   5. DARK MODE: surface, border, matn, hover va chartlar
+   ========================================================= */
 [data-mode="dark"] body {
   color: #e2e8f0;
 }
@@ -200,6 +254,7 @@
   background-color: #475569;
 }
 
+/* Surface (kartalar, sidebar, header, dropdown, sanalar) */
 [data-mode="dark"] .bg-white,
 [data-mode="dark"] .bg-white\/95,
 [data-mode="dark"] .bg-white\/90 {
@@ -217,27 +272,50 @@
 [data-mode="dark"] .bg-slate-50\/60,
 [data-mode="dark"] .bg-slate-50\/70,
 [data-mode="dark"] .bg-slate-50\/80,
-[data-mode="dark"] .bg-slate-50\/90 {
+[data-mode="dark"] .bg-slate-50\/90,
+[data-mode="dark"] .bg-slate-50\/95 {
   background-color: #0f172a;
 }
 
 [data-mode="dark"] .bg-slate-100,
+[data-mode="dark"] .bg-slate-100\/50,
+[data-mode="dark"] .bg-slate-100\/60,
 [data-mode="dark"] .bg-slate-100\/70,
 [data-mode="dark"] .bg-slate-100\/80,
-[data-mode="dark"] .bg-slate-100\/90 {
+[data-mode="dark"] .bg-slate-100\/90,
+[data-mode="dark"] .bg-slate-200,
+[data-mode="dark"] .bg-slate-200\/50,
+[data-mode="dark"] .bg-slate-200\/60,
+[data-mode="dark"] .bg-slate-200\/70,
+[data-mode="dark"] .bg-slate-200\/80 {
   background-color: #1e293b;
 }
 
+/* Hover qoidalar (barcha opacity variantlari bilan) */
 [data-mode="dark"] .hover\:bg-slate-50:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/60:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/70:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/80:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/90:hover,
 [data-mode="dark"] .hover\:bg-slate-100:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/60:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/70:hover,
 [data-mode="dark"] .hover\:bg-slate-100\/80:hover,
-[data-mode="dark"] .hover\:bg-slate-100\/90:hover {
+[data-mode="dark"] .hover\:bg-slate-100\/90:hover,
+[data-mode="dark"] .hover\:bg-slate-200:hover,
+[data-mode="dark"] .hover\:bg-slate-200\/70:hover {
   background-color: rgba(255, 255, 255, 0.06);
 }
 
+/* Jadvallar hover'da och kulrang bo'lib ketmasligi uchun */
+[data-mode="dark"] tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* Chegaralar va ajratkichlar (Tailwind v4 divide-y fix bilan) */
 [data-mode="dark"] .border-slate-100,
 [data-mode="dark"] .border-slate-100\/90 {
-  border-color: rgba(51, 65, 85, 0.55);
+  border-color: rgba(51, 65, 85, 0.5);
 }
 
 [data-mode="dark"] .border-slate-200,
@@ -245,7 +323,7 @@
 [data-mode="dark"] .border-slate-200\/75,
 [data-mode="dark"] .border-slate-200\/80,
 [data-mode="dark"] .border-slate-200\/90 {
-  border-color: rgba(51, 65, 85, 0.8);
+  border-color: rgba(51, 65, 85, 0.78);
 }
 
 [data-mode="dark"] .ring-slate-200,
@@ -254,11 +332,12 @@
   --tw-ring-color: rgba(51, 65, 85, 0.85);
 }
 
-[data-mode="dark"] .divide-slate-100 > :not(:first-child),
-[data-mode="dark"] .divide-slate-200 > :not(:first-child) {
-  border-color: rgba(51, 65, 85, 0.6);
+[data-mode="dark"] .divide-slate-100 > *,
+[data-mode="dark"] .divide-slate-200 > * {
+  border-color: rgba(51, 65, 85, 0.55) !important;
 }
 
+/* Matn ranglari */
 [data-mode="dark"] .text-slate-900,
 [data-mode="dark"] .text-slate-800 {
   color: #f1f5f9;
@@ -278,6 +357,90 @@
   color: #f8fafc;
 }
 
+/* Badge va rangli matnlar tiniqligi */
+[data-mode="dark"] .text-blue-600,
+[data-mode="dark"] .text-blue-700 {
+  color: #93c5fd;
+}
+
+[data-mode="dark"] .text-emerald-600,
+[data-mode="dark"] .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+[data-mode="dark"] .text-amber-600,
+[data-mode="dark"] .text-amber-700 {
+  color: #fcd34d;
+}
+
+[data-mode="dark"] .text-rose-600,
+[data-mode="dark"] .text-rose-700,
+[data-mode="dark"] .text-red-600,
+[data-mode="dark"] .text-red-700 {
+  color: #fda4af;
+}
+
+[data-mode="dark"] .text-violet-600,
+[data-mode="dark"] .text-violet-700 {
+  color: #c4b5fd;
+}
+
+/* Rangli yumshoq fonlar va tanlangan qatorlar */
+[data-mode="dark"] .bg-blue-50,
+[data-mode="dark"] .bg-blue-50\/60,
+[data-mode="dark"] .bg-blue-50\/70,
+[data-mode="dark"] .bg-blue-50\/80,
+[data-mode="dark"] .bg-blue-50\/90,
+[data-mode="dark"] .bg-blue-100,
+[data-mode="dark"] .bg-blue-100\/70,
+[data-mode="dark"] .bg-blue-100\/80 {
+  background-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-mode="dark"] .ring-blue-200\/70,
+[data-mode="dark"] .ring-blue-200\/60 {
+  --tw-ring-color: rgba(96, 165, 250, 0.3);
+}
+
+[data-mode="dark"] .bg-emerald-50,
+[data-mode="dark"] .bg-emerald-50\/90 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+[data-mode="dark"] .ring-emerald-200\/70 {
+  --tw-ring-color: rgba(52, 211, 153, 0.3);
+}
+
+[data-mode="dark"] .bg-amber-50,
+[data-mode="dark"] .bg-amber-50\/90 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+[data-mode="dark"] .ring-amber-200\/70,
+[data-mode="dark"] .ring-amber-200\/60 {
+  --tw-ring-color: rgba(251, 191, 36, 0.3);
+}
+
+[data-mode="dark"] .bg-rose-50,
+[data-mode="dark"] .bg-rose-50\/90,
+[data-mode="dark"] .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+[data-mode="dark"] .ring-rose-200\/70 {
+  --tw-ring-color: rgba(251, 113, 133, 0.3);
+}
+
+[data-mode="dark"] .bg-violet-50,
+[data-mode="dark"] .bg-violet-50\/90 {
+  background-color: rgba(139, 92, 246, 0.14);
+}
+
+[data-mode="dark"] .ring-violet-200\/60 {
+  --tw-ring-color: rgba(167, 139, 250, 0.3);
+}
+
+/* Form elementlar */
 [data-mode="dark"] input,
 [data-mode="dark"] select,
 [data-mode="dark"] textarea {
@@ -297,28 +460,28 @@
   color: #cbd5e1;
 }
 
-[data-mode="dark"] .bg-blue-50,
-[data-mode="dark"] .bg-blue-50\/90 {
-  background-color: rgba(59, 130, 246, 0.16);
+/* Recharts: Dark Mode setka, donut chiziqlari, tooltip va o'qlar */
+[data-mode="dark"] .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.12) !important;
 }
 
-[data-mode="dark"] .bg-emerald-50,
-[data-mode="dark"] .bg-emerald-50\/90 {
-  background-color: rgba(16, 185, 129, 0.16);
+[data-mode="dark"] .recharts-pie-sector path {
+  stroke: #111827 !important;
+  stroke-width: 2px !important;
 }
 
-[data-mode="dark"] .bg-amber-50,
-[data-mode="dark"] .bg-amber-50\/90 {
-  background-color: rgba(245, 158, 11, 0.16);
+[data-mode="dark"] .recharts-cartesian-axis-tick text {
+  fill: #94a3b8 !important;
 }
 
-[data-mode="dark"] .bg-rose-50,
-[data-mode="dark"] .bg-rose-50\/90,
-[data-mode="dark"] .bg-red-50 {
-  background-color: rgba(244, 63, 94, 0.16);
+[data-mode="dark"] .recharts-legend-item-text {
+  color: #cbd5e1 !important;
 }
 
-[data-mode="dark"] .bg-violet-50,
-[data-mode="dark"] .bg-violet-50\/90 {
-  background-color: rgba(139, 92, 246, 0.16);
+[data-mode="dark"] .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #f1f5f9 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
