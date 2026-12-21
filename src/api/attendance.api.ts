@@ -8,9 +8,14 @@ import type {
 import type { PaginatedResponse } from "@/types/auth";
 
 export const attendanceApi = {
-  async getLessons(groupId?: string, page = 1): Promise<PaginatedResponse<Lesson>> {
+  async getLessons(
+    groupId?: string,
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Lesson>> {
     const params: Record<string, string | number> = { page };
     if (groupId) params.group_id = groupId;
+    if (branchId) params.branch_id = branchId;
     const res = await apiClient.get<PaginatedResponse<Lesson>>("/lessons/", {
       params,
     });

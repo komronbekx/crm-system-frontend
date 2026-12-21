@@ -1,6 +1,6 @@
 import type { EnrollmentStatus, Student } from "@/types/academics";
 import type { AttendanceStatus } from "@/types/attendance";
-import type { PaymentType } from "@/types/finance";
+import type { PaymentMethod } from "@/types/finance";
 
 export interface ProfileEnrollment {
   id: string;
@@ -28,7 +28,7 @@ export interface ProfileCharge {
 export interface ProfilePayment {
   id: string;
   group_title: string;
-  payment_type: PaymentType;
+  payment_type: PaymentMethod;
   amount: string;
   payment_date: string;
   status: "active" | "cancelled";
@@ -47,6 +47,7 @@ export interface ProfileAttendanceRecord {
 
 export interface StudentProfile {
   student: Student;
+  has_account?: boolean;
   enrollments: ProfileEnrollment[];
   finance: {
     total_charged: string;

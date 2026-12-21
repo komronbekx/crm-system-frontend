@@ -1,8 +1,8 @@
 import { apiClient } from "@/api/client";
 import type { PaginatedResponse } from "@/types/auth";
 import type {
-  BulkChargeResult,
   BulkChargePayload,
+  BulkChargeResult,
   Charge,
   ChargeCreatePayload,
   Debtor,
@@ -11,9 +11,14 @@ import type {
 } from "@/types/finance";
 
 export const financeApi = {
-  async getCharges(page = 1): Promise<PaginatedResponse<Charge>> {
+  async getCharges(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Charge>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
     const res = await apiClient.get<PaginatedResponse<Charge>>("/charges/", {
-      params: { page },
+      params,
     });
     return res.data;
   },
@@ -23,9 +28,14 @@ export const financeApi = {
     return res.data;
   },
 
-  async getPayments(page = 1): Promise<PaginatedResponse<Payment>> {
+  async getPayments(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Payment>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
     const res = await apiClient.get<PaginatedResponse<Payment>>("/payments/", {
-      params: { page },
+      params,
     });
     return res.data;
   },
@@ -43,10 +53,12 @@ export const financeApi = {
   async getDebtors(filters?: {
     group_id?: string;
     search?: string;
+    branch_id?: string | null;
   }): Promise<Debtor[]> {
     const params: Record<string, string> = {};
     if (filters?.group_id) params.group_id = filters.group_id;
     if (filters?.search?.trim()) params.search = filters.search.trim();
+    if (filters?.branch_id) params.branch_id = filters.branch_id;
 
     const res = await apiClient.get<Debtor[] | PaginatedResponse<Debtor>>(
       "/debtors/",
@@ -54,6 +66,7 @@ export const financeApi = {
     );
     return Array.isArray(res.data) ? res.data : res.data.results;
   },
+
   async bulkCreateCharges(
     payload: BulkChargePayload,
   ): Promise<BulkChargeResult> {

@@ -1,75 +1,33 @@
-# React + TypeScript + Vite
+# EduCRM — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+O'quv markazlari uchun ko'p filialli (multi-tenant) CRM tizimining veb-interfeysi. **React**, **TypeScript**, **Vite** va **Tailwind CSS v4** asosida qurilgan.
 
-Currently, two official plugins are available:
+## Texnologiyalar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **React 19** & **TypeScript**
+- **Vite 8**
+- **Tailwind CSS v4**
+- **React Router DOM v7**
+- **Axios** (JWT interceptor bilan)
+- **Recharts** (grafik va analitika)
+- **Lucide React** & **Sonner**
+- **Nginx**, **Docker** & **GitHub Actions CI**
 
-## React Compiler
+## Asosiy imkoniyatlar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Rollar bo'yicha interfeys (`director`, `admin`, `accountant`, `teacher`, `student`)
+- **Light / Dark mode** va **5 ta rang mavzusi** (`ocean`, `emerald`, `violet`, `sunset`, `sky`)
+- **Tipografika:** `Sora` (sarlavhalar) + `Plus Jakarta Sans` (matn) + `JetBrains Mono` (raqamlar/pul/kod)
+- Global qidiruv (`Ctrl + K`)
+- Dashboard analitikasi (daromad dinamikasi, lidlar voronkasi, top qarzdorlar)
+- Davomat jurnali, haftalik jadval va **Avto jadval** generatori
+- Moliya: to'lovlar, ommaviy oylik hisoblar, qarzdorlar va xarajatlar
+- Lidlar Kanban doskasi
+- O'quvchi shaxsiy kabineti (`/my-profile`)
 
-## Expanding the ESLint configuration
+## Lokal ishga tushirish
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm run dev
 ```

@@ -282,7 +282,7 @@ export function ExpensesTab() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <Badge variant="neutral">{item.category_label}</Badge>
+                      <Badge variant="default">{item.category_label}</Badge>
                     </td>
                     <td className="px-6 py-4 text-slate-600">
                       {item.branch_name ?? "Umumiy"}
