@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { leadsApi } from "@/api/leads.api";
+import { AiMessageModal } from "@/components/ai/AiMessageModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -81,6 +82,9 @@ export function LeadsPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // AI message modal
+  const [aiLead, setAiLead] = useState<Lead | null>(null);
+
   // Create modal
   const [createOpen, setCreateOpen] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -121,7 +125,7 @@ export function LeadsPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadAll();
+      void loadAll();
     }, 250);
     return () => clearTimeout(timer);
   }, [loadAll]);
@@ -416,6 +420,15 @@ export function LeadsPage() {
                                   size="sm"
                                   variant="secondary"
                                   className="w-full"
+                                  onClick={() => setAiLead(lead)}
+                                >
+                                  <Sparkles className="text-theme h-3.5 w-3.5" />
+                                  AI xabar yozish
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  className="w-full"
                                   onClick={() => {
                                     setConvertingLead(lead);
                                     setConvertGroupId("");
@@ -612,6 +625,19 @@ export function LeadsPage() {
           </div>
         </form>
       </Modal>
+
+      {/* AI Lead Message Modal */}
+      <AiMessageModal
+        open={Boolean(aiLead)}
+        onClose={() => setAiLead(null)}
+        messageType="lead"
+        recipientName={aiLead?.full_name ?? ""}
+        contextText={
+          aiLead
+            ? `Holat: ${LEAD_STATUS_LABELS[aiLead.status]}. Manba: ${LEAD_SOURCE_LABELS[aiLead.source]}.${aiLead.course_title ? ` Qiziqqan kurs: ${aiLead.course_title}.` : ""}${aiLead.note ? ` Izoh: ${aiLead.note}` : ""}`
+            : ""
+        }
+      />
     </div>
   );
 }

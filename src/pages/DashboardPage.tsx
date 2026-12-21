@@ -32,6 +32,7 @@ import {
 import { toast } from "sonner";
 
 import { reportsApi } from "@/api/reports.api";
+import { AiInsightsCard } from "@/components/ai/AiInsightsCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -89,7 +90,7 @@ function RevenueTooltip({ active, label, payload }: CustomTooltipProps) {
               />
               {entry.name}
             </span>
-            <span className="font-semibold tabular-nums text-slate-900">
+            <span className="font-num font-semibold text-slate-900">
               {formatUZS(Number(entry.value ?? 0))}
             </span>
           </div>
@@ -206,14 +207,14 @@ export function DashboardPage() {
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
+            className="font-num h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
           />
           <span className="text-xs text-slate-400">—</span>
           <input
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
+            className="font-num h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
           />
           {(startDate || endDate) && (
             <Button
@@ -253,7 +254,7 @@ export function DashboardPage() {
                   <Wallet className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-[24px] font-extrabold tracking-tight tabular-nums text-slate-900">
+              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
                 {formatUZS(dashboard.total_revenue)}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
@@ -272,7 +273,7 @@ export function DashboardPage() {
                   <AlertCircle className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-[24px] font-extrabold tracking-tight tabular-nums text-slate-900">
+              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
                 {formatUZS(dashboard.total_debt)}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
@@ -291,7 +292,7 @@ export function DashboardPage() {
                   <Users className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-[24px] font-extrabold tracking-tight tabular-nums text-slate-900">
+              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
                 {dashboard.active_enrollments} ta
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
@@ -310,7 +311,7 @@ export function DashboardPage() {
                   <GraduationCap className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-[24px] font-extrabold tracking-tight tabular-nums text-slate-900">
+              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
                 {dashboard.total_groups} ta
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
@@ -321,6 +322,9 @@ export function DashboardPage() {
           </>
         )}
       </div>
+
+      {/* AI Biznes Tahlilchi */}
+      <AiInsightsCard branchId={activeBranchId} />
 
       {/* Revenue Dynamics + Breakdown Donut */}
       <div className="grid gap-6 lg:grid-cols-5">
@@ -364,7 +368,7 @@ export function DashboardPage() {
               </div>
               <Link
                 to="/finance"
-                className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+                className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
               >
                 Moliya
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -372,7 +376,6 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Custom Minimal Legend */}
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
@@ -578,7 +581,7 @@ export function DashboardPage() {
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Jami
                 </span>
-                <span className="mt-0.5 text-lg font-extrabold tabular-nums text-slate-900">
+                <span className="font-num mt-0.5 text-lg font-extrabold text-slate-900">
                   {totalRev >= 1_000_000
                     ? `${(totalRev / 1_000_000).toFixed(1)}M`
                     : formatUZS(totalRev)}
@@ -598,7 +601,7 @@ export function DashboardPage() {
                   <Banknote className="h-4 w-4 text-blue-600" />
                   Naqd to'lov
                 </span>
-                <span className="font-bold tabular-nums text-slate-900">
+                <span className="font-num font-bold text-slate-900">
                   {dashboard ? formatUZS(dashboard.cash_revenue) : "0 so'm"}{" "}
                   <span className="font-medium text-slate-500">
                     ({cashPct}%)
@@ -619,7 +622,7 @@ export function DashboardPage() {
                   <CreditCard className="h-4 w-4 text-cyan-500" />
                   Karta to'lov
                 </span>
-                <span className="font-bold tabular-nums text-slate-900">
+                <span className="font-num font-bold text-slate-900">
                   {dashboard ? formatUZS(dashboard.card_revenue) : "0 so'm"}{" "}
                   <span className="font-medium text-slate-500">
                     ({cardPct}%)
@@ -652,7 +655,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/leads"
-              className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
             >
               Hammasi
               <ArrowRight className="h-3.5 w-3.5" />
@@ -661,7 +664,7 @@ export function DashboardPage() {
           <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
             <span className="text-slate-500">
               Jami:{" "}
-              <span className="font-bold text-slate-900">
+              <span className="font-num font-bold text-slate-900">
                 {funnel?.total ?? 0} ta
               </span>
             </span>
@@ -683,7 +686,7 @@ export function DashboardPage() {
                     <span className="font-medium text-slate-700">
                       {stage.label}
                     </span>
-                    <span className="font-bold tabular-nums text-slate-900">
+                    <span className="font-num font-bold text-slate-900">
                       {count}{" "}
                       <span className="font-medium text-slate-500">
                         ({pct}%)
@@ -715,7 +718,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/attendance"
-              className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
             >
               Davomat
               <ArrowRight className="h-3.5 w-3.5" />
@@ -742,7 +745,7 @@ export function DashboardPage() {
                     <div className="min-w-0">
                       <Link
                         to={`/groups/${lesson.group_id}`}
-                        className="block truncate text-sm font-semibold text-slate-900 hover:text-blue-600"
+                        className="block truncate text-sm font-semibold text-slate-900 hover:text-theme"
                       >
                         {lesson.group_title}
                       </Link>
@@ -752,7 +755,9 @@ export function DashboardPage() {
                     </div>
                   </div>
                   <Badge variant="info" dot>
-                    {lesson.start_time}–{lesson.end_time}
+                    <span className="font-num">
+                      {lesson.start_time}–{lesson.end_time}
+                    </span>
                   </Badge>
                 </div>
               ))
@@ -773,7 +778,7 @@ export function DashboardPage() {
             </div>
             <Link
               to="/finance"
-              className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
             >
               Moliya
               <ArrowRight className="h-3.5 w-3.5" />
@@ -797,14 +802,14 @@ export function DashboardPage() {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-[11px] font-bold text-rose-600">
                       {getInitials(d.student_name)}
-                      <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-slate-900 text-[9px] font-bold text-white">
+                      <span className="font-num absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white">
                         {idx + 1}
                       </span>
                     </div>
                     <div className="min-w-0">
                       <Link
                         to={`/students/${d.student_id}`}
-                        className="block truncate text-sm font-semibold text-slate-900 hover:text-blue-600"
+                        className="block truncate text-sm font-semibold text-slate-900 hover:text-theme"
                       >
                         {d.student_name}
                       </Link>
@@ -813,9 +818,9 @@ export function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <Badge variant="danger" className="shrink-0 tabular-nums">
+                  <span className="font-num shrink-0 text-xs font-bold text-rose-600">
                     {formatUZS(d.debt_amount)}
-                  </Badge>
+                  </span>
                 </div>
               ))
             )}
@@ -823,40 +828,40 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Groups Table */}
-      <Card className="p-6">
-        <div className="flex items-center justify-between">
+      {/* Groups Attendance Table */}
+      <Card className="overflow-hidden">
+        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
           <div>
             <h3 className="text-base font-bold tracking-tight text-slate-900">
-              Guruhlar bo'yicha statistika
+              Guruhlar ko'rsatkichi
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              Faol o'quvchilar, darslar soni va davomat ko'rsatkichi
+              Faol o'quvchilar, darslar soni va davomat foizi
             </p>
           </div>
           <Link
             to="/groups"
-            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline"
+            className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
           >
             Barcha guruhlar
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
-          {groups.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">
-              Hozircha guruhlar mavjud emas.
-            </p>
-          ) : (
+        {groups.length === 0 ? (
+          <div className="py-12 text-center text-sm text-slate-500">
+            Guruhlar mavjud emas.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="pb-3">Guruh</th>
-                  <th className="pb-3">O'qituvchi</th>
-                  <th className="pb-3 text-center">O'quvchi</th>
-                  <th className="pb-3 text-center">Dars</th>
-                  <th className="w-44 pb-3">Davomat</th>
+              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-6 py-3">Guruh</th>
+                  <th className="px-4 py-3">O'qituvchi</th>
+                  <th className="px-4 py-3 text-center">O'quvchilar</th>
+                  <th className="px-4 py-3 text-center">Darslar</th>
+                  <th className="px-6 py-3 text-right">Davomat</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -873,42 +878,35 @@ export function DashboardPage() {
                       key={g.group_id}
                       className="transition-colors hover:bg-slate-50/70"
                     >
-                      <td className="py-3.5">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
-                            {g.group_title.slice(0, 2).toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <Link
-                              to={`/groups/${g.group_id}`}
-                              className="font-semibold text-slate-900 transition-colors hover:text-blue-600"
-                            >
-                              {g.group_title}
-                            </Link>
-                            <p className="text-xs text-slate-500">
-                              {g.course_title}
-                            </p>
-                          </div>
-                        </div>
+                      <td className="px-6 py-3.5">
+                        <Link
+                          to={`/groups/${g.group_id}`}
+                          className="font-semibold text-slate-900 hover:text-theme"
+                        >
+                          {g.group_title}
+                        </Link>
+                        <p className="text-xs text-slate-500">
+                          {g.course_title}
+                        </p>
                       </td>
-                      <td className="py-3.5 text-slate-600">
+                      <td className="px-4 py-3.5 text-slate-600">
                         {g.teacher_name}
                       </td>
-                      <td className="py-3.5 text-center">
-                        <Badge variant="info">{g.active_students_count}</Badge>
+                      <td className="font-num px-4 py-3.5 text-center font-medium text-slate-700">
+                        {g.active_students_count}
                       </td>
-                      <td className="py-3.5 text-center font-medium tabular-nums text-slate-600">
+                      <td className="font-num px-4 py-3.5 text-center font-medium text-slate-700">
                         {g.lessons_count}
                       </td>
-                      <td className="py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <td className="px-6 py-3.5">
+                        <div className="flex items-center justify-end gap-2.5">
+                          <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className={`h-full rounded-full ${barColor} transition-all duration-500`}
+                              className={`h-full rounded-full ${barColor} transition-all duration-300`}
                               style={{ width: `${Math.min(rate, 100)}%` }}
                             />
                           </div>
-                          <span className="w-10 text-right text-xs font-bold tabular-nums text-slate-700">
+                          <span className="font-num w-12 text-right text-xs font-bold text-slate-700">
                             {rate.toFixed(0)}%
                           </span>
                         </div>
@@ -918,8 +916,8 @@ export function DashboardPage() {
                 })}
               </tbody>
             </table>
-          )}
-        </div>
+          </div>
+        )}
       </Card>
     </div>
   );

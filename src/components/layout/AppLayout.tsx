@@ -22,6 +22,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
+import { AiAssistantWidget } from "@/components/ai/AiAssistantWidget";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { Badge } from "@/components/ui/Badge";
@@ -558,6 +559,8 @@ export function AppLayout() {
           </div>
         </main>
       </div>
+
+      <AiAssistantWidget />
     </div>
   );
 }

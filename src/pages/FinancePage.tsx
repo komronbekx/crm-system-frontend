@@ -8,6 +8,7 @@ import {
   Plus,
   Receipt,
   Search,
+  Sparkles,
   Wallet,
 } from "lucide-react";
 import {
@@ -22,6 +23,7 @@ import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { financeApi } from "@/api/finance.api";
+import { AiMessageModal } from "@/components/ai/AiMessageModal";
 import { ExpensesTab } from "@/components/finance/ExpensesTab";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -95,6 +97,9 @@ export function FinancePage() {
   const [groupFilter, setGroupFilter] = useState("");
   const [search, setSearch] = useState("");
 
+  // AI message modal
+  const [aiDebtor, setAiDebtor] = useState<Debtor | null>(null);
+
   // Payment modal
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [payEnrollmentId, setPayEnrollmentId] = useState("");
@@ -160,7 +165,7 @@ export function FinancePage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadAll();
+      void loadAll();
     }, 250);
     return () => clearTimeout(timer);
   }, [loadAll]);
@@ -574,16 +579,27 @@ export function FinancePage() {
                         </td>
                         {canEdit && (
                           <td className="px-6 py-4 text-right">
-                            <Button
-                              size="sm"
-                              variant="secondary"
-                              onClick={() =>
-                                openPaymentModal(d.enrollment_id, d.debt)
-                              }
-                            >
-                              <CreditCard className="h-3.5 w-3.5" />
-                              To'lov qilish
-                            </Button>
+                            <div className="flex items-center justify-end gap-2">
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => setAiDebtor(d)}
+                                title="AI eslatma xabar yaratish"
+                              >
+                                <Sparkles className="text-theme h-3.5 w-3.5" />
+                                AI xabar
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  openPaymentModal(d.enrollment_id, d.debt)
+                                }
+                              >
+                                <CreditCard className="h-3.5 w-3.5" />
+                                To'lov qilish
+                              </Button>
+                            </div>
                           </td>
                         )}
                       </tr>
@@ -823,7 +839,7 @@ export function FinancePage() {
             required
           />
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 pt-2">
             <Button
               type="button"
               variant="secondary"
@@ -831,8 +847,8 @@ export function FinancePage() {
             >
               Bekor qilish
             </Button>
-            <Button type="submit" isLoading={submittingPayment}>
-              Saqlash
+            <Button type="submit" disabled={submittingPayment}>
+              {submittingPayment ? "Saqlanmoqda..." : "Saqlash"}
             </Button>
           </div>
         </form>
@@ -843,6 +859,7 @@ export function FinancePage() {
         open={chargeModalOpen}
         onClose={() => setChargeModalOpen(false)}
         title="Oylik hisob yaratish"
+        description="Bitta o'quvchi uchun oylik to'lov hisobi qo'shish"
       >
         <form onSubmit={handleCreateCharge} className="space-y-4">
           <div className="space-y-1.5">
@@ -875,24 +892,25 @@ export function FinancePage() {
 
           <Input
             id="charge-amount"
-            label="Summa (bo'sh qoldirilsa kurs narxidan olinadi)"
+            label="Summa (ixtiyoriy — bo'sh qoldirilsa kurs narxi olinadi)"
             type="number"
             min="1000"
             step="1000"
-            placeholder="Masalan: 600000"
+            placeholder="Masalan: 500000"
             value={chargeAmount}
             onChange={(e) => setChargeAmount(e.target.value)}
           />
 
           <Input
-            id="charge-desc"
+            id="charge-description"
             label="Izoh (ixtiyoriy)"
-            placeholder="Masalan: Dekabr oyi uchun"
+            type="text"
+            placeholder="Masalan: Oylik kurs to'lovi"
             value={chargeDescription}
             onChange={(e) => setChargeDescription(e.target.value)}
           />
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 pt-2">
             <Button
               type="button"
               variant="secondary"
@@ -900,8 +918,8 @@ export function FinancePage() {
             >
               Bekor qilish
             </Button>
-            <Button type="submit" isLoading={submittingCharge}>
-              Yaratish
+            <Button type="submit" disabled={submittingCharge}>
+              {submittingCharge ? "Yaratilmoqda..." : "Yaratish"}
             </Button>
           </div>
         </form>
@@ -911,16 +929,12 @@ export function FinancePage() {
       <Modal
         open={bulkModalOpen}
         onClose={() => setBulkModalOpen(false)}
-        title="Ommaviy oylik hisob yaratish"
-        description={
-          activeBranch
-            ? `${activeBranch.name} filialidagi barcha faol o'quvchilar uchun`
-            : "Tanlangan oyda allaqachon hisobi bor o'quvchilar o'tkazib yuboriladi"
-        }
+        title="Ommaviy hisob yaratish"
+        description="Tanlangan oy uchun barcha faol o'quvchilarga bir vaqtda hisob yozish"
       >
         <form onSubmit={handleBulkCreateCharges} className="space-y-4">
           <Input
-            id="bulk-charge-month"
+            id="bulk-month"
             label="Oy"
             type="month"
             value={bulkMonth}
@@ -930,14 +944,14 @@ export function FinancePage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Guruh (ixtiyoriy)
+              Guruh (ixtiyoriy — bo'sh qoldirilsa barcha guruhlar)
             </label>
             <select
               value={bulkGroupId}
               onChange={(e) => setBulkGroupId(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
-              <option value="">Barcha faol guruhlar</option>
+              <option value="">Barcha guruhlar</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title}
@@ -947,14 +961,15 @@ export function FinancePage() {
           </div>
 
           <Input
-            id="bulk-charge-desc"
+            id="bulk-description"
             label="Izoh (ixtiyoriy)"
-            placeholder="Masalan: Yanvar oyi uchun"
+            type="text"
+            placeholder="Masalan: Dekabr oyi uchun to'lov"
             value={bulkDescription}
             onChange={(e) => setBulkDescription(e.target.value)}
           />
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 pt-2">
             <Button
               type="button"
               variant="secondary"
@@ -962,12 +977,25 @@ export function FinancePage() {
             >
               Bekor qilish
             </Button>
-            <Button type="submit" isLoading={submittingBulk}>
-              Barchasiga yaratish
+            <Button type="submit" disabled={submittingBulk}>
+              {submittingBulk ? "Yaratilmoqda..." : "Hisoblarni yaratish"}
             </Button>
           </div>
         </form>
       </Modal>
+
+      {/* AI Debtor Message Modal */}
+      <AiMessageModal
+        open={Boolean(aiDebtor)}
+        onClose={() => setAiDebtor(null)}
+        messageType="debtor"
+        recipientName={aiDebtor?.student_name ?? ""}
+        contextText={
+          aiDebtor
+            ? `Guruh: ${aiDebtor.group_title}. Hisoblangan: ${formatMoney(aiDebtor.total_charged)}. To'langan: ${formatMoney(aiDebtor.total_paid)}. Qarz: ${formatMoney(aiDebtor.debt)}.`
+            : ""
+        }
+      />
     </div>
   );
 }
