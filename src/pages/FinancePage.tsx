@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Enrollment, Group } from "@/types/academics";
 import {
   PAYMENT_METHOD_LABELS,
@@ -43,10 +44,364 @@ import {
 
 type FinanceTab = "debtors" | "payments" | "charges" | "expenses";
 
-function formatMoney(value: string | number): string {
-  const num = Number(value || 0);
-  return `${num.toLocaleString("uz-UZ")} so'm`;
+interface FinanceCopy {
+  title: string;
+  allBranches: string;
+  subtitleSuffix: string;
+  currency: string;
+  locale: string;
+  loadError: string;
+  bulkChargeBtn: string;
+  createChargeBtn: string;
+  acceptPaymentBtn: string;
+  kpiTotalDebt: string;
+  kpiDebtorsCount: (count: number) => string;
+  kpiActivePayments: string;
+  kpiConfirmedCount: (count: number) => string;
+  kpiTotalCharged: string;
+  kpiChargesCount: (count: number) => string;
+  tabs: Record<FinanceTab, string>;
+  allGroups: string;
+  searchPlaceholder: string;
+  emptyDebtors: string;
+  emptyPayments: string;
+  emptyCharges: string;
+  colStudent: string;
+  colStudentGroup: string;
+  colGroup: string;
+  colCharged: string;
+  colPaid: string;
+  colDebt: string;
+  colAmount: string;
+  colMethod: string;
+  colStatus: string;
+  colDate: string;
+  colMonth: string;
+  colDescription: string;
+  colCreatedAt: string;
+  colAction: string;
+  statusCancelled: string;
+  statusConfirmed: string;
+  aiMessageTitle: string;
+  aiMessageBtn: string;
+  payBtn: string;
+  cancelBtn: string;
+  cancelConfirm: string;
+  paymentSuccess: string;
+  paymentError: string;
+  cancelSuccess: string;
+  cancelError: string;
+  chargeSuccess: string;
+  chargeError: string;
+  bulkSuccess: (created: number, skipped: number) => string;
+  bulkError: string;
+  fillFieldsError: string;
+  selectStudentMonthError: string;
+  selectMonthError: string;
+  payModalTitle: string;
+  payModalDesc: string;
+  studentByGroupLabel: string;
+  selectEnrollment: string;
+  amountLabel: string;
+  amountPlaceholder: string;
+  methodLabel: string;
+  dateLabel: string;
+  chargeModalTitle: string;
+  chargeModalDesc: string;
+  monthLabel: string;
+  optionalAmountLabel: string;
+  optionalAmountPlaceholder: string;
+  descriptionLabel: string;
+  descriptionPlaceholder: string;
+  bulkModalTitle: string;
+  bulkModalDesc: string;
+  bulkGroupLabel: string;
+  bulkGroupAll: string;
+  bulkSubmitBtn: string;
+  saving: string;
+  aiContext: (group: string, debt: string) => string;
+  methods: Record<string, string>;
 }
+
+const COPY: Record<Lang, FinanceCopy> = {
+  uz: {
+    title: "Moliya",
+    allBranches: "Barcha filiallar",
+    subtitleSuffix: "qarzdorlar, to'lovlar, xarajatlar va sof foyda",
+    currency: "so'm",
+    locale: "uz-UZ",
+    loadError: "Moliya ma'lumotlarini yuklashda xatolik yuz berdi.",
+    bulkChargeBtn: "Ommaviy hisob",
+    createChargeBtn: "Hisob yaratish",
+    acceptPaymentBtn: "To'lov qabul qilish",
+    kpiTotalDebt: "Jami qarzdorlik",
+    kpiDebtorsCount: (n) => `${n} ta qarzdor yozilish`,
+    kpiActivePayments: "Faol to'lovlar",
+    kpiConfirmedCount: (n) => `${n} ta tasdiqlangan to'lov`,
+    kpiTotalCharged: "Hisoblangan summa",
+    kpiChargesCount: (n) => `${n} ta oylik hisob`,
+    tabs: {
+      debtors: "Qarzdorlar",
+      payments: "To'lovlar",
+      charges: "Oylik hisoblar",
+      expenses: "Xarajatlar",
+    },
+    allGroups: "Barcha guruhlar",
+    searchPlaceholder: "Ism yoki telefon...",
+    emptyDebtors: "Qarzdorlar topilmadi",
+    emptyPayments: "Hozircha to'lovlar yo'q",
+    emptyCharges: "Hozircha oylik hisoblar yaratilmagan",
+    colStudent: "O'quvchi",
+    colStudentGroup: "O'quvchi / Guruh",
+    colGroup: "Guruh",
+    colCharged: "Hisoblangan",
+    colPaid: "To'langan",
+    colDebt: "Qarz",
+    colAmount: "Summa",
+    colMethod: "Usul",
+    colStatus: "Holat",
+    colDate: "Sana",
+    colMonth: "Oy",
+    colDescription: "Izoh",
+    colCreatedAt: "Yaratilgan sana",
+    colAction: "Amal",
+    statusCancelled: "Bekor qilingan",
+    statusConfirmed: "Tasdiqlangan",
+    aiMessageTitle: "AI eslatma xabar yaratish",
+    aiMessageBtn: "AI xabar",
+    payBtn: "To'lov qilish",
+    cancelBtn: "Bekor qilish",
+    cancelConfirm: "Haqiqatan ham ushbu to'lovni bekor qilmoqchimisiz?",
+    paymentSuccess: "To'lov muvaffaqiyatli qabul qilindi!",
+    paymentError: "To'lovni saqlashda xatolik yuz berdi.",
+    cancelSuccess: "To'lov bekor qilindi!",
+    cancelError: "To'lovni bekor qilishda xatolik.",
+    chargeSuccess: "Oylik hisob yaratildi!",
+    chargeError: "Hisob yaratishda xatolik yuz berdi.",
+    bulkSuccess: (created, skipped) =>
+      `${created} ta hisob yaratildi, ${skipped} ta o'tkazib yuborildi!`,
+    bulkError: "Ommaviy hisob yaratishda xatolik yuz berdi.",
+    fillFieldsError: "Barcha maydonlarni to'g'ri to'ldiring.",
+    selectStudentMonthError: "O'quvchi va oyni tanlang.",
+    selectMonthError: "Oyni tanlang.",
+    payModalTitle: "To'lov qabul qilish",
+    payModalDesc: "O'quvchidan naqd yoki karta orqali to'lov kiritish",
+    studentByGroupLabel: "O'quvchi (guruh bo'yicha)",
+    selectEnrollment: "Yozilishni tanlang",
+    amountLabel: "Summa (so'm)",
+    amountPlaceholder: "Masalan: 500000",
+    methodLabel: "To'lov usuli",
+    dateLabel: "To'lov sanasi",
+    chargeModalTitle: "Oylik hisob yaratish",
+    chargeModalDesc: "Bitta o'quvchi uchun oylik to'lov hisobini qo'shish",
+    monthLabel: "Oy",
+    optionalAmountLabel: "Summa (ixtiyoriy, bo'sh qolsa kurs narxi olinadi)",
+    optionalAmountPlaceholder: "Masalan: 500000",
+    descriptionLabel: "Izoh (ixtiyoriy)",
+    descriptionPlaceholder: "Masalan: Fevral oyi uchun",
+    bulkModalTitle: "Ommaviy hisob yaratish",
+    bulkModalDesc:
+      "Tanlangan oy uchun faol o'quvchilarga birvarakay hisob yozish",
+    bulkGroupLabel: "Guruh (ixtiyoriy)",
+    bulkGroupAll: "Barcha faol guruhlar",
+    bulkSubmitBtn: "Hisoblarni yaratish",
+    saving: "Saqlanmoqda...",
+    aiContext: (group, debt) => `Guruh: ${group}, Qarzdorlik: ${debt}`,
+    methods: {
+      cash: "Naqd",
+      card: "Karta",
+      transfer: "O'tkazma",
+      bank_transfer: "Bank o'tkazmasi",
+      click: "Click",
+      payme: "Payme",
+      online: "Onlayn",
+    },
+  },
+  ru: {
+    title: "Финансы",
+    allBranches: "Все филиалы",
+    subtitleSuffix: "должники, платежи, расходы и чистая прибыль",
+    currency: "сум",
+    locale: "ru-RU",
+    loadError: "Ошибка при загрузке финансовых данных.",
+    bulkChargeBtn: "Массовое начисление",
+    createChargeBtn: "Создать счёт",
+    acceptPaymentBtn: "Принять оплату",
+    kpiTotalDebt: "Общая задолженность",
+    kpiDebtorsCount: (n) => `${n} записей с долгом`,
+    kpiActivePayments: "Активные платежи",
+    kpiConfirmedCount: (n) => `${n} подтверждённых платежей`,
+    kpiTotalCharged: "Начисленная сумма",
+    kpiChargesCount: (n) => `${n} ежемесячных счетов`,
+    tabs: {
+      debtors: "Должники",
+      payments: "Платежи",
+      charges: "Ежемесячные счета",
+      expenses: "Расходы",
+    },
+    allGroups: "Все группы",
+    searchPlaceholder: "Имя или телефон...",
+    emptyDebtors: "Должники не найдены",
+    emptyPayments: "Пока нет платежей",
+    emptyCharges: "Ежемесячные счета ещё не созданы",
+    colStudent: "Ученик",
+    colStudentGroup: "Ученик / Группа",
+    colGroup: "Группа",
+    colCharged: "Начислено",
+    colPaid: "Оплачено",
+    colDebt: "Долг",
+    colAmount: "Сумма",
+    colMethod: "Способ",
+    colStatus: "Статус",
+    colDate: "Дата",
+    colMonth: "Месяц",
+    colDescription: "Примечание",
+    colCreatedAt: "Дата создания",
+    colAction: "Действие",
+    statusCancelled: "Отменён",
+    statusConfirmed: "Подтверждён",
+    aiMessageTitle: "Создать AI-напоминание",
+    aiMessageBtn: "AI сообщение",
+    payBtn: "Оплатить",
+    cancelBtn: "Отменить",
+    cancelConfirm: "Вы действительно хотите отменить этот платёж?",
+    paymentSuccess: "Платёж успешно принят!",
+    paymentError: "Ошибка при сохранении платежа.",
+    cancelSuccess: "Платёж отменён!",
+    cancelError: "Ошибка при отмене платежа.",
+    chargeSuccess: "Ежемесячный счёт создан!",
+    chargeError: "Ошибка при создании счёта.",
+    bulkSuccess: (created, skipped) =>
+      `Создано счетов: ${created}, пропущено: ${skipped}!`,
+    bulkError: "Ошибка при массовом создании счетов.",
+    fillFieldsError: "Заполните все поля корректно.",
+    selectStudentMonthError: "Выберите ученика и месяц.",
+    selectMonthError: "Выберите месяц.",
+    payModalTitle: "Принять оплату",
+    payModalDesc: "Внести оплату от ученика наличными или картой",
+    studentByGroupLabel: "Ученик (по группе)",
+    selectEnrollment: "Выберите запись",
+    amountLabel: "Сумма (сум)",
+    amountPlaceholder: "Например: 500000",
+    methodLabel: "Способ оплаты",
+    dateLabel: "Дата платежа",
+    chargeModalTitle: "Создать ежемесячный счёт",
+    chargeModalDesc: "Добавить начисление за месяц одному ученику",
+    monthLabel: "Месяц",
+    optionalAmountLabel: "Сумма (необязательно, по умолчанию цена курса)",
+    optionalAmountPlaceholder: "Например: 500000",
+    descriptionLabel: "Примечание (необязательно)",
+    descriptionPlaceholder: "Например: За февраль",
+    bulkModalTitle: "Массовое начисление",
+    bulkModalDesc: "Выставить счета всем активным ученикам за выбранный месяц",
+    bulkGroupLabel: "Группа (необязательно)",
+    bulkGroupAll: "Все активные группы",
+    bulkSubmitBtn: "Создать счета",
+    saving: "Сохранение...",
+    aiContext: (group, debt) => `Группа: ${group}, Задолженность: ${debt}`,
+    methods: {
+      cash: "Наличные",
+      card: "Карта",
+      transfer: "Перевод",
+      bank_transfer: "Банковский перевод",
+      click: "Click",
+      payme: "Payme",
+      online: "Онлайн",
+    },
+  },
+  en: {
+    title: "Finance",
+    allBranches: "All branches",
+    subtitleSuffix: "debtors, payments, expenses, and net profit",
+    currency: "UZS",
+    locale: "en-US",
+    loadError: "Failed to load finance data.",
+    bulkChargeBtn: "Bulk charge",
+    createChargeBtn: "Create charge",
+    acceptPaymentBtn: "Record payment",
+    kpiTotalDebt: "Total debt",
+    kpiDebtorsCount: (n) => `${n} overdue enrollments`,
+    kpiActivePayments: "Active payments",
+    kpiConfirmedCount: (n) => `${n} confirmed payments`,
+    kpiTotalCharged: "Total charged",
+    kpiChargesCount: (n) => `${n} monthly charges`,
+    tabs: {
+      debtors: "Debtors",
+      payments: "Payments",
+      charges: "Monthly charges",
+      expenses: "Expenses",
+    },
+    allGroups: "All groups",
+    searchPlaceholder: "Name or phone...",
+    emptyDebtors: "No debtors found",
+    emptyPayments: "No payments yet",
+    emptyCharges: "No monthly charges yet",
+    colStudent: "Student",
+    colStudentGroup: "Student / Group",
+    colGroup: "Group",
+    colCharged: "Charged",
+    colPaid: "Paid",
+    colDebt: "Debt",
+    colAmount: "Amount",
+    colMethod: "Method",
+    colStatus: "Status",
+    colDate: "Date",
+    colMonth: "Month",
+    colDescription: "Note",
+    colCreatedAt: "Created at",
+    colAction: "Action",
+    statusCancelled: "Cancelled",
+    statusConfirmed: "Confirmed",
+    aiMessageTitle: "Generate AI reminder message",
+    aiMessageBtn: "AI message",
+    payBtn: "Pay",
+    cancelBtn: "Cancel",
+    cancelConfirm: "Are you sure you want to cancel this payment?",
+    paymentSuccess: "Payment recorded successfully!",
+    paymentError: "Failed to save payment.",
+    cancelSuccess: "Payment cancelled!",
+    cancelError: "Failed to cancel payment.",
+    chargeSuccess: "Monthly charge created!",
+    chargeError: "Failed to create charge.",
+    bulkSuccess: (created, skipped) =>
+      `${created} charges created, ${skipped} skipped!`,
+    bulkError: "Failed to create bulk charges.",
+    fillFieldsError: "Please fill in all fields correctly.",
+    selectStudentMonthError: "Please select a student and month.",
+    selectMonthError: "Please select a month.",
+    payModalTitle: "Record payment",
+    payModalDesc: "Log a cash or card payment from a student",
+    studentByGroupLabel: "Student (by group)",
+    selectEnrollment: "Select enrollment",
+    amountLabel: "Amount (UZS)",
+    amountPlaceholder: "e.g. 500000",
+    methodLabel: "Payment method",
+    dateLabel: "Payment date",
+    chargeModalTitle: "Create monthly charge",
+    chargeModalDesc: "Add a monthly tuition charge for one student",
+    monthLabel: "Month",
+    optionalAmountLabel: "Amount (optional, defaults to course price)",
+    optionalAmountPlaceholder: "e.g. 500000",
+    descriptionLabel: "Note (optional)",
+    descriptionPlaceholder: "e.g. Tuition for February",
+    bulkModalTitle: "Bulk charge",
+    bulkModalDesc: "Generate monthly charges for active students at once",
+    bulkGroupLabel: "Group (optional)",
+    bulkGroupAll: "All active groups",
+    bulkSubmitBtn: "Generate charges",
+    saving: "Saving...",
+    aiContext: (group, debt) => `Group: ${group}, Debt: ${debt}`,
+    methods: {
+      cash: "Cash",
+      card: "Card",
+      transfer: "Transfer",
+      bank_transfer: "Bank transfer",
+      click: "Click",
+      payme: "Payme",
+      online: "Online",
+    },
+  },
+};
 
 function getInitials(name: string): string {
   return name
@@ -79,10 +434,27 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 export function FinancePage() {
   const { user } = useAuth();
   const { activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const canEdit =
     user?.role === "director" ||
     user?.role === "admin" ||
     user?.role === "accountant";
+
+  const formatMoney = useCallback(
+    (value: string | number): string => {
+      const num = Number(value || 0);
+      return `${num.toLocaleString(c.locale)} ${c.currency}`;
+    },
+    [c.currency, c.locale],
+  );
+
+  const getMethodLabel = useCallback(
+    (method: PaymentMethod): string =>
+      c.methods[method] ?? PAYMENT_METHOD_LABELS[method] ?? method,
+    [c.methods],
+  );
 
   const [activeTab, setActiveTab] = useState<FinanceTab>("debtors");
   const [loading, setLoading] = useState(true);
@@ -157,11 +529,11 @@ export function FinancePage() {
       setGroups(groupsRes.results);
       setEnrollments(enrollmentsRes.results);
     } catch {
-      toast.error("Moliya ma'lumotlarini yuklashda xatolik yuz berdi.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [groupFilter, search, activeBranchId]);
+  }, [groupFilter, search, activeBranchId, c.loadError]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -192,8 +564,13 @@ export function FinancePage() {
   );
 
   const totalChargesSum = useMemo(
-    () => charges.reduce((sum, c) => sum + Number(c.amount || 0), 0),
+    () => charges.reduce((sum, cItem) => sum + Number(cItem.amount || 0), 0),
     [charges],
+  );
+
+  const paymentMethodOptions = useMemo(
+    () => Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[],
+    [],
   );
 
   const openPaymentModal = (enrollmentId = "", suggestedAmount = "") => {
@@ -222,7 +599,7 @@ export function FinancePage() {
   const handleCreatePayment = async (e: FormEvent) => {
     e.preventDefault();
     if (!payEnrollmentId || Number(payAmount) <= 0 || !payDate) {
-      toast.error("Barcha maydonlarni to'g'ri to'ldiring.");
+      toast.error(c.fillFieldsError);
       return;
     }
     setSubmittingPayment(true);
@@ -233,34 +610,31 @@ export function FinancePage() {
         amount: payAmount,
         payment_date: payDate,
       });
-      toast.success("To'lov muvaffaqiyatli qabul qilindi!");
+      toast.success(c.paymentSuccess);
       setPaymentModalOpen(false);
       await loadAll();
     } catch (err) {
-      toast.error(
-        extractErrorMessage(err, "To'lovni saqlashda xatolik yuz berdi."),
-      );
+      toast.error(extractErrorMessage(err, c.paymentError));
     } finally {
       setSubmittingPayment(false);
     }
   };
 
   const handleCancelPayment = async (paymentId: string) => {
-    if (!window.confirm("Haqiqatan ham ushbu to'lovni bekor qilmoqchimisiz?"))
-      return;
+    if (!window.confirm(c.cancelConfirm)) return;
     try {
       await financeApi.cancelPayment(paymentId);
-      toast.success("To'lov bekor qilindi!");
+      toast.success(c.cancelSuccess);
       await loadAll();
     } catch (err) {
-      toast.error(extractErrorMessage(err, "To'lovni bekor qilishda xatolik."));
+      toast.error(extractErrorMessage(err, c.cancelError));
     }
   };
 
   const handleCreateCharge = async (e: FormEvent) => {
     e.preventDefault();
     if (!chargeEnrollmentId || !chargeMonth) {
-      toast.error("O'quvchi va oyni tanlang.");
+      toast.error(c.selectStudentMonthError);
       return;
     }
     setSubmittingCharge(true);
@@ -271,13 +645,11 @@ export function FinancePage() {
         amount: chargeAmount.trim() ? chargeAmount : undefined,
         description: chargeDescription.trim() || undefined,
       });
-      toast.success("Oylik hisob yaratildi!");
+      toast.success(c.chargeSuccess);
       setChargeModalOpen(false);
       await loadAll();
     } catch (err) {
-      toast.error(
-        extractErrorMessage(err, "Hisob yaratishda xatolik yuz berdi."),
-      );
+      toast.error(extractErrorMessage(err, c.chargeError));
     } finally {
       setSubmittingCharge(false);
     }
@@ -286,7 +658,7 @@ export function FinancePage() {
   const handleBulkCreateCharges = async (e: FormEvent) => {
     e.preventDefault();
     if (!bulkMonth) {
-      toast.error("Oyni tanlang.");
+      toast.error(c.selectMonthError);
       return;
     }
     setSubmittingBulk(true);
@@ -297,16 +669,12 @@ export function FinancePage() {
         group_id: bulkGroupId || null,
         branch_id: activeBranchId || null,
       });
-      toast.success(
-        `${res.created_count} ta hisob yaratildi, ${res.skipped_count} ta o'tkazib yuborildi!`,
-      );
+      toast.success(c.bulkSuccess(res.created_count, res.skipped_count));
       setBulkModalOpen(false);
       setActiveTab("charges");
       await loadAll();
     } catch (err) {
-      toast.error(
-        extractErrorMessage(err, "Ommaviy hisob yaratishda xatolik yuz berdi."),
-      );
+      toast.error(extractErrorMessage(err, c.bulkError));
     } finally {
       setSubmittingBulk(false);
     }
@@ -343,10 +711,10 @@ export function FinancePage() {
   };
 
   const tabs: { key: FinanceTab; label: string; count?: number }[] = [
-    { key: "debtors", label: "Qarzdorlar", count: debtors.length },
-    { key: "payments", label: "To'lovlar", count: payments.length },
-    { key: "charges", label: "Oylik hisoblar", count: charges.length },
-    { key: "expenses", label: "Xarajatlar" },
+    { key: "debtors", label: c.tabs.debtors, count: debtors.length },
+    { key: "payments", label: c.tabs.payments, count: payments.length },
+    { key: "charges", label: c.tabs.charges, count: charges.length },
+    { key: "expenses", label: c.tabs.expenses },
   ];
 
   return (
@@ -354,11 +722,11 @@ export function FinancePage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Moliya
+            {c.title}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            qarzdorlar, to'lovlar, xarajatlar va sof foyda
+            {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
+            {c.subtitleSuffix}
           </p>
         </div>
 
@@ -366,15 +734,15 @@ export function FinancePage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Button variant="secondary" onClick={openBulkModal}>
               <Layers className="h-4 w-4" />
-              Ommaviy hisob
+              {c.bulkChargeBtn}
             </Button>
             <Button variant="secondary" onClick={openChargeModal}>
               <Receipt className="h-4 w-4" />
-              Hisob yaratish
+              {c.createChargeBtn}
             </Button>
             <Button onClick={() => openPaymentModal()}>
               <Plus className="h-4 w-4" />
-              To'lov qabul qilish
+              {c.acceptPaymentBtn}
             </Button>
           </div>
         )}
@@ -386,7 +754,7 @@ export function FinancePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-400" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Jami qarzdorlik
+              {c.kpiTotalDebt}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70">
               <AlertCircle className="h-4 w-4" />
@@ -396,7 +764,7 @@ export function FinancePage() {
             {formatMoney(totalDebtSum)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {debtors.length} ta qarzdor yozilish
+            {c.kpiDebtorsCount(debtors.length)}
           </p>
         </Card>
 
@@ -404,7 +772,7 @@ export function FinancePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Faol to'lovlar
+              {c.kpiActivePayments}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
               <Wallet className="h-4 w-4" />
@@ -414,8 +782,9 @@ export function FinancePage() {
             {formatMoney(activePaymentsSum)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {payments.filter((p) => p.status !== "cancelled").length} ta
-            tasdiqlangan to'lov
+            {c.kpiConfirmedCount(
+              payments.filter((p) => p.status !== "cancelled").length,
+            )}
           </p>
         </Card>
 
@@ -423,7 +792,7 @@ export function FinancePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Hisoblangan summa
+              {c.kpiTotalCharged}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
               <Receipt className="h-4 w-4" />
@@ -433,7 +802,7 @@ export function FinancePage() {
             {formatMoney(totalChargesSum)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {charges.length} ta oylik hisob
+            {c.kpiChargesCount(charges.length)}
           </p>
         </Card>
       </div>
@@ -478,7 +847,7 @@ export function FinancePage() {
               onChange={(e) => setGroupFilter(e.target.value)}
               className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
             >
-              <option value="">Barcha guruhlar</option>
+              <option value="">{c.allGroups}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title}
@@ -490,7 +859,7 @@ export function FinancePage() {
               <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Ism yoki telefon..."
+                placeholder={c.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="h-10 w-56 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
@@ -522,20 +891,22 @@ export function FinancePage() {
                     <Wallet className="h-7 w-7" />
                   </div>
                   <p className="mt-3 text-sm font-semibold text-slate-700">
-                    Qarzdorlar topilmadi
+                    {c.emptyDebtors}
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-3.5">O'quvchi</th>
-                      <th className="px-6 py-3.5">Guruh</th>
-                      <th className="px-6 py-3.5">Hisoblangan</th>
-                      <th className="px-6 py-3.5">To'langan</th>
-                      <th className="px-6 py-3.5">Qarz</th>
+                      <th className="px-6 py-3.5">{c.colStudent}</th>
+                      <th className="px-6 py-3.5">{c.colGroup}</th>
+                      <th className="px-6 py-3.5">{c.colCharged}</th>
+                      <th className="px-6 py-3.5">{c.colPaid}</th>
+                      <th className="px-6 py-3.5">{c.colDebt}</th>
                       {canEdit && (
-                        <th className="px-6 py-3.5 text-right">Amal</th>
+                        <th className="px-6 py-3.5 text-right">
+                          {c.colAction}
+                        </th>
                       )}
                     </tr>
                   </thead>
@@ -584,10 +955,10 @@ export function FinancePage() {
                                 size="sm"
                                 variant="secondary"
                                 onClick={() => setAiDebtor(d)}
-                                title="AI eslatma xabar yaratish"
+                                title={c.aiMessageTitle}
                               >
                                 <Sparkles className="text-theme h-3.5 w-3.5" />
-                                AI xabar
+                                {c.aiMessageBtn}
                               </Button>
                               <Button
                                 size="sm"
@@ -597,7 +968,7 @@ export function FinancePage() {
                                 }
                               >
                                 <CreditCard className="h-3.5 w-3.5" />
-                                To'lov qilish
+                                {c.payBtn}
                               </Button>
                             </div>
                           </td>
@@ -614,20 +985,22 @@ export function FinancePage() {
                     <CreditCard className="h-7 w-7" />
                   </div>
                   <p className="mt-3 text-sm font-semibold text-slate-700">
-                    Hozircha to'lovlar yo'q
+                    {c.emptyPayments}
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-3.5">O'quvchi / Guruh</th>
-                      <th className="px-6 py-3.5">Summa</th>
-                      <th className="px-6 py-3.5">Usul</th>
-                      <th className="px-6 py-3.5">Holat</th>
-                      <th className="px-6 py-3.5">Sana</th>
+                      <th className="px-6 py-3.5">{c.colStudentGroup}</th>
+                      <th className="px-6 py-3.5">{c.colAmount}</th>
+                      <th className="px-6 py-3.5">{c.colMethod}</th>
+                      <th className="px-6 py-3.5">{c.colStatus}</th>
+                      <th className="px-6 py-3.5">{c.colDate}</th>
                       {canEdit && (
-                        <th className="px-6 py-3.5 text-right">Amal</th>
+                        <th className="px-6 py-3.5 text-right">
+                          {c.colAction}
+                        </th>
                       )}
                     </tr>
                   </thead>
@@ -677,8 +1050,7 @@ export function FinancePage() {
                               ) : (
                                 <CreditCard className="h-4 w-4 text-blue-500" />
                               )}
-                              {PAYMENT_METHOD_LABELS[p.payment_type] ??
-                                p.payment_type}
+                              {getMethodLabel(p.payment_type)}
                             </span>
                           </td>
                           <td className="px-6 py-4">
@@ -686,7 +1058,9 @@ export function FinancePage() {
                               variant={cancelled ? "warning" : "success"}
                               dot
                             >
-                              {cancelled ? "Bekor qilingan" : "Tasdiqlangan"}
+                              {cancelled
+                                ? c.statusCancelled
+                                : c.statusConfirmed}
                             </Badge>
                           </td>
                           <td className="px-6 py-4 tabular-nums text-slate-500">
@@ -701,7 +1075,7 @@ export function FinancePage() {
                                   onClick={() => handleCancelPayment(p.id)}
                                 >
                                   <Ban className="h-3.5 w-3.5 text-rose-500" />
-                                  Bekor qilish
+                                  {c.cancelBtn}
                                 </Button>
                               )}
                             </td>
@@ -718,55 +1092,60 @@ export function FinancePage() {
                   <Receipt className="h-7 w-7" />
                 </div>
                 <p className="mt-3 text-sm font-semibold text-slate-700">
-                  Hozircha oylik hisoblar yaratilmagan
+                  {c.emptyCharges}
                 </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">O'quvchi / Guruh</th>
-                    <th className="px-6 py-3.5">Oy</th>
-                    <th className="px-6 py-3.5">Summa</th>
-                    <th className="px-6 py-3.5">Izoh</th>
-                    <th className="px-6 py-3.5">Yaratilgan sana</th>
+                    <th className="px-6 py-3.5">{c.colStudentGroup}</th>
+                    <th className="px-6 py-3.5">{c.colMonth}</th>
+                    <th className="px-6 py-3.5">{c.colAmount}</th>
+                    <th className="px-6 py-3.5">{c.colDescription}</th>
+                    <th className="px-6 py-3.5">{c.colCreatedAt}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {charges.map((c) => (
+                  {charges.map((item) => (
                     <tr
-                      key={c.id}
+                      key={item.id}
                       className="transition-colors hover:bg-slate-50/70"
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
-                            {getInitials(c.student_name)}
+                            {getInitials(item.student_name)}
                           </div>
                           <div className="min-w-0">
                             <div>
                               {renderStudentName(
-                                c.enrollment_id,
-                                c.student_name,
+                                item.enrollment_id,
+                                item.student_name,
                               )}
                             </div>
                             <div className="text-xs text-slate-500">
-                              {renderGroupName(c.enrollment_id, c.group_title)}
+                              {renderGroupName(
+                                item.enrollment_id,
+                                item.group_title,
+                              )}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <Badge variant="info">{c.for_month.slice(0, 7)}</Badge>
+                        <Badge variant="info">
+                          {item.for_month.slice(0, 7)}
+                        </Badge>
                       </td>
                       <td className="px-6 py-4 font-bold tabular-nums text-slate-900">
-                        {formatMoney(c.amount)}
+                        {formatMoney(item.amount)}
                       </td>
                       <td className="px-6 py-4 text-slate-500">
-                        {c.description || "—"}
+                        {item.description || "—"}
                       </td>
                       <td className="px-6 py-4 tabular-nums text-slate-500">
-                        {c.created_at.slice(0, 10)}
+                        {item.created_at.slice(0, 10)}
                       </td>
                     </tr>
                   ))}
@@ -781,13 +1160,13 @@ export function FinancePage() {
       <Modal
         open={paymentModalOpen}
         onClose={() => setPaymentModalOpen(false)}
-        title="To'lov qabul qilish"
-        description="O'quvchidan naqd yoki karta orqali to'lov kiritish"
+        title={c.payModalTitle}
+        description={c.payModalDesc}
       >
         <form onSubmit={handleCreatePayment} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              O'quvchi (guruh bo'yicha)
+              {c.studentByGroupLabel}
             </label>
             <select
               value={payEnrollmentId}
@@ -795,7 +1174,7 @@ export function FinancePage() {
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
-              <option value="">Yozilishni tanlang</option>
+              <option value="">{c.selectEnrollment}</option>
               {enrollments.map((enr) => (
                 <option key={enr.id} value={enr.id}>
                   {enr.student_name} — {enr.group_title}
@@ -806,11 +1185,11 @@ export function FinancePage() {
 
           <Input
             id="pay-amount"
-            label="Summa (so'm)"
+            label={c.amountLabel}
             type="number"
             min="1000"
             step="1000"
-            placeholder="Masalan: 500000"
+            placeholder={c.amountPlaceholder}
             value={payAmount}
             onChange={(e) => setPayAmount(e.target.value)}
             required
@@ -818,21 +1197,24 @@ export function FinancePage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              To'lov usuli
+              {c.methodLabel}
             </label>
             <select
               value={payMethod}
               onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
-              <option value="cash">Naqd</option>
-              <option value="card">Karta</option>
+              {paymentMethodOptions.map((method) => (
+                <option key={method} value={method}>
+                  {getMethodLabel(method)}
+                </option>
+              ))}
             </select>
           </div>
 
           <Input
             id="pay-date"
-            label="To'lov sanasi"
+            label={c.dateLabel}
             type="date"
             value={payDate}
             onChange={(e) => setPayDate(e.target.value)}
@@ -845,10 +1227,10 @@ export function FinancePage() {
               variant="secondary"
               onClick={() => setPaymentModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" disabled={submittingPayment}>
-              {submittingPayment ? "Saqlanmoqda..." : "Saqlash"}
+              {submittingPayment ? c.saving : c.acceptPaymentBtn}
             </Button>
           </div>
         </form>
@@ -858,13 +1240,13 @@ export function FinancePage() {
       <Modal
         open={chargeModalOpen}
         onClose={() => setChargeModalOpen(false)}
-        title="Oylik hisob yaratish"
-        description="Bitta o'quvchi uchun oylik to'lov hisobi qo'shish"
+        title={c.chargeModalTitle}
+        description={c.chargeModalDesc}
       >
         <form onSubmit={handleCreateCharge} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              O'quvchi (guruh bo'yicha)
+              {c.studentByGroupLabel}
             </label>
             <select
               value={chargeEnrollmentId}
@@ -872,7 +1254,7 @@ export function FinancePage() {
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
-              <option value="">Yozilishni tanlang</option>
+              <option value="">{c.selectEnrollment}</option>
               {enrollments.map((enr) => (
                 <option key={enr.id} value={enr.id}>
                   {enr.student_name} — {enr.group_title}
@@ -883,7 +1265,7 @@ export function FinancePage() {
 
           <Input
             id="charge-month"
-            label="Oy"
+            label={c.monthLabel}
             type="month"
             value={chargeMonth}
             onChange={(e) => setChargeMonth(e.target.value)}
@@ -892,20 +1274,19 @@ export function FinancePage() {
 
           <Input
             id="charge-amount"
-            label="Summa (ixtiyoriy — bo'sh qoldirilsa kurs narxi olinadi)"
+            label={c.optionalAmountLabel}
             type="number"
             min="1000"
             step="1000"
-            placeholder="Masalan: 500000"
+            placeholder={c.optionalAmountPlaceholder}
             value={chargeAmount}
             onChange={(e) => setChargeAmount(e.target.value)}
           />
 
           <Input
             id="charge-description"
-            label="Izoh (ixtiyoriy)"
-            type="text"
-            placeholder="Masalan: Oylik kurs to'lovi"
+            label={c.descriptionLabel}
+            placeholder={c.descriptionPlaceholder}
             value={chargeDescription}
             onChange={(e) => setChargeDescription(e.target.value)}
           />
@@ -916,26 +1297,26 @@ export function FinancePage() {
               variant="secondary"
               onClick={() => setChargeModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" disabled={submittingCharge}>
-              {submittingCharge ? "Yaratilmoqda..." : "Yaratish"}
+              {submittingCharge ? c.saving : c.createChargeBtn}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* Bulk Create Charges Modal */}
+      {/* Bulk Charge Modal */}
       <Modal
         open={bulkModalOpen}
         onClose={() => setBulkModalOpen(false)}
-        title="Ommaviy hisob yaratish"
-        description="Tanlangan oy uchun barcha faol o'quvchilarga bir vaqtda hisob yozish"
+        title={c.bulkModalTitle}
+        description={c.bulkModalDesc}
       >
         <form onSubmit={handleBulkCreateCharges} className="space-y-4">
           <Input
             id="bulk-month"
-            label="Oy"
+            label={c.monthLabel}
             type="month"
             value={bulkMonth}
             onChange={(e) => setBulkMonth(e.target.value)}
@@ -944,14 +1325,14 @@ export function FinancePage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Guruh (ixtiyoriy — bo'sh qoldirilsa barcha guruhlar)
+              {c.bulkGroupLabel}
             </label>
             <select
               value={bulkGroupId}
               onChange={(e) => setBulkGroupId(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
-              <option value="">Barcha guruhlar</option>
+              <option value="">{c.bulkGroupAll}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title}
@@ -962,9 +1343,8 @@ export function FinancePage() {
 
           <Input
             id="bulk-description"
-            label="Izoh (ixtiyoriy)"
-            type="text"
-            placeholder="Masalan: Dekabr oyi uchun to'lov"
+            label={c.descriptionLabel}
+            placeholder={c.descriptionPlaceholder}
             value={bulkDescription}
             onChange={(e) => setBulkDescription(e.target.value)}
           />
@@ -975,16 +1355,16 @@ export function FinancePage() {
               variant="secondary"
               onClick={() => setBulkModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" disabled={submittingBulk}>
-              {submittingBulk ? "Yaratilmoqda..." : "Hisoblarni yaratish"}
+              {submittingBulk ? c.saving : c.bulkSubmitBtn}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* AI Debtor Message Modal */}
+      {/* AI Reminder Message Modal */}
       <AiMessageModal
         open={Boolean(aiDebtor)}
         onClose={() => setAiDebtor(null)}
@@ -992,7 +1372,7 @@ export function FinancePage() {
         recipientName={aiDebtor?.student_name ?? ""}
         contextText={
           aiDebtor
-            ? `Guruh: ${aiDebtor.group_title}. Hisoblangan: ${formatMoney(aiDebtor.total_charged)}. To'langan: ${formatMoney(aiDebtor.total_paid)}. Qarz: ${formatMoney(aiDebtor.debt)}.`
+            ? c.aiContext(aiDebtor.group_title, formatMoney(aiDebtor.debt))
             : ""
         }
       />

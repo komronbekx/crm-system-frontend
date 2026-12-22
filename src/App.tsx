@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { BranchProvider } from "@/context/BranchContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { AttendancePage } from "@/pages/AttendancePage";
 import { BranchesPage } from "@/pages/BranchesPage";
 import { CoursesPage } from "@/pages/CoursesPage";
@@ -20,76 +21,87 @@ import { StudentProfilePage } from "@/pages/StudentProfilePage";
 import { StudentsPage } from "@/pages/StudentsPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 
+import { useEffect } from "react";
+import { initDynamicFavicon } from "@/utils/favicon";
+
 export default function App() {
+  useEffect(() => initDynamicFavicon(), []);
+
   return (
-    <AuthProvider>
-      <BranchProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
+    <LanguageProvider>
+      <AuthProvider>
+        <BranchProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route element={<AppLayout />}>
-                <Route path="/settings" element={<SettingsPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<AppLayout />}>
+                  <Route path="/settings" element={<SettingsPage />} />
 
-                <Route
-                  element={
-                    <ProtectedRoute
-                      allowedRoles={["director", "admin", "accountant"]}
-                    />
-                  }
-                >
-                  <Route path="/" element={<DashboardPage />} />
-                  <Route path="/finance" element={<FinancePage />} />
-                </Route>
-
-                <Route
-                  element={
-                    <ProtectedRoute
-                      allowedRoles={[
-                        "director",
-                        "admin",
-                        "teacher",
-                        "accountant",
-                      ]}
-                    />
-                  }
-                >
-                  <Route path="/courses" element={<CoursesPage />} />
-                  <Route path="/groups" element={<GroupsPage />} />
-                  <Route path="/groups/:id" element={<GroupDetailPage />} />
-                  <Route path="/students" element={<StudentsPage />} />
                   <Route
-                    path="/students/:id"
-                    element={<StudentProfilePage />}
-                  />
-                  <Route path="/attendance" element={<AttendancePage />} />
-                </Route>
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={["director", "admin", "accountant"]}
+                      />
+                    }
+                  >
+                    <Route path="/" element={<DashboardPage />} />
+                    <Route path="/finance" element={<FinancePage />} />
+                  </Route>
 
-                <Route
-                  element={
-                    <ProtectedRoute allowedRoles={["director", "admin"]} />
-                  }
-                >
-                  <Route path="/leads" element={<LeadsPage />} />
-                  <Route path="/staff" element={<StaffPage />} />
-                </Route>
+                  <Route
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={[
+                          "director",
+                          "admin",
+                          "teacher",
+                          "accountant",
+                        ]}
+                      />
+                    }
+                  >
+                    <Route path="/courses" element={<CoursesPage />} />
+                    <Route path="/groups" element={<GroupsPage />} />
+                    <Route path="/groups/:id" element={<GroupDetailPage />} />
+                    <Route path="/students" element={<StudentsPage />} />
+                    <Route
+                      path="/students/:id"
+                      element={<StudentProfilePage />}
+                    />
+                    <Route path="/attendance" element={<AttendancePage />} />
+                  </Route>
 
-                <Route element={<ProtectedRoute allowedRoles={["director"]} />}>
-                  <Route path="/branches" element={<BranchesPage />} />
-                </Route>
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={["director", "admin"]} />
+                    }
+                  >
+                    <Route path="/leads" element={<LeadsPage />} />
+                    <Route path="/staff" element={<StaffPage />} />
+                  </Route>
 
-                <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
-                  <Route path="/my-profile" element={<StudentPortalPage />} />
+                  <Route
+                    element={<ProtectedRoute allowedRoles={["director"]} />}
+                  >
+                    <Route path="/branches" element={<BranchesPage />} />
+                  </Route>
+
+                  <Route
+                    element={<ProtectedRoute allowedRoles={["student"]} />}
+                  >
+                    <Route path="/my-profile" element={<StudentPortalPage />} />
+                  </Route>
                 </Route>
               </Route>
-            </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-        <Toaster richColors position="top-right" />
-      </BranchProvider>
-    </AuthProvider>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+          <Toaster richColors position="top-right" />
+        </BranchProvider>
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

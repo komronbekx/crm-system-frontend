@@ -8,19 +8,16 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import {
-  ENROLLMENT_STATUS_LABELS,
-  type EnrollmentStatus,
-} from "@/types/academics";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
+import type { EnrollmentStatus } from "@/types/academics";
 import type { GroupDetail } from "@/types/groupDetail";
-import { formatUZS } from "@/utils/format";
 
 type GroupTab = "students" | "lessons";
 
@@ -31,6 +28,142 @@ const STATUS_BADGE: Record<
   active: "success",
   frozen: "warning",
   left: "default",
+};
+
+interface GroupDetailCopy {
+  currency: string;
+  locale: string;
+  loadError: string;
+  notFound: string;
+  backToGroups: string;
+  teacherLabel: string;
+  goToAttendance: string;
+  kpiStudents: string;
+  kpiTotalSuffix: (total: number) => string;
+  kpiDebt: string;
+  kpiLessons: string;
+  kpiLessonCount: (count: number) => string;
+  kpiAttendance: string;
+  tabStudents: string;
+  tabLessons: string;
+  emptyStudents: string;
+  emptyLessons: string;
+  colFullName: string;
+  colPhone: string;
+  colStatus: string;
+  colPaid: string;
+  colDebt: string;
+  colDate: string;
+  colTime: string;
+  colPresent: string;
+  colAbsent: string;
+  colRate: string;
+  statuses: Record<EnrollmentStatus, string>;
+}
+
+const COPY: Record<Lang, GroupDetailCopy> = {
+  uz: {
+    currency: "so'm",
+    locale: "uz-UZ",
+    loadError: "Guruh ma'lumotlarini yuklashda xatolik.",
+    notFound: "Guruh topilmadi.",
+    backToGroups: "Guruhlarga qaytish",
+    teacherLabel: "O'qituvchi:",
+    goToAttendance: "Davomatga o'tish",
+    kpiStudents: "O'quvchilar",
+    kpiTotalSuffix: (total) => `/ ${total} jami`,
+    kpiDebt: "Guruh qarzi",
+    kpiLessons: "O'tilgan darslar",
+    kpiLessonCount: (count) => `${count} ta`,
+    kpiAttendance: "O'rtacha davomat",
+    tabStudents: "O'quvchilar",
+    tabLessons: "Darslar",
+    emptyStudents: "Bu guruhda hali o'quvchilar yo'q.",
+    emptyLessons: "Hozircha darslar o'tilmagan.",
+    colFullName: "F.I.O",
+    colPhone: "Telefon",
+    colStatus: "Holat",
+    colPaid: "To'langan",
+    colDebt: "Qarz",
+    colDate: "Sana",
+    colTime: "Vaqt",
+    colPresent: "Kelganlar",
+    colAbsent: "Kelmaganlar",
+    colRate: "Nisbat",
+    statuses: {
+      active: "Faol",
+      frozen: "Muzlatilgan",
+      left: "Chiqib ketgan",
+    },
+  },
+  ru: {
+    currency: "сум",
+    locale: "ru-RU",
+    loadError: "Ошибка при загрузке данных группы.",
+    notFound: "Группа не найдена.",
+    backToGroups: "Назад к группам",
+    teacherLabel: "Преподаватель:",
+    goToAttendance: "Перейти к посещаемости",
+    kpiStudents: "Ученики",
+    kpiTotalSuffix: (total) => `/ ${total} всего`,
+    kpiDebt: "Долг группы",
+    kpiLessons: "Проведённые уроки",
+    kpiLessonCount: (count) => `${count}`,
+    kpiAttendance: "Средняя посещаемость",
+    tabStudents: "Ученики",
+    tabLessons: "Уроки",
+    emptyStudents: "В этой группе пока нет учеников.",
+    emptyLessons: "Уроки ещё не проводились.",
+    colFullName: "Ф.И.О",
+    colPhone: "Телефон",
+    colStatus: "Статус",
+    colPaid: "Оплачено",
+    colDebt: "Долг",
+    colDate: "Дата",
+    colTime: "Время",
+    colPresent: "Присутствовали",
+    colAbsent: "Отсутствовали",
+    colRate: "Доля",
+    statuses: {
+      active: "Активный",
+      frozen: "Заморожен",
+      left: "Выбыл",
+    },
+  },
+  en: {
+    currency: "UZS",
+    locale: "en-US",
+    loadError: "Failed to load group details.",
+    notFound: "Group not found.",
+    backToGroups: "Back to groups",
+    teacherLabel: "Teacher:",
+    goToAttendance: "Go to attendance",
+    kpiStudents: "Students",
+    kpiTotalSuffix: (total) => `/ ${total} total`,
+    kpiDebt: "Group debt",
+    kpiLessons: "Lessons held",
+    kpiLessonCount: (count) => `${count}`,
+    kpiAttendance: "Avg. attendance",
+    tabStudents: "Students",
+    tabLessons: "Lessons",
+    emptyStudents: "No students in this group yet.",
+    emptyLessons: "No lessons held yet.",
+    colFullName: "Full name",
+    colPhone: "Phone",
+    colStatus: "Status",
+    colPaid: "Paid",
+    colDebt: "Debt",
+    colDate: "Date",
+    colTime: "Time",
+    colPresent: "Present",
+    colAbsent: "Absent",
+    colRate: "Rate",
+    statuses: {
+      active: "Active",
+      frozen: "Frozen",
+      left: "Left",
+    },
+  },
 };
 
 function getInitials(name: string): string {
@@ -44,9 +177,20 @@ function getInitials(name: string): string {
 
 export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { lang } = useLanguage();
+  const c = COPY[lang];
+
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<GroupTab>("students");
+
+  const formatMoney = useCallback(
+    (value: string | number): string => {
+      const num = Number(value || 0);
+      return `${num.toLocaleString(c.locale)} ${c.currency}`;
+    },
+    [c.currency, c.locale],
+  );
 
   useEffect(() => {
     if (!id) return;
@@ -58,7 +202,7 @@ export function GroupDetailPage() {
         if (!cancelled) setDetail(data);
       })
       .catch(() => {
-        if (!cancelled) toast.error("Guruh ma'lumotlarini yuklashda xatolik.");
+        if (!cancelled) toast.error(c.loadError);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -66,7 +210,7 @@ export function GroupDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, c.loadError]);
 
   if (loading) {
     return (
@@ -92,14 +236,14 @@ export function GroupDetailPage() {
           <GraduationCap className="h-7 w-7" />
         </div>
         <p className="mt-3 text-sm font-semibold text-slate-700">
-          Guruh topilmadi.
+          {c.notFound}
         </p>
         <Link
           to="/groups"
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Guruhlarga qaytish
+          {c.backToGroups}
         </Link>
       </Card>
     );
@@ -116,7 +260,7 @@ export function GroupDetailPage() {
         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs transition-colors hover:border-slate-300 hover:text-blue-600"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        Guruhlarga qaytish
+        {c.backToGroups}
       </Link>
 
       {/* Hero Header */}
@@ -143,7 +287,7 @@ export function GroupDetailPage() {
                 )}
               </div>
               <p className="mt-1.5 text-sm text-slate-500">
-                O'qituvchi:{" "}
+                {c.teacherLabel}{" "}
                 <span className="font-semibold text-slate-700">
                   {group.teacher_name}
                 </span>
@@ -156,7 +300,7 @@ export function GroupDetailPage() {
             className="bg-theme-gradient shadow-theme inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-105"
           >
             <CalendarCheck className="h-4 w-4" />
-            Davomatga o'tish
+            {c.goToAttendance}
           </Link>
         </div>
       </Card>
@@ -167,7 +311,7 @@ export function GroupDetailPage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              O'quvchilar
+              {c.kpiStudents}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
               <Users className="h-4 w-4" />
@@ -176,7 +320,7 @@ export function GroupDetailPage() {
           <p className="mt-3 text-2xl font-extrabold tabular-nums text-slate-900">
             {summary.active_count}{" "}
             <span className="text-sm font-medium text-slate-400">
-              / {summary.student_count} jami
+              {c.kpiTotalSuffix(summary.student_count)}
             </span>
           </p>
         </Card>
@@ -191,7 +335,7 @@ export function GroupDetailPage() {
           />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Guruh qarzi
+              {c.kpiDebt}
             </span>
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset ${
@@ -208,7 +352,7 @@ export function GroupDetailPage() {
               totalDebtVal > 0 ? "text-rose-600" : "text-emerald-600"
             }`}
           >
-            {formatUZS(summary.total_debt)}
+            {formatMoney(summary.total_debt)}
           </p>
         </Card>
 
@@ -216,14 +360,14 @@ export function GroupDetailPage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              O'tilgan darslar
+              {c.kpiLessons}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/60">
               <Calendar className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-3 text-2xl font-extrabold tabular-nums text-slate-900">
-            {summary.lesson_count} ta
+            {c.kpiLessonCount(summary.lesson_count)}
           </p>
         </Card>
 
@@ -231,7 +375,7 @@ export function GroupDetailPage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              O'rtacha davomat
+              {c.kpiAttendance}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
               <CalendarCheck className="h-4 w-4" />
@@ -262,7 +406,7 @@ export function GroupDetailPage() {
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              O'quvchilar
+              {c.tabStudents}
               <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">
                 {students.length}
               </span>
@@ -276,7 +420,7 @@ export function GroupDetailPage() {
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
-              Darslar
+              {c.tabLessons}
               <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-slate-600">
                 {lessons.length}
               </span>
@@ -288,17 +432,17 @@ export function GroupDetailPage() {
           {activeTab === "students" ? (
             students.length === 0 ? (
               <p className="py-14 text-center text-sm text-slate-500">
-                Bu guruhda hali o'quvchilar yo'q.
+                {c.emptyStudents}
               </p>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">F.I.O</th>
-                    <th className="px-6 py-3.5">Telefon</th>
-                    <th className="px-6 py-3.5">Holat</th>
-                    <th className="px-6 py-3.5">To'langan</th>
-                    <th className="px-6 py-3.5 text-right">Qarz</th>
+                    <th className="px-6 py-3.5">{c.colFullName}</th>
+                    <th className="px-6 py-3.5">{c.colPhone}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                    <th className="px-6 py-3.5">{c.colPaid}</th>
+                    <th className="px-6 py-3.5 text-right">{c.colDebt}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -333,18 +477,18 @@ export function GroupDetailPage() {
                         </td>
                         <td className="px-6 py-3.5">
                           <Badge variant={STATUS_BADGE[st.status]} dot>
-                            {ENROLLMENT_STATUS_LABELS[st.status]}
+                            {c.statuses[st.status]}
                           </Badge>
                         </td>
                         <td className="px-6 py-3.5 font-semibold tabular-nums text-emerald-600">
-                          {formatUZS(st.total_paid)}
+                          {formatMoney(st.total_paid)}
                         </td>
                         <td
                           className={`px-6 py-3.5 text-right font-bold tabular-nums ${
                             debtVal > 0 ? "text-rose-600" : "text-emerald-600"
                           }`}
                         >
-                          {formatUZS(st.debt)}
+                          {formatMoney(st.debt)}
                         </td>
                       </tr>
                     );
@@ -354,17 +498,17 @@ export function GroupDetailPage() {
             )
           ) : lessons.length === 0 ? (
             <p className="py-14 text-center text-sm text-slate-500">
-              Hozircha darslar o'tilmagan.
+              {c.emptyLessons}
             </p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">Sana</th>
-                  <th className="px-6 py-3.5">Vaqt</th>
-                  <th className="px-6 py-3.5">Kelganlar</th>
-                  <th className="px-6 py-3.5">Kelmaganlar</th>
-                  <th className="w-40 px-6 py-3.5">Nisbat</th>
+                  <th className="px-6 py-3.5">{c.colDate}</th>
+                  <th className="px-6 py-3.5">{c.colTime}</th>
+                  <th className="px-6 py-3.5">{c.colPresent}</th>
+                  <th className="px-6 py-3.5">{c.colAbsent}</th>
+                  <th className="w-40 px-6 py-3.5">{c.colRate}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

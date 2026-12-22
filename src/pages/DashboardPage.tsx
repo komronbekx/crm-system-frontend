@@ -37,23 +37,210 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage } from "@/context/LanguageContext";
+import type { Lang } from "@/i18n/translations";
 import type { DashboardAnalytics } from "@/types/dashboardAnalytics";
 import type { DashboardReport, GroupReportItem } from "@/types/reports";
 import { formatUZS } from "@/utils/format";
 
 const REVENUE_COLORS = ["#2563eb", "#06b6d4"];
 
-const FUNNEL_META = [
-  { key: "new" as const, label: "Yangi", color: "bg-slate-400" },
-  { key: "contacted" as const, label: "Bog'lanildi", color: "bg-blue-500" },
-  { key: "trial" as const, label: "Sinov darsida", color: "bg-amber-500" },
-  {
-    key: "enrolled" as const,
-    label: "O'quvchiga aylandi",
-    color: "bg-emerald-500",
-  },
-  { key: "lost" as const, label: "Rad etildi", color: "bg-rose-400" },
+type FunnelKey = "new" | "contacted" | "trial" | "enrolled" | "lost";
+
+const FUNNEL_COLORS: Record<FunnelKey, string> = {
+  new: "bg-slate-400",
+  contacted: "bg-blue-500",
+  trial: "bg-amber-500",
+  enrolled: "bg-emerald-500",
+  lost: "bg-rose-400",
+};
+
+const FUNNEL_KEYS: FunnelKey[] = [
+  "new",
+  "contacted",
+  "trial",
+  "enrolled",
+  "lost",
 ];
+
+const COPY: Record<
+  Lang,
+  {
+    pageTitle: string;
+    subtitleSuffix: string;
+    clear: string;
+    loadError: string;
+    totalRevenue: string;
+    cashShort: string;
+    cardShort: string;
+    totalShort: string;
+    totalDebt: string;
+    debtorEnrollments: (n: number) => string;
+    activeStudents: string;
+    totalRegistered: (n: number) => string;
+    groupsCount: string;
+    avgAttendance: (v: string) => string;
+    revenueDynamics: string;
+    last6Months: string;
+    bar: string;
+    area: string;
+    financeLink: string;
+    noPayments6m: string;
+    revenueBreakdown: string;
+    cashCardRatio: string;
+    noPayments: string;
+    cashPayment: string;
+    cardPayment: string;
+    leadsFunnel: string;
+    allLink: string;
+    totalLabel: string;
+    conversion: (v: number) => string;
+    funnelLabels: Record<FunnelKey, string>;
+    todayLessons: string;
+    attendanceLink: string;
+    todayLessonsDesc: string;
+    noLessonsToday: string;
+    topDebtors: string;
+    topDebtorsDesc: string;
+    noDebtors: string;
+  }
+> = {
+  uz: {
+    pageTitle: "Markaz holati",
+    subtitleSuffix: "moliyaviy ko'rsatkichlar, lidlar va kunlik darslar",
+    clear: "Tozalash",
+    loadError: "Hisobotlarni yuklashda xatolik yuz berdi.",
+    totalRevenue: "Jami daromad",
+    cashShort: "Naqd",
+    cardShort: "Karta",
+    totalShort: "Jami",
+    totalDebt: "Jami qarzdorlik",
+    debtorEnrollments: (n) => `${n} ta qarzdor yozilish`,
+    activeStudents: "Faol o'quvchilar",
+    totalRegistered: (n) => `Jami ro'yxatda: ${n} ta`,
+    groupsCount: "Guruhlar soni",
+    avgAttendance: (v) => `O'rtacha davomat: ${v}%`,
+    revenueDynamics: "Oylik daromad dinamikasi",
+    last6Months: "Oxirgi 6 oy bo'yicha tushum o'zgarishi",
+    bar: "Ustun",
+    area: "Grafik",
+    financeLink: "Moliya",
+    noPayments6m: "Oxirgi 6 oyda to'lovlar mavjud emas.",
+    revenueBreakdown: "Daromad tarkibi",
+    cashCardRatio: "Tanlangan davrda naqd va karta nisbati",
+    noPayments: "To'lovlar mavjud emas.",
+    cashPayment: "Naqd to'lov",
+    cardPayment: "Karta to'lov",
+    leadsFunnel: "Lidlar voronkasi",
+    allLink: "Hammasi",
+    totalLabel: "Jami",
+    conversion: (v) => `Konversiya: ${v}%`,
+    funnelLabels: {
+      new: "Yangi",
+      contacted: "Bog'lanildi",
+      trial: "Sinov darsida",
+      enrolled: "O'quvchiga aylandi",
+      lost: "Rad etildi",
+    },
+    todayLessons: "Bugungi darslar",
+    attendanceLink: "Davomat",
+    todayLessonsDesc: "Bugungi rejalashtirilgan mashg'ulotlar",
+    noLessonsToday: "Bugun darslar rejalashtirilmagan.",
+    topDebtors: "Top 5 qarzdor",
+    topDebtorsDesc: "Eng katta qarzdorligi bor o'quvchilar",
+    noDebtors: "Qarzdor o'quvchilar yo'q!",
+  },
+  ru: {
+    pageTitle: "Состояние центра",
+    subtitleSuffix: "финансовые показатели, лиды и уроки на сегодня",
+    clear: "Сбросить",
+    loadError: "Ошибка загрузки отчётов.",
+    totalRevenue: "Общий доход",
+    cashShort: "Наличные",
+    cardShort: "Карта",
+    totalShort: "Итого",
+    totalDebt: "Общий долг",
+    debtorEnrollments: (n) => `${n} записей с долгом`,
+    activeStudents: "Активные ученики",
+    totalRegistered: (n) => `Всего в базе: ${n}`,
+    groupsCount: "Количество групп",
+    avgAttendance: (v) => `Средняя посещаемость: ${v}%`,
+    revenueDynamics: "Динамика выручки по месяцам",
+    last6Months: "Изменение поступлений за последние 6 месяцев",
+    bar: "Столбцы",
+    area: "График",
+    financeLink: "Финансы",
+    noPayments6m: "За последние 6 месяцев оплат не было.",
+    revenueBreakdown: "Структура дохода",
+    cashCardRatio: "Соотношение наличных и карты за период",
+    noPayments: "Оплат пока нет.",
+    cashPayment: "Оплата наличными",
+    cardPayment: "Оплата картой",
+    leadsFunnel: "Воронка лидов",
+    allLink: "Все",
+    totalLabel: "Всего",
+    conversion: (v) => `Конверсия: ${v}%`,
+    funnelLabels: {
+      new: "Новый",
+      contacted: "Связались",
+      trial: "Пробный урок",
+      enrolled: "Стал учеником",
+      lost: "Отказ",
+    },
+    todayLessons: "Уроки на сегодня",
+    attendanceLink: "Посещаемость",
+    todayLessonsDesc: "Запланированные занятия на сегодня",
+    noLessonsToday: "На сегодня уроки не запланированы.",
+    topDebtors: "Топ 5 должников",
+    topDebtorsDesc: "Ученики с наибольшей задолженностью",
+    noDebtors: "Должников нет!",
+  },
+  en: {
+    pageTitle: "Center Overview",
+    subtitleSuffix: "financial metrics, leads, and today's lessons",
+    clear: "Reset",
+    loadError: "Failed to load reports.",
+    totalRevenue: "Total revenue",
+    cashShort: "Cash",
+    cardShort: "Card",
+    totalShort: "Total",
+    totalDebt: "Total debt",
+    debtorEnrollments: (n) => `${n} overdue enrollments`,
+    activeStudents: "Active students",
+    totalRegistered: (n) => `Total registered: ${n}`,
+    groupsCount: "Total groups",
+    avgAttendance: (v) => `Avg. attendance: ${v}%`,
+    revenueDynamics: "Monthly revenue trend",
+    last6Months: "Revenue change over the last 6 months",
+    bar: "Bar",
+    area: "Area",
+    financeLink: "Finance",
+    noPayments6m: "No payments in the last 6 months.",
+    revenueBreakdown: "Revenue breakdown",
+    cashCardRatio: "Cash vs. card ratio for selected period",
+    noPayments: "No payments yet.",
+    cashPayment: "Cash payments",
+    cardPayment: "Card payments",
+    leadsFunnel: "Leads funnel",
+    allLink: "View all",
+    totalLabel: "Total",
+    conversion: (v) => `Conversion: ${v}%`,
+    funnelLabels: {
+      new: "New",
+      contacted: "Contacted",
+      trial: "Trial lesson",
+      enrolled: "Enrolled",
+      lost: "Lost",
+    },
+    todayLessons: "Today's lessons",
+    attendanceLink: "Attendance",
+    todayLessonsDesc: "Scheduled classes for today",
+    noLessonsToday: "No lessons scheduled today.",
+    topDebtors: "Top 5 debtors",
+    topDebtorsDesc: "Students with the highest outstanding balance",
+    noDebtors: "No debtors!",
+  },
+};
 
 interface TooltipEntry {
   name?: string;
@@ -117,6 +304,9 @@ function formatAxisValue(v: number): string {
 
 export function DashboardPage() {
   const { activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const copy = COPY[lang];
+
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [chartType, setChartType] = useState<"bar" | "area">("bar");
@@ -142,7 +332,7 @@ export function DashboardPage() {
       })
       .catch(() => {
         if (!cancelled) {
-          toast.error("Hisobotlarni yuklashda xatolik yuz berdi.");
+          toast.error(copy.loadError);
         }
       })
       .finally(() => {
@@ -152,7 +342,7 @@ export function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [startDate, endDate, activeBranchId]);
+  }, [startDate, endDate, activeBranchId, copy.loadError]);
 
   const totalRev = dashboard ? Number.parseFloat(dashboard.total_revenue) : 0;
   const cashRev = dashboard ? Number.parseFloat(dashboard.cash_revenue) : 0;
@@ -161,8 +351,8 @@ export function DashboardPage() {
   const cardPct = totalRev > 0 ? 100 - cashPct : 0;
 
   const revenuePieData = [
-    { name: "Naqd", value: cashRev },
-    { name: "Karta", value: cardRev },
+    { name: copy.cashShort, value: cashRev },
+    { name: copy.cardShort, value: cardRev },
   ];
 
   const trendData = (analytics?.revenue_trend ?? []).map((p) => ({
@@ -191,11 +381,13 @@ export function DashboardPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Markaz holati
+            {copy.pageTitle}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            moliyaviy ko'rsatkichlar, lidlar va kunlik darslar
+            {activeBranch
+              ? `${activeBranch.name} — `
+              : `${t.common.allBranches} — `}
+            {copy.subtitleSuffix}
           </p>
         </div>
 
@@ -226,7 +418,7 @@ export function DashboardPage() {
               }}
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Tozalash
+              {copy.clear}
             </Button>
           )}
         </div>
@@ -248,7 +440,7 @@ export function DashboardPage() {
               <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-slate-500">
-                  Jami daromad
+                  {copy.totalRevenue}
                 </span>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
                   <Wallet className="h-4 w-4" />
@@ -259,7 +451,7 @@ export function DashboardPage() {
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                Naqd: {formatUZS(dashboard.cash_revenue)}
+                {copy.cashShort}: {formatUZS(dashboard.cash_revenue)}
               </p>
             </Card>
 
@@ -267,7 +459,7 @@ export function DashboardPage() {
               <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-400" />
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-slate-500">
-                  Jami qarzdorlik
+                  {copy.totalDebt}
                 </span>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70">
                   <AlertCircle className="h-4 w-4" />
@@ -278,7 +470,7 @@ export function DashboardPage() {
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                {dashboard.debtors_count} ta qarzdor yozilish
+                {copy.debtorEnrollments(dashboard.debtors_count)}
               </p>
             </Card>
 
@@ -286,18 +478,18 @@ export function DashboardPage() {
               <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-slate-500">
-                  Faol o'quvchilar
+                  {copy.activeStudents}
                 </span>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/70">
                   <Users className="h-4 w-4" />
                 </div>
               </div>
               <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {dashboard.active_enrollments} ta
+                {dashboard.active_enrollments} {t.common.pcs}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                Jami ro'yxatda: {dashboard.total_students} ta
+                {copy.totalRegistered(dashboard.total_students)}
               </p>
             </Card>
 
@@ -305,25 +497,25 @@ export function DashboardPage() {
               <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-slate-500">
-                  Guruhlar soni
+                  {copy.groupsCount}
                 </span>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/70">
                   <GraduationCap className="h-4 w-4" />
                 </div>
               </div>
               <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {dashboard.total_groups} ta
+                {dashboard.total_groups} {t.common.pcs}
               </p>
               <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
                 <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-                O'rtacha davomat: {avgAttendance}%
+                {copy.avgAttendance(avgAttendance)}
               </p>
             </Card>
           </>
         )}
       </div>
 
-      {/* AI Biznes Tahlilchi */}
+      {/* AI Business Analyst */}
       <AiInsightsCard branchId={activeBranchId} />
 
       {/* Revenue Dynamics + Breakdown Donut */}
@@ -332,10 +524,10 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-base font-bold tracking-tight text-slate-900">
-                Oylik daromad dinamikasi
+                {copy.revenueDynamics}
               </h3>
               <p className="mt-0.5 text-xs text-slate-500">
-                Oxirgi 6 oy bo'yicha tushum o'zgarishi
+                {copy.last6Months}
               </p>
             </div>
 
@@ -351,7 +543,7 @@ export function DashboardPage() {
                   }`}
                 >
                   <BarChart3 className="h-3.5 w-3.5" />
-                  Ustun
+                  {copy.bar}
                 </button>
                 <button
                   type="button"
@@ -363,14 +555,14 @@ export function DashboardPage() {
                   }`}
                 >
                   <TrendingUp className="h-3.5 w-3.5" />
-                  Grafik
+                  {copy.area}
                 </button>
               </div>
               <Link
                 to="/finance"
-                className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
+                className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
               >
-                Moliya
+                {copy.financeLink}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -379,15 +571,15 @@ export function DashboardPage() {
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              Jami
+              {copy.totalShort}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
-              Naqd
+              {copy.cashShort}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-cyan-500" />
-              Karta
+              {copy.cardShort}
             </span>
           </div>
 
@@ -434,14 +626,14 @@ export function DashboardPage() {
                     />
                     <Bar
                       dataKey="naqd"
-                      name="Naqd"
+                      name={copy.cashShort}
                       fill="url(#barCash)"
                       radius={[8, 8, 0, 0]}
                       maxBarSize={28}
                     />
                     <Bar
                       dataKey="karta"
-                      name="Karta"
+                      name={copy.cardShort}
                       fill="url(#barCard)"
                       radius={[8, 8, 0, 0]}
                       maxBarSize={28}
@@ -500,7 +692,7 @@ export function DashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="jami"
-                      name="Jami"
+                      name={copy.totalShort}
                       stroke="#10b981"
                       strokeWidth={2.5}
                       dot={{ r: 3, fill: "#10b981", strokeWidth: 0 }}
@@ -511,7 +703,7 @@ export function DashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="naqd"
-                      name="Naqd"
+                      name={copy.cashShort}
                       stroke="#2563eb"
                       strokeWidth={2}
                       dot={{ r: 2.5, fill: "#2563eb", strokeWidth: 0 }}
@@ -522,7 +714,7 @@ export function DashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="karta"
-                      name="Karta"
+                      name={copy.cardShort}
                       stroke="#06b6d4"
                       strokeWidth={2}
                       dot={{ r: 2.5, fill: "#06b6d4", strokeWidth: 0 }}
@@ -535,7 +727,7 @@ export function DashboardPage() {
             </div>
           ) : (
             <div className="mt-4 flex h-64 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">
-              Oxirgi 6 oyda to'lovlar mavjud emas.
+              {copy.noPayments6m}
             </div>
           )}
         </Card>
@@ -543,10 +735,10 @@ export function DashboardPage() {
         <Card className="flex flex-col p-6 lg:col-span-2">
           <div>
             <h3 className="text-base font-bold tracking-tight text-slate-900">
-              Daromad tarkibi
+              {copy.revenueBreakdown}
             </h3>
             <p className="mt-0.5 text-xs text-slate-500">
-              Tanlangan davrda naqd va karta nisbati
+              {copy.cashCardRatio}
             </p>
           </div>
 
@@ -579,7 +771,7 @@ export function DashboardPage() {
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Jami
+                  {copy.totalShort}
                 </span>
                 <span className="font-num mt-0.5 text-lg font-extrabold text-slate-900">
                   {totalRev >= 1_000_000
@@ -590,7 +782,7 @@ export function DashboardPage() {
             </div>
           ) : (
             <div className="mt-4 flex h-52 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">
-              To'lovlar mavjud emas.
+              {copy.noPayments}
             </div>
           )}
 
@@ -599,10 +791,12 @@ export function DashboardPage() {
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-2 font-semibold text-slate-700">
                   <Banknote className="h-4 w-4 text-blue-600" />
-                  Naqd to'lov
+                  {copy.cashPayment}
                 </span>
                 <span className="font-num font-bold text-slate-900">
-                  {dashboard ? formatUZS(dashboard.cash_revenue) : "0 so'm"}{" "}
+                  {dashboard
+                    ? formatUZS(dashboard.cash_revenue)
+                    : `0 ${t.common.currency}`}{" "}
                   <span className="font-medium text-slate-500">
                     ({cashPct}%)
                   </span>
@@ -620,10 +814,12 @@ export function DashboardPage() {
               <div className="flex items-center justify-between text-xs">
                 <span className="flex items-center gap-2 font-semibold text-slate-700">
                   <CreditCard className="h-4 w-4 text-cyan-500" />
-                  Karta to'lov
+                  {copy.cardPayment}
                 </span>
                 <span className="font-num font-bold text-slate-900">
-                  {dashboard ? formatUZS(dashboard.card_revenue) : "0 so'm"}{" "}
+                  {dashboard
+                    ? formatUZS(dashboard.card_revenue)
+                    : `0 ${t.common.currency}`}{" "}
                   <span className="font-medium text-slate-500">
                     ({cardPct}%)
                   </span>
@@ -650,41 +846,41 @@ export function DashboardPage() {
                 <UserPlus className="h-4 w-4" />
               </div>
               <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
-                Lidlar voronkasi
+                {copy.leadsFunnel}
               </h3>
             </div>
             <Link
               to="/leads"
-              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
+              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
             >
-              Hammasi
+              {copy.allLink}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
             <span className="text-slate-500">
-              Jami:{" "}
+              {copy.totalLabel}:{" "}
               <span className="font-num font-bold text-slate-900">
-                {funnel?.total ?? 0} ta
+                {funnel?.total ?? 0} {t.common.pcs}
               </span>
             </span>
             <Badge variant="success" dot>
-              Konversiya: {funnel?.conversion_rate ?? 0}%
+              {copy.conversion(funnel?.conversion_rate ?? 0)}
             </Badge>
           </div>
 
           <div className="mt-4 space-y-3">
-            {FUNNEL_META.map((stage) => {
-              const count = funnel ? funnel[stage.key] : 0;
+            {FUNNEL_KEYS.map((key) => {
+              const count = funnel ? funnel[key] : 0;
               const pct =
                 funnel && funnel.total > 0
                   ? Math.round((count / funnel.total) * 100)
                   : 0;
               return (
-                <div key={stage.key} className="space-y-1.5">
+                <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-slate-700">
-                      {stage.label}
+                      {copy.funnelLabels[key]}
                     </span>
                     <span className="font-num font-bold text-slate-900">
                       {count}{" "}
@@ -695,7 +891,7 @@ export function DashboardPage() {
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className={`h-full rounded-full ${stage.color} transition-all duration-500`}
+                      className={`h-full rounded-full ${FUNNEL_COLORS[key]} transition-all duration-500`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -713,26 +909,24 @@ export function DashboardPage() {
                 <Clock className="h-4 w-4" />
               </div>
               <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
-                Bugungi darslar
+                {copy.todayLessons}
               </h3>
             </div>
             <Link
               to="/attendance"
-              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
+              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
             >
-              Davomat
+              {copy.attendanceLink}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <p className="mt-2 text-xs text-slate-500">
-            Bugungi rejalashtirilgan mashg'ulotlar
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{copy.todayLessonsDesc}</p>
 
           <div className="mt-4 space-y-2.5">
             {!analytics || analytics.today_lessons.length === 0 ? (
               <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl bg-slate-50 text-sm text-slate-500">
                 <Clock className="h-6 w-6 text-slate-400" />
-                Bugun darslar rejalashtirilmagan.
+                {copy.noLessonsToday}
               </div>
             ) : (
               analytics.today_lessons.map((lesson) => (
@@ -745,7 +939,7 @@ export function DashboardPage() {
                     <div className="min-w-0">
                       <Link
                         to={`/groups/${lesson.group_id}`}
-                        className="block truncate text-sm font-semibold text-slate-900 hover:text-theme"
+                        className="hover:text-theme block truncate text-sm font-semibold text-slate-900"
                       >
                         {lesson.group_title}
                       </Link>
@@ -773,25 +967,23 @@ export function DashboardPage() {
                 <AlertCircle className="h-4 w-4" />
               </div>
               <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
-                Top 5 qarzdor
+                {copy.topDebtors}
               </h3>
             </div>
             <Link
               to="/finance"
-              className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
+              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
             >
-              Moliya
+              {copy.financeLink}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <p className="mt-2 text-xs text-slate-500">
-            Eng katta qarzdorligi bor o'quvchilar
-          </p>
+          <p className="mt-2 text-xs text-slate-500">{copy.topDebtorsDesc}</p>
 
           <div className="mt-4 space-y-2.5">
             {!analytics || analytics.top_debtors.length === 0 ? (
               <div className="flex h-44 items-center justify-center rounded-xl bg-emerald-50/90 text-sm font-semibold text-emerald-700">
-                Qarzdor o'quvchilar yo'q!
+                {copy.noDebtors}
               </div>
             ) : (
               analytics.top_debtors.map((d, idx) => (
@@ -802,24 +994,21 @@ export function DashboardPage() {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-[11px] font-bold text-rose-600">
                       {getInitials(d.student_name)}
-                      <span className="font-num absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white">
+                      <span className="absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white">
                         {idx + 1}
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <Link
-                        to={`/students/${d.student_id}`}
-                        className="block truncate text-sm font-semibold text-slate-900 hover:text-theme"
-                      >
+                      <p className="truncate text-sm font-semibold text-slate-900">
                         {d.student_name}
-                      </Link>
+                      </p>
                       <p className="truncate text-xs text-slate-500">
                         {d.group_title}
                       </p>
                     </div>
                   </div>
                   <span className="font-num shrink-0 text-xs font-bold text-rose-600">
-                    {formatUZS(d.debt_amount)}
+                    {formatUZS(d.debt)}
                   </span>
                 </div>
               ))
@@ -827,98 +1016,6 @@ export function DashboardPage() {
           </div>
         </Card>
       </div>
-
-      {/* Groups Attendance Table */}
-      <Card className="overflow-hidden">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <div>
-            <h3 className="text-base font-bold tracking-tight text-slate-900">
-              Guruhlar ko'rsatkichi
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Faol o'quvchilar, darslar soni va davomat foizi
-            </p>
-          </div>
-          <Link
-            to="/groups"
-            className="flex items-center gap-1 text-xs font-semibold text-theme hover:underline"
-          >
-            Barcha guruhlar
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-
-        {groups.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-500">
-            Guruhlar mavjud emas.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-6 py-3">Guruh</th>
-                  <th className="px-4 py-3">O'qituvchi</th>
-                  <th className="px-4 py-3 text-center">O'quvchilar</th>
-                  <th className="px-4 py-3 text-center">Darslar</th>
-                  <th className="px-6 py-3 text-right">Davomat</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {groups.map((g) => {
-                  const rate = Number.parseFloat(g.attendance_rate);
-                  const barColor =
-                    rate >= 80
-                      ? "bg-emerald-500"
-                      : rate >= 60
-                        ? "bg-amber-500"
-                        : "bg-rose-500";
-                  return (
-                    <tr
-                      key={g.group_id}
-                      className="transition-colors hover:bg-slate-50/70"
-                    >
-                      <td className="px-6 py-3.5">
-                        <Link
-                          to={`/groups/${g.group_id}`}
-                          className="font-semibold text-slate-900 hover:text-theme"
-                        >
-                          {g.group_title}
-                        </Link>
-                        <p className="text-xs text-slate-500">
-                          {g.course_title}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-600">
-                        {g.teacher_name}
-                      </td>
-                      <td className="font-num px-4 py-3.5 text-center font-medium text-slate-700">
-                        {g.active_students_count}
-                      </td>
-                      <td className="font-num px-4 py-3.5 text-center font-medium text-slate-700">
-                        {g.lessons_count}
-                      </td>
-                      <td className="px-6 py-3.5">
-                        <div className="flex items-center justify-end gap-2.5">
-                          <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
-                            <div
-                              className={`h-full rounded-full ${barColor} transition-all duration-300`}
-                              style={{ width: `${Math.min(rate, 100)}%` }}
-                            />
-                          </div>
-                          <span className="font-num w-12 text-right text-xs font-bold text-slate-700">
-                            {rate.toFixed(0)}%
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
     </div>
   );
 }

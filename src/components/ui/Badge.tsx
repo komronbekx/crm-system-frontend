@@ -4,7 +4,7 @@ type BadgeVariant = "default" | "info" | "success" | "warning" | "danger";
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
   default: "bg-slate-100/90 text-slate-700 ring-slate-200/80",
-  info: "bg-blue-50/90 text-blue-700 ring-blue-200/70",
+  info: "badge-theme",
   success: "bg-emerald-50/90 text-emerald-700 ring-emerald-200/70",
   warning: "bg-amber-50/90 text-amber-700 ring-amber-200/70",
   danger: "bg-rose-50/90 text-rose-700 ring-rose-200/70",
@@ -12,7 +12,7 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
 
 const DOT_CLASSES: Record<BadgeVariant, string> = {
   default: "bg-slate-400",
-  info: "bg-blue-500",
+  info: "dot-theme",
   success: "bg-emerald-500",
   warning: "bg-amber-500",
   danger: "bg-rose-500",

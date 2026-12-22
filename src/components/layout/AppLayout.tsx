@@ -24,93 +24,90 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { AiAssistantWidget } from "@/components/ai/AiAssistantWidget";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
-import { ROLE_LABELS, type UserRole } from "@/types/auth";
+import { useLanguage } from "@/context/LanguageContext";
+import type { Lang, TranslationSchema } from "@/i18n/translations";
+import type { UserRole } from "@/types/auth";
 
 interface NavItem {
   to: string;
-  label: string;
+  labelKey: keyof TranslationSchema["nav"];
   icon: LucideIcon;
   roles: UserRole[];
   section: "main" | "study" | "manage";
 }
 
-const SECTION_LABELS: Record<NavItem["section"], string> = {
-  main: "Asosiy",
-  study: "O'quv jarayoni",
-  manage: "Boshqaruv",
-};
-
 const NAV_ITEMS: NavItem[] = [
   {
     to: "/",
-    label: "Dashboard",
+    labelKey: "dashboard",
     icon: LayoutDashboard,
     roles: ["director", "admin", "accountant"],
     section: "main",
   },
   {
     to: "/leads",
-    label: "Lidlar",
+    labelKey: "leads",
     icon: UserPlus,
     roles: ["director", "admin"],
     section: "main",
   },
   {
     to: "/my-profile",
-    label: "Mening profilim",
+    labelKey: "myProfile",
     icon: User,
     roles: ["student"],
     section: "main",
   },
   {
     to: "/courses",
-    label: "Kurslar",
+    labelKey: "courses",
     icon: BookOpen,
     roles: ["director", "admin", "teacher", "accountant"],
     section: "study",
   },
   {
     to: "/groups",
-    label: "Guruhlar",
+    labelKey: "groups",
     icon: GraduationCap,
     roles: ["director", "admin", "teacher", "accountant"],
     section: "study",
   },
   {
     to: "/students",
-    label: "O'quvchilar",
+    labelKey: "students",
     icon: Users,
     roles: ["director", "admin", "teacher", "accountant"],
     section: "study",
   },
   {
     to: "/attendance",
-    label: "Davomat",
+    labelKey: "attendance",
     icon: CalendarCheck,
     roles: ["director", "admin", "teacher", "accountant"],
     section: "study",
   },
   {
     to: "/finance",
-    label: "Moliya",
+    labelKey: "finance",
     icon: Wallet,
     roles: ["director", "admin", "accountant"],
     section: "manage",
   },
   {
     to: "/staff",
-    label: "Xodimlar",
+    labelKey: "staff",
     icon: UserCog,
     roles: ["director", "admin"],
     section: "manage",
   },
   {
     to: "/branches",
-    label: "Filiallar",
+    labelKey: "branches",
     icon: Building2,
     roles: ["director"],
     section: "manage",
@@ -119,10 +116,67 @@ const NAV_ITEMS: NavItem[] = [
 
 const SECTIONS: NavItem["section"][] = ["main", "study", "manage"];
 
+const LAYOUT_TEXT: Record<
+  Lang,
+  {
+    systemSubtitle: string;
+    eduCenter: string;
+    selectBranch: string;
+    openMenu: string;
+    collapseMenu: string;
+    roles: Record<UserRole, string>;
+  }
+> = {
+  uz: {
+    systemSubtitle: "Boshqaruv tizimi",
+    eduCenter: "O'quv markazi",
+    selectBranch: "Filialni tanlang",
+    openMenu: "Menyuni ochish",
+    collapseMenu: "Menyuni yig'ish",
+    roles: {
+      director: "Direktor",
+      admin: "Admin",
+      accountant: "Buxgalter",
+      teacher: "O'qituvchi",
+      student: "O'quvchi",
+    },
+  },
+  ru: {
+    systemSubtitle: "Система управления",
+    eduCenter: "Учебный центр",
+    selectBranch: "Выберите филиал",
+    openMenu: "Открыть меню",
+    collapseMenu: "Свернуть меню",
+    roles: {
+      director: "Директор",
+      admin: "Администратор",
+      accountant: "Бухгалтер",
+      teacher: "Преподаватель",
+      student: "Ученик",
+    },
+  },
+  en: {
+    systemSubtitle: "Management system",
+    eduCenter: "Education center",
+    selectBranch: "Select branch",
+    openMenu: "Open menu",
+    collapseMenu: "Collapse menu",
+    roles: {
+      director: "Director",
+      admin: "Admin",
+      accountant: "Accountant",
+      teacher: "Teacher",
+      student: "Student",
+    },
+  },
+};
+
 export function AppLayout() {
   const { user, logout } = useAuth();
   const { branches, activeBranch, activeBranchId, setActiveBranchId } =
     useBranch();
+  const { lang, t } = useLanguage();
+  const ui = LAYOUT_TEXT[lang];
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
@@ -157,13 +211,16 @@ export function AppLayout() {
   const visibleItems = NAV_ITEMS.filter((item) =>
     item.roles.includes(user.role),
   );
+  const activeItem = visibleItems.find((item) =>
+    item.to === "/"
+      ? location.pathname === "/"
+      : location.pathname.startsWith(item.to),
+  );
   const currentTitle = location.pathname.startsWith("/settings")
-    ? "Sozlamalar"
-    : (visibleItems.find((item) =>
-        item.to === "/"
-          ? location.pathname === "/"
-          : location.pathname.startsWith(item.to),
-      )?.label ?? "EduCRM");
+    ? t.nav.settings
+    : activeItem
+      ? t.nav[activeItem.labelKey]
+      : "EduCRM";
 
   const initials = user.full_name
     .split(" ")
@@ -189,22 +246,22 @@ export function AppLayout() {
         <button
           type="button"
           onClick={() => setBranchMenuOpen((prev) => !prev)}
-          title={activeBranch ? activeBranch.name : "Barcha filiallar"}
+          title={activeBranch ? activeBranch.name : t.common.allBranches}
           className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 text-left ring-1 ring-slate-200/80 transition-all duration-150 hover:bg-slate-100 hover:ring-slate-300 ${
             compact ? "h-10 w-10 justify-center p-0" : ""
           }`}
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-theme-soft text-theme ring-1 ring-slate-200/70">
+          <div className="bg-theme-soft text-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-slate-200/70">
             <Building2 className="h-4 w-4" />
           </div>
           {!compact && (
             <>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-semibold leading-tight text-slate-900">
-                  {activeBranch ? activeBranch.name : "Barcha filiallar"}
+                  {activeBranch ? activeBranch.name : t.common.allBranches}
                 </p>
                 <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
-                  O'quv markazi
+                  {ui.eduCenter}
                 </p>
               </div>
               <ChevronDown
@@ -223,7 +280,7 @@ export function AppLayout() {
             }`}
           >
             <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Filialni tanlang
+              {ui.selectBranch}
             </p>
             <button
               type="button"
@@ -233,13 +290,13 @@ export function AppLayout() {
               }}
               className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
                 activeBranchId === null
-                  ? "bg-theme-soft font-semibold text-theme"
+                  ? "bg-theme-soft text-theme font-semibold"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <span className="truncate">Barcha filiallar</span>
+              <span className="truncate">{t.common.allBranches}</span>
               {activeBranchId === null && (
-                <Check className="h-3.5 w-3.5 shrink-0 text-theme" />
+                <Check className="text-theme h-3.5 w-3.5 shrink-0" />
               )}
             </button>
 
@@ -255,13 +312,13 @@ export function AppLayout() {
                   }}
                   className={`mt-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
                     selected
-                      ? "bg-theme-soft font-semibold text-theme"
+                      ? "bg-theme-soft text-theme font-semibold"
                       : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   <span className="truncate">{branch.name}</span>
                   {selected && (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-theme" />
+                    <Check className="text-theme h-3.5 w-3.5 shrink-0" />
                   )}
                 </button>
               );
@@ -282,24 +339,25 @@ export function AppLayout() {
           <div key={section} className="space-y-1">
             {!compact && (
               <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
-                {SECTION_LABELS[section]}
+                {t.sections[section]}
               </p>
             )}
             {items.map((item) => {
               const Icon = item.icon;
+              const label = t.nav[item.labelKey];
               return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.to === "/"}
-                  title={compact ? item.label : undefined}
+                  title={compact ? label : undefined}
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 ${
                       compact ? "justify-center px-0" : ""
                     } ${
                       isActive
-                        ? "bg-theme-gradient text-white shadow-theme"
+                        ? "bg-theme-gradient shadow-theme text-white"
                         : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                     }`
                   }
@@ -313,9 +371,7 @@ export function AppLayout() {
                             : "text-slate-400 group-hover:scale-105 group-hover:text-slate-700"
                         }`}
                       />
-                      {!compact && (
-                        <span className="truncate">{item.label}</span>
-                      )}
+                      {!compact && <span className="truncate">{label}</span>}
                     </>
                   )}
                 </NavLink>
@@ -339,7 +395,7 @@ export function AppLayout() {
         <button
           type="button"
           onClick={() => setCollapsed((prev) => !prev)}
-          aria-label={collapsed ? "Menyuni ochish" : "Menyuni yig'ish"}
+          aria-label={collapsed ? ui.openMenu : ui.collapseMenu}
           className="hover:text-theme absolute -right-3 top-6 z-40 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm transition-all hover:scale-105 hover:border-slate-300"
         >
           {collapsed ? (
@@ -365,7 +421,7 @@ export function AppLayout() {
                   Edu<span className="text-theme">CRM</span>
                 </p>
                 <p className="mt-1 truncate text-[11px] font-medium text-slate-400">
-                  Boshqaruv tizimi
+                  {ui.systemSubtitle}
                 </p>
               </div>
             )}
@@ -444,7 +500,7 @@ export function AppLayout() {
                 className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Chiqish</span>
+                <span>{t.nav.logout}</span>
               </button>
             </div>
           </aside>
@@ -476,6 +532,7 @@ export function AppLayout() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <GlobalSearch />
+            <LanguageSwitcher />
             <ThemeSwitcher />
 
             <div className="hidden h-7 w-px bg-slate-200/80 sm:block" />
@@ -497,7 +554,7 @@ export function AppLayout() {
                     {user.full_name}
                   </p>
                   <p className="mt-1 text-[11px] font-medium text-slate-500">
-                    {ROLE_LABELS[user.role]}
+                    {ui.roles[user.role]}
                   </p>
                 </div>
                 <ChevronDown
@@ -530,7 +587,7 @@ export function AppLayout() {
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
                         <Settings className="h-3.5 w-3.5" />
                       </span>
-                      Sozlamalar
+                      {t.nav.settings}
                     </button>
 
                     <button
@@ -541,7 +598,7 @@ export function AppLayout() {
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
                         <LogOut className="h-3.5 w-3.5" />
                       </span>
-                      Chiqish
+                      {t.nav.logout}
                     </button>
                   </div>
                 </div>

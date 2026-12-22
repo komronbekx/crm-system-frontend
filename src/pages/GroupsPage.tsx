@@ -19,8 +19,153 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Course, Group } from "@/types/academics";
 import type { UserProfile } from "@/types/auth";
+
+interface GroupsCopy {
+  title: string;
+  countBadge: (n: number) => string;
+  allBranches: string;
+  subtitleSuffix: string;
+  searchPlaceholder: string;
+  addGroupBtn: string;
+  emptySearch: string;
+  emptySearchHint: string;
+  emptyGroups: string;
+  emptyGroupsHint: string;
+  loadError: string;
+  selectCourseTeacherError: string;
+  groupUpdated: string;
+  groupCreated: string;
+  groupSaveError: string;
+  colGroupName: string;
+  colBranch: string;
+  colCourse: string;
+  colTeacher: string;
+  colAction: string;
+  viewBtn: string;
+  editGroupAria: string;
+  editModalTitle: string;
+  createModalTitle: string;
+  modalDesc: string;
+  groupNameLabel: string;
+  groupNamePlaceholder: string;
+  branchLabel: string;
+  selectBranch: string;
+  courseLabel: string;
+  selectCourse: string;
+  teacherLabel: string;
+  selectTeacher: string;
+}
+
+const COPY: Record<Lang, GroupsCopy> = {
+  uz: {
+    title: "Guruhlar",
+    countBadge: (n) => `${n} ta`,
+    allBranches: "Barcha filiallar",
+    subtitleSuffix: "o'quv guruhlari, kurslar va biriktirilgan o'qituvchilar",
+    searchPlaceholder: "Guruh, kurs yoki o'qituvchi...",
+    addGroupBtn: "Guruh qo'shish",
+    emptySearch: "Qidiruv bo'yicha guruh topilmadi",
+    emptySearchHint: "Boshqa kalit so'z bilan urinib ko'ring",
+    emptyGroups: "Hozircha guruhlar mavjud emas",
+    emptyGroupsHint: "Yangi guruh ochish uchun yuqoridagi tugmani bosing",
+    loadError: "Guruhlarni yuklashda xatolik yuz berdi.",
+    selectCourseTeacherError: "Kurs va o'qituvchini tanlang.",
+    groupUpdated: "Guruh yangilandi!",
+    groupCreated: "Yangi guruh yaratildi!",
+    groupSaveError: "Guruhni saqlashda xatolik yuz berdi.",
+    colGroupName: "Guruh nomi",
+    colBranch: "Filial",
+    colCourse: "Kurs",
+    colTeacher: "O'qituvchi",
+    colAction: "Amal",
+    viewBtn: "Ko'rish",
+    editGroupAria: "Guruhni tahrirlash",
+    editModalTitle: "Guruhni tahrirlash",
+    createModalTitle: "Yangi guruh yaratish",
+    modalDesc: "Guruh nomi, filial, kurs va o'qituvchini belgilang",
+    groupNameLabel: "Guruh nomi",
+    groupNamePlaceholder: "Masalan: Python-01",
+    branchLabel: "Filial",
+    selectBranch: "Filialni tanlang",
+    courseLabel: "Kurs",
+    selectCourse: "Kursni tanlang",
+    teacherLabel: "O'qituvchi",
+    selectTeacher: "O'qituvchini tanlang",
+  },
+  ru: {
+    title: "Группы",
+    countBadge: (n) => `${n}`,
+    allBranches: "Все филиалы",
+    subtitleSuffix: "учебные группы, курсы и закреплённые преподаватели",
+    searchPlaceholder: "Группа, курс или преподаватель...",
+    addGroupBtn: "Добавить группу",
+    emptySearch: "По вашему запросу группы не найдены",
+    emptySearchHint: "Попробуйте другое ключевое слово",
+    emptyGroups: "Пока нет групп",
+    emptyGroupsHint: "Нажмите кнопку выше, чтобы создать новую группу",
+    loadError: "Ошибка при загрузке групп.",
+    selectCourseTeacherError: "Выберите курс и преподавателя.",
+    groupUpdated: "Группа обновлена!",
+    groupCreated: "Новая группа создана!",
+    groupSaveError: "Ошибка при сохранении группы.",
+    colGroupName: "Название группы",
+    colBranch: "Филиал",
+    colCourse: "Курс",
+    colTeacher: "Преподаватель",
+    colAction: "Действие",
+    viewBtn: "Открыть",
+    editGroupAria: "Редактировать группу",
+    editModalTitle: "Редактировать группу",
+    createModalTitle: "Создать новую группу",
+    modalDesc: "Укажите название, филиал, курс и преподавателя",
+    groupNameLabel: "Название группы",
+    groupNamePlaceholder: "Например: Python-01",
+    branchLabel: "Филиал",
+    selectBranch: "Выберите филиал",
+    courseLabel: "Курс",
+    selectCourse: "Выберите курс",
+    teacherLabel: "Преподаватель",
+    selectTeacher: "Выберите преподавателя",
+  },
+  en: {
+    title: "Groups",
+    countBadge: (n) => `${n}`,
+    allBranches: "All branches",
+    subtitleSuffix: "study groups, courses, and assigned teachers",
+    searchPlaceholder: "Group, course, or teacher...",
+    addGroupBtn: "Add group",
+    emptySearch: "No groups match your search",
+    emptySearchHint: "Try a different keyword",
+    emptyGroups: "No groups yet",
+    emptyGroupsHint: "Click the button above to create a new group",
+    loadError: "Failed to load groups.",
+    selectCourseTeacherError: "Please select a course and teacher.",
+    groupUpdated: "Group updated!",
+    groupCreated: "New group created!",
+    groupSaveError: "Failed to save group.",
+    colGroupName: "Group name",
+    colBranch: "Branch",
+    colCourse: "Course",
+    colTeacher: "Teacher",
+    colAction: "Action",
+    viewBtn: "View",
+    editGroupAria: "Edit group",
+    editModalTitle: "Edit group",
+    createModalTitle: "Create new group",
+    modalDesc: "Set the group name, branch, course, and teacher",
+    groupNameLabel: "Group name",
+    groupNamePlaceholder: "e.g. Python-01",
+    branchLabel: "Branch",
+    selectBranch: "Select branch",
+    courseLabel: "Course",
+    selectCourse: "Select course",
+    teacherLabel: "Teacher",
+    selectTeacher: "Select teacher",
+  },
+};
 
 function getInitials(name: string): string {
   return name
@@ -34,6 +179,9 @@ function getInitials(name: string): string {
 export function GroupsPage() {
   const { user } = useAuth();
   const { branches, activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const canEdit = user?.role === "director" || user?.role === "admin";
 
   const [groups, setGroups] = useState<Group[]>([]);
@@ -65,14 +213,14 @@ export function GroupsPage() {
         setTeachers(staffRes.results.filter((s) => s.role === "teacher"));
       }
     } catch {
-      toast.error("Guruhlarni yuklashda xatolik yuz berdi.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [canEdit, activeBranchId]);
+  }, [canEdit, activeBranchId, c.loadError]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   const openCreate = () => {
@@ -96,7 +244,7 @@ export function GroupsPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!courseId || !teacherId) {
-      toast.error("Kurs va o'qituvchini tanlang.");
+      toast.error(c.selectCourseTeacherError);
       return;
     }
     setSubmitting(true);
@@ -109,15 +257,15 @@ export function GroupsPage() {
       };
       if (editing) {
         await academicsApi.updateGroup(editing.id, payload);
-        toast.success("Guruh yangilandi!");
+        toast.success(c.groupUpdated);
       } else {
         await academicsApi.createGroup(payload);
-        toast.success("Yangi guruh yaratildi!");
+        toast.success(c.groupCreated);
       }
       setModalOpen(false);
       await loadData();
     } catch {
-      toast.error("Guruhni saqlashda xatolik yuz berdi.");
+      toast.error(c.groupSaveError);
     } finally {
       setSubmitting(false);
     }
@@ -140,13 +288,15 @@ export function GroupsPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Guruhlar
+              {c.title}
             </h2>
-            {!loading && <Badge variant="info">{groups.length} ta</Badge>}
+            {!loading && (
+              <Badge variant="info">{c.countBadge(groups.length)}</Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            o'quv guruhlari, kurslar va biriktirilgan o'qituvchilar
+            {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
+            {c.subtitleSuffix}
           </p>
         </div>
 
@@ -155,7 +305,7 @@ export function GroupsPage() {
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Guruh, kurs yoki o'qituvchi..."
+              placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
@@ -164,7 +314,7 @@ export function GroupsPage() {
           {canEdit && (
             <Button onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              Guruh qo'shish
+              {c.addGroupBtn}
             </Button>
           )}
         </div>
@@ -187,25 +337,21 @@ export function GroupsPage() {
                 <GraduationCap className="h-7 w-7" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-700">
-                {normalizedQuery
-                  ? "Qidiruv bo'yicha guruh topilmadi"
-                  : "Hozircha guruhlar mavjud emas"}
+                {normalizedQuery ? c.emptySearch : c.emptyGroups}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {normalizedQuery
-                  ? "Boshqa kalit so'z bilan urinib ko'ring"
-                  : "Yangi guruh ochish uchun yuqoridagi tugmani bosing"}
+                {normalizedQuery ? c.emptySearchHint : c.emptyGroupsHint}
               </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">Guruh nomi</th>
-                  <th className="px-6 py-3.5">Filial</th>
-                  <th className="px-6 py-3.5">Kurs</th>
-                  <th className="px-6 py-3.5">O'qituvchi</th>
-                  <th className="px-6 py-3.5 text-right">Amal</th>
+                  <th className="px-6 py-3.5">{c.colGroupName}</th>
+                  <th className="px-6 py-3.5">{c.colBranch}</th>
+                  <th className="px-6 py-3.5">{c.colCourse}</th>
+                  <th className="px-6 py-3.5">{c.colTeacher}</th>
+                  <th className="px-6 py-3.5 text-right">{c.colAction}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -258,14 +404,14 @@ export function GroupsPage() {
                           to={`/groups/${group.id}`}
                           className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-blue-600"
                         >
-                          Ko'rish
+                          {c.viewBtn}
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                         {canEdit && (
                           <button
                             type="button"
                             onClick={() => openEdit(group)}
-                            aria-label="Guruhni tahrirlash"
+                            aria-label={c.editGroupAria}
                             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -284,14 +430,14 @@ export function GroupsPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? "Guruhni tahrirlash" : "Yangi guruh yaratish"}
-        description="Guruh nomi, filial, kurs va o'qituvchini belgilang"
+        title={editing ? c.editModalTitle : c.createModalTitle}
+        description={c.modalDesc}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="group-title"
-            label="Guruh nomi"
-            placeholder="Masalan: Python-01"
+            label={c.groupNameLabel}
+            placeholder={c.groupNamePlaceholder}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -299,14 +445,14 @@ export function GroupsPage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Filial
+              {c.branchLabel}
             </label>
             <select
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
             >
-              <option value="">Filialni tanlang</option>
+              <option value="">{c.selectBranch}</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -317,7 +463,7 @@ export function GroupsPage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Kurs
+              {c.courseLabel}
             </label>
             <select
               value={courseId}
@@ -325,10 +471,10 @@ export function GroupsPage() {
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
-              <option value="">Kursni tanlang</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}
+              <option value="">{c.selectCourse}</option>
+              {courses.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.title}
                 </option>
               ))}
             </select>
@@ -336,7 +482,7 @@ export function GroupsPage() {
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              O'qituvchi
+              {c.teacherLabel}
             </label>
             <select
               value={teacherId}
@@ -344,10 +490,10 @@ export function GroupsPage() {
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
-              <option value="">O'qituvchini tanlang</option>
-              {teachers.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.full_name}
+              <option value="">{c.selectTeacher}</option>
+              {teachers.map((teacher) => (
+                <option key={teacher.id} value={teacher.id}>
+                  {teacher.full_name}
                 </option>
               ))}
             </select>
@@ -359,10 +505,10 @@ export function GroupsPage() {
               variant="secondary"
               onClick={() => setModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submitting}>
-              Saqlash
+              {t.common.save}
             </Button>
           </div>
         </form>

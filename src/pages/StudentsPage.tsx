@@ -20,12 +20,12 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
-import {
-  ENROLLMENT_STATUS_LABELS,
-  type Enrollment,
-  type EnrollmentStatus,
-  type Group,
-  type Student,
+import { useLanguage, type Lang } from "@/context/LanguageContext";
+import type {
+  Enrollment,
+  EnrollmentStatus,
+  Group,
+  Student,
 } from "@/types/academics";
 
 const STATUS_BADGE: Record<
@@ -43,6 +43,214 @@ const STATUS_DOT: Record<EnrollmentStatus, string> = {
   left: "bg-slate-400",
 };
 
+interface StudentsCopy {
+  title: string;
+  countBadge: (n: number) => string;
+  allBranches: string;
+  subtitleSuffix: string;
+  searchPlaceholder: string;
+  addStudentBtn: string;
+  statTotal: string;
+  statActiveEnrollments: string;
+  statWithoutGroup: string;
+  emptyStudents: string;
+  loadError: string;
+  phoneFormatError: string;
+  studentUpdated: string;
+  studentCreated: string;
+  studentSaveError: string;
+  enrolledSuccess: (name: string) => string;
+  enrollError: string;
+  statusUpdated: string;
+  statusError: string;
+  colFullName: string;
+  colPhone: string;
+  colBranch: string;
+  colGroups: string;
+  colActions: string;
+  noGroupBranch: string;
+  noGroup: string;
+  enrollBtn: string;
+  editStudentAria: string;
+  editModalTitle: string;
+  createModalTitle: string;
+  studentModalDesc: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  phoneLabel: string;
+  branchLabel: string;
+  selectBranch: string;
+  enrollModalTitle: string;
+  enrollModalDesc: (name: string) => string;
+  groupLabel: string;
+  selectGroup: string;
+  discountLabel: string;
+  discountNoteLabel: string;
+  discountNotePlaceholder: string;
+  startDateLabel: string;
+  enrollSubmitBtn: string;
+  statuses: Record<EnrollmentStatus, string>;
+}
+
+const COPY: Record<Lang, StudentsCopy> = {
+  uz: {
+    title: "O'quvchilar",
+    countBadge: (n) => `${n} ta`,
+    allBranches: "Barcha filiallar",
+    subtitleSuffix: "o'quvchilarni boshqarish va tezkor guruhga yozish",
+    searchPlaceholder: "Ism yoki telefon...",
+    addStudentBtn: "O'quvchi qo'shish",
+    statTotal: "Jami o'quvchi",
+    statActiveEnrollments: "Faol yozilish",
+    statWithoutGroup: "Guruhsiz",
+    emptyStudents: "O'quvchilar topilmadi",
+    loadError: "O'quvchilar ma'lumotini yuklashda xatolik yuz berdi.",
+    phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
+    studentUpdated: "O'quvchi ma'lumotlari yangilandi!",
+    studentCreated: "Yangi o'quvchi qo'shildi!",
+    studentSaveError: "O'quvchini saqlashda xatolik yuz berdi.",
+    enrolledSuccess: (name) => `${name} guruhga yozildi!`,
+    enrollError: "Guruhga yozishda xatolik yuz berdi.",
+    statusUpdated: "Holat yangilandi!",
+    statusError: "Holatni o'zgartirishda xatolik.",
+    colFullName: "F.I.O",
+    colPhone: "Telefon",
+    colBranch: "Filial",
+    colGroups: "Guruhlari",
+    colActions: "Amallar",
+    noGroupBranch: "Bu filialda guruhsiz",
+    noGroup: "Guruhsiz",
+    enrollBtn: "Guruhga yozish",
+    editStudentAria: "O'quvchini tahrirlash",
+    editModalTitle: "O'quvchini tahrirlash",
+    createModalTitle: "Yangi o'quvchi qo'shish",
+    studentModalDesc: "O'quvchining asosiy ma'lumotlarini kiriting",
+    nameLabel: "F.I.O",
+    namePlaceholder: "Masalan: Ali Valiyev",
+    phoneLabel: "Telefon raqami",
+    branchLabel: "Filial",
+    selectBranch: "Filialni tanlang",
+    enrollModalTitle: "Guruhga yozish",
+    enrollModalDesc: (name) => `O'quvchi: ${name}`,
+    groupLabel: "Guruh",
+    selectGroup: "Guruhni tanlang",
+    discountLabel: "Chegirma (so'm)",
+    discountNoteLabel: "Chegirma izohi (ixtiyoriy)",
+    discountNotePlaceholder: "Masalan: A'lochi chegirmasi",
+    startDateLabel: "Boshlanish sanasi",
+    enrollSubmitBtn: "Yozish",
+    statuses: {
+      active: "Faol",
+      frozen: "Muzlatilgan",
+      left: "Ketgan",
+    },
+  },
+  ru: {
+    title: "Ученики",
+    countBadge: (n) => `${n}`,
+    allBranches: "Все филиалы",
+    subtitleSuffix: "управление учениками и быстрая запись в группы",
+    searchPlaceholder: "Имя или телефон...",
+    addStudentBtn: "Добавить ученика",
+    statTotal: "Всего учеников",
+    statActiveEnrollments: "Активные записи",
+    statWithoutGroup: "Без группы",
+    emptyStudents: "Ученики не найдены",
+    loadError: "Ошибка при загрузке списка учеников.",
+    phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
+    studentUpdated: "Данные ученика обновлены!",
+    studentCreated: "Новый ученик добавлен!",
+    studentSaveError: "Ошибка при сохранении ученика.",
+    enrolledSuccess: (name) => `${name} записан(а) в группу!`,
+    enrollError: "Ошибка при записи в группу.",
+    statusUpdated: "Статус обновлён!",
+    statusError: "Ошибка при изменении статуса.",
+    colFullName: "Ф.И.О",
+    colPhone: "Телефон",
+    colBranch: "Филиал",
+    colGroups: "Группы",
+    colActions: "Действия",
+    noGroupBranch: "В этом филиале без группы",
+    noGroup: "Без группы",
+    enrollBtn: "Записать в группу",
+    editStudentAria: "Редактировать ученика",
+    editModalTitle: "Редактировать ученика",
+    createModalTitle: "Добавить нового ученика",
+    studentModalDesc: "Введите основные данные ученика",
+    nameLabel: "Ф.И.О",
+    namePlaceholder: "Например: Али Валиев",
+    phoneLabel: "Номер телефона",
+    branchLabel: "Филиал",
+    selectBranch: "Выберите филиал",
+    enrollModalTitle: "Записать в группу",
+    enrollModalDesc: (name) => `Ученик: ${name}`,
+    groupLabel: "Группа",
+    selectGroup: "Выберите группу",
+    discountLabel: "Скидка (сум)",
+    discountNoteLabel: "Примечание к скидке (необязательно)",
+    discountNotePlaceholder: "Например: Скидка отличнику",
+    startDateLabel: "Дата начала",
+    enrollSubmitBtn: "Записать",
+    statuses: {
+      active: "Активный",
+      frozen: "Заморожен",
+      left: "Выбыл",
+    },
+  },
+  en: {
+    title: "Students",
+    countBadge: (n) => `${n}`,
+    allBranches: "All branches",
+    subtitleSuffix: "manage students and quick group enrollment",
+    searchPlaceholder: "Name or phone...",
+    addStudentBtn: "Add student",
+    statTotal: "Total students",
+    statActiveEnrollments: "Active enrollments",
+    statWithoutGroup: "Unassigned",
+    emptyStudents: "No students found",
+    loadError: "Failed to load students.",
+    phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
+    studentUpdated: "Student details updated!",
+    studentCreated: "New student added!",
+    studentSaveError: "Failed to save student.",
+    enrolledSuccess: (name) => `${name} enrolled in the group!`,
+    enrollError: "Failed to enroll student.",
+    statusUpdated: "Status updated!",
+    statusError: "Failed to update status.",
+    colFullName: "Full name",
+    colPhone: "Phone",
+    colBranch: "Branch",
+    colGroups: "Groups",
+    colActions: "Actions",
+    noGroupBranch: "No group in this branch",
+    noGroup: "No group",
+    enrollBtn: "Enroll",
+    editStudentAria: "Edit student",
+    editModalTitle: "Edit student",
+    createModalTitle: "Add new student",
+    studentModalDesc: "Enter the student's basic information",
+    nameLabel: "Full name",
+    namePlaceholder: "e.g. Ali Valiyev",
+    phoneLabel: "Phone number",
+    branchLabel: "Branch",
+    selectBranch: "Select branch",
+    enrollModalTitle: "Enroll in group",
+    enrollModalDesc: (name) => `Student: ${name}`,
+    groupLabel: "Group",
+    selectGroup: "Select group",
+    discountLabel: "Discount (UZS)",
+    discountNoteLabel: "Discount note (optional)",
+    discountNotePlaceholder: "e.g. Merit discount",
+    startDateLabel: "Start date",
+    enrollSubmitBtn: "Enroll",
+    statuses: {
+      active: "Active",
+      frozen: "Frozen",
+      left: "Left",
+    },
+  },
+};
+
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -55,6 +263,9 @@ function getInitials(name: string): string {
 export function StudentsPage() {
   const { user } = useAuth();
   const { branches, activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const canEdit = user?.role === "director" || user?.role === "admin";
   const isDirector = user?.role === "director";
 
@@ -95,15 +306,15 @@ export function StudentsPage() {
       setEnrollments(enrollmentsRes.results);
       setGroups(groupsRes.results);
     } catch {
-      toast.error("O'quvchilar ma'lumotini yuklashda xatolik yuz berdi.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [search, activeBranchId]);
+  }, [search, activeBranchId, c.loadError]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      loadAll();
+      void loadAll();
     }, 250);
     return () => clearTimeout(timer);
   }, [loadAll]);
@@ -127,7 +338,7 @@ export function StudentsPage() {
   const handleSaveStudent = async (e: FormEvent) => {
     e.preventDefault();
     if (!/^\+998\d{9}$/.test(phone)) {
-      toast.error("Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.");
+      toast.error(c.phoneFormatError);
       return;
     }
     setSubmittingStudent(true);
@@ -139,15 +350,15 @@ export function StudentsPage() {
       };
       if (editingStudent) {
         await academicsApi.updateStudent(editingStudent.id, payload);
-        toast.success("O'quvchi ma'lumotlari yangilandi!");
+        toast.success(c.studentUpdated);
       } else {
         await academicsApi.createStudent(payload);
-        toast.success("Yangi o'quvchi qo'shildi!");
+        toast.success(c.studentCreated);
       }
       setStudentModalOpen(false);
       await loadAll();
     } catch {
-      toast.error("O'quvchini saqlashda xatolik yuz berdi.");
+      toast.error(c.studentSaveError);
     } finally {
       setSubmittingStudent(false);
     }
@@ -173,7 +384,7 @@ export function StudentsPage() {
         discount_note: discountNote.trim(),
         start_date: startDate,
       });
-      toast.success(`${enrollStudent.full_name} guruhga yozildi!`);
+      toast.success(c.enrolledSuccess(enrollStudent.full_name));
       setEnrollStudent(null);
       await loadAll();
     } catch (err) {
@@ -189,7 +400,7 @@ export function StudentsPage() {
           Array.isArray(firstVal) ? String(firstVal[0]) : String(firstVal),
         );
       } else {
-        toast.error("Guruhga yozishda xatolik yuz berdi.");
+        toast.error(c.enrollError);
       }
     } finally {
       setSubmittingEnroll(false);
@@ -202,10 +413,10 @@ export function StudentsPage() {
   ) => {
     try {
       await academicsApi.updateEnrollment(enrollmentId, { status });
-      toast.success("Holat yangilandi!");
+      toast.success(c.statusUpdated);
       await loadAll();
     } catch {
-      toast.error("Holatni o'zgartirishda xatolik.");
+      toast.error(c.statusError);
     }
   };
 
@@ -222,13 +433,15 @@ export function StudentsPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              O'quvchilar
+              {c.title}
             </h2>
-            {!loading && <Badge variant="info">{students.length} ta</Badge>}
+            {!loading && (
+              <Badge variant="info">{c.countBadge(students.length)}</Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            o'quvchilarni boshqarish va tezkor guruhga yozish
+            {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
+            {c.subtitleSuffix}
           </p>
         </div>
 
@@ -237,7 +450,7 @@ export function StudentsPage() {
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Ism yoki telefon..."
+              placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
@@ -246,7 +459,7 @@ export function StudentsPage() {
           {canEdit && (
             <Button onClick={openCreateStudent}>
               <Plus className="h-4 w-4" />
-              O'quvchi qo'shish
+              {c.addStudentBtn}
             </Button>
           )}
         </div>
@@ -256,26 +469,26 @@ export function StudentsPage() {
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Jami o'quvchi
+            {c.statTotal}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
-            {students.length} ta
+            {c.countBadge(students.length)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Faol yozilish
+            {c.statActiveEnrollments}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">
-            {activeEnrollmentsCount} ta
+            {c.countBadge(activeEnrollmentsCount)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Guruhsiz
+            {c.statWithoutGroup}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-amber-600">
-            {studentsWithoutGroup} ta
+            {c.countBadge(studentsWithoutGroup)}
           </p>
         </div>
       </div>
@@ -297,19 +510,19 @@ export function StudentsPage() {
                 <Users className="h-7 w-7" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-700">
-                O'quvchilar topilmadi
+                {c.emptyStudents}
               </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">F.I.O</th>
-                  <th className="px-6 py-3.5">Telefon</th>
-                  <th className="px-6 py-3.5">Filial</th>
-                  <th className="px-6 py-3.5">Guruhlari</th>
+                  <th className="px-6 py-3.5">{c.colFullName}</th>
+                  <th className="px-6 py-3.5">{c.colPhone}</th>
+                  <th className="px-6 py-3.5">{c.colBranch}</th>
+                  <th className="px-6 py-3.5">{c.colGroups}</th>
                   {canEdit && (
-                    <th className="px-6 py-3.5 text-right">Amallar</th>
+                    <th className="px-6 py-3.5 text-right">{c.colActions}</th>
                   )}
                 </tr>
               </thead>
@@ -358,7 +571,7 @@ export function StudentsPage() {
                       <td className="px-6 py-4">
                         {studentEnrollments.length === 0 ? (
                           <span className="text-xs font-medium text-slate-400">
-                            {activeBranch ? "Bu filialda guruhsiz" : "Guruhsiz"}
+                            {activeBranch ? c.noGroupBranch : c.noGroup}
                           </span>
                         ) : (
                           <div className="flex flex-wrap gap-2">
@@ -390,13 +603,19 @@ export function StudentsPage() {
                                     }
                                     className="cursor-pointer bg-transparent text-[11px] font-bold text-blue-600 outline-none"
                                   >
-                                    <option value="active">Faol</option>
-                                    <option value="frozen">Muzlatilgan</option>
-                                    <option value="left">Ketgan</option>
+                                    <option value="active">
+                                      {c.statuses.active}
+                                    </option>
+                                    <option value="frozen">
+                                      {c.statuses.frozen}
+                                    </option>
+                                    <option value="left">
+                                      {c.statuses.left}
+                                    </option>
                                   </select>
                                 ) : (
                                   <Badge variant={STATUS_BADGE[enr.status]}>
-                                    {ENROLLMENT_STATUS_LABELS[enr.status]}
+                                    {c.statuses[enr.status]}
                                   </Badge>
                                 )}
                               </div>
@@ -413,12 +632,12 @@ export function StudentsPage() {
                               onClick={() => openEnrollModal(student)}
                             >
                               <UserPlus className="h-3.5 w-3.5" />
-                              Guruhga yozish
+                              {c.enrollBtn}
                             </Button>
                             <button
                               type="button"
                               onClick={() => openEditStudent(student)}
-                              aria-label="O'quvchini tahrirlash"
+                              aria-label={c.editStudentAria}
                               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
                             >
                               <Pencil className="h-3.5 w-3.5" />
@@ -439,23 +658,21 @@ export function StudentsPage() {
       <Modal
         open={studentModalOpen}
         onClose={() => setStudentModalOpen(false)}
-        title={
-          editingStudent ? "O'quvchini tahrirlash" : "Yangi o'quvchi qo'shish"
-        }
-        description="O'quvchining asosiy ma'lumotlarini kiriting"
+        title={editingStudent ? c.editModalTitle : c.createModalTitle}
+        description={c.studentModalDesc}
       >
         <form onSubmit={handleSaveStudent} className="space-y-4">
           <Input
             id="student-name"
-            label="F.I.O"
-            placeholder="Masalan: Ali Valiyev"
+            label={c.nameLabel}
+            placeholder={c.namePlaceholder}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
           />
           <Input
             id="student-phone"
-            label="Telefon raqami"
+            label={c.phoneLabel}
             placeholder="+998901234567"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -467,7 +684,7 @@ export function StudentsPage() {
                 htmlFor="student-branch"
                 className="block text-[13px] font-semibold text-slate-700"
               >
-                Filial
+                {c.branchLabel}
               </label>
               <select
                 id="student-branch"
@@ -476,7 +693,7 @@ export function StudentsPage() {
                 className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
                 required
               >
-                <option value="">Filialni tanlang</option>
+                <option value="">{c.selectBranch}</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -491,10 +708,10 @@ export function StudentsPage() {
               variant="secondary"
               onClick={() => setStudentModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submittingStudent}>
-              Saqlash
+              {t.common.save}
             </Button>
           </div>
         </form>
@@ -504,15 +721,15 @@ export function StudentsPage() {
       <Modal
         open={enrollStudent !== null}
         onClose={() => setEnrollStudent(null)}
-        title="Guruhga yozish"
+        title={c.enrollModalTitle}
         description={
-          enrollStudent ? `O'quvchi: ${enrollStudent.full_name}` : ""
+          enrollStudent ? c.enrollModalDesc(enrollStudent.full_name) : ""
         }
       >
         <form onSubmit={handleEnrollSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Guruh
+              {c.groupLabel}
             </label>
             <select
               value={groupId}
@@ -520,7 +737,7 @@ export function StudentsPage() {
               className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               required
             >
-              <option value="">Guruhni tanlang</option>
+              <option value="">{c.selectGroup}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.title} ({g.course_title})
@@ -534,7 +751,7 @@ export function StudentsPage() {
 
           <Input
             id="enroll-discount"
-            label="Chegirma (so'm)"
+            label={c.discountLabel}
             type="number"
             min="0"
             step="1000"
@@ -544,15 +761,15 @@ export function StudentsPage() {
 
           <Input
             id="enroll-note"
-            label="Chegirma izohi (ixtiyoriy)"
-            placeholder="Masalan: A'lochi chegirmasi"
+            label={c.discountNoteLabel}
+            placeholder={c.discountNotePlaceholder}
             value={discountNote}
             onChange={(e) => setDiscountNote(e.target.value)}
           />
 
           <Input
             id="enroll-date"
-            label="Boshlanish sanasi"
+            label={c.startDateLabel}
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
@@ -565,10 +782,10 @@ export function StudentsPage() {
               variant="secondary"
               onClick={() => setEnrollStudent(null)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submittingEnroll}>
-              Yozish
+              {c.enrollSubmitBtn}
             </Button>
           </div>
         </form>

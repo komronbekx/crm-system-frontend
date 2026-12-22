@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 
 interface SearchResultItem {
   id: string;
@@ -37,6 +38,71 @@ interface FlatItem extends SearchResultItem {
   colorClass: string;
 }
 
+interface GlobalSearchCopy {
+  catStudents: string;
+  catGroups: string;
+  catLeads: string;
+  catStaff: string;
+  triggerPlaceholder: string;
+  searchAria: string;
+  inputPlaceholder: string;
+  closeAria: string;
+  minCharsHint: string;
+  noResults: (query: string) => string;
+  hintSelect: string;
+  hintOpen: string;
+  hintClose: string;
+}
+
+const COPY: Record<Lang, GlobalSearchCopy> = {
+  uz: {
+    catStudents: "O'quvchilar",
+    catGroups: "Guruhlar",
+    catLeads: "Lidlar",
+    catStaff: "Xodimlar",
+    triggerPlaceholder: "O'quvchi, guruh, lid qidirish...",
+    searchAria: "Qidirish",
+    inputPlaceholder: "O'quvchi, guruh, lid yoki xodim qidirish...",
+    closeAria: "Yopish",
+    minCharsHint: "Kamida 2 ta belgi kiriting (ism, telefon yoki guruh nomi)",
+    noResults: (q) => `"${q}" bo'yicha hech narsa topilmadi.`,
+    hintSelect: "tanlash",
+    hintOpen: "ochish",
+    hintClose: "yopish",
+  },
+  ru: {
+    catStudents: "Ученики",
+    catGroups: "Группы",
+    catLeads: "Лиды",
+    catStaff: "Сотрудники",
+    triggerPlaceholder: "Поиск ученика, группы, лида...",
+    searchAria: "Поиск",
+    inputPlaceholder: "Поиск ученика, группы, лида или сотрудника...",
+    closeAria: "Закрыть",
+    minCharsHint:
+      "Введите минимум 2 символа (имя, телефон или название группы)",
+    noResults: (q) => `По запросу «${q}» ничего не найдено.`,
+    hintSelect: "выбрать",
+    hintOpen: "открыть",
+    hintClose: "закрыть",
+  },
+  en: {
+    catStudents: "Students",
+    catGroups: "Groups",
+    catLeads: "Leads",
+    catStaff: "Staff",
+    triggerPlaceholder: "Search students, groups, leads...",
+    searchAria: "Search",
+    inputPlaceholder: "Search students, groups, leads, or staff...",
+    closeAria: "Close",
+    minCharsHint: "Type at least 2 characters (name, phone, or group title)",
+    noResults: (q) => `No results found for "${q}".`,
+    hintSelect: "select",
+    hintOpen: "open",
+    hintClose: "close",
+  },
+};
+
 const EMPTY_RESULTS: GlobalSearchResponse = {
   students: [],
   groups: [],
@@ -47,6 +113,8 @@ const EMPTY_RESULTS: GlobalSearchResponse = {
 export function GlobalSearch() {
   const { user } = useAuth();
   const { activeBranchId } = useBranch();
+  const { lang } = useLanguage();
+  const c = COPY[lang];
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
@@ -60,30 +128,30 @@ export function GlobalSearch() {
     return [
       ...results.students.map((item) => ({
         ...item,
-        category: "O'quvchilar",
+        category: c.catStudents,
         icon: Users,
         colorClass: "bg-blue-50 text-blue-600 ring-1 ring-blue-200/60",
       })),
       ...results.groups.map((item) => ({
         ...item,
-        category: "Guruhlar",
+        category: c.catGroups,
         icon: GraduationCap,
         colorClass: "bg-violet-50 text-violet-600 ring-1 ring-violet-200/60",
       })),
       ...results.leads.map((item) => ({
         ...item,
-        category: "Lidlar",
+        category: c.catLeads,
         icon: UserPlus,
         colorClass: "bg-amber-50 text-amber-600 ring-1 ring-amber-200/60",
       })),
       ...results.staff.map((item) => ({
         ...item,
-        category: "Xodimlar",
+        category: c.catStaff,
         icon: UserCog,
         colorClass: "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/60",
       })),
     ];
-  }, [results]);
+  }, [results, c.catGroups, c.catLeads, c.catStaff, c.catStudents]);
 
   // Ctrl+K / Cmd+K shortcut
   useEffect(() => {
@@ -181,7 +249,7 @@ export function GlobalSearch() {
         <span className="flex min-w-0 items-center gap-2.5 truncate">
           <Search className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-blue-600" />
           <span className="truncate font-medium text-slate-400 transition-colors group-hover:text-slate-600">
-            O'quvchi, guruh, lid qidirish...
+            {c.triggerPlaceholder}
           </span>
         </span>
         <kbd className="ml-3 shrink-0 rounded-lg border border-slate-200/90 border-b-2 bg-white px-2 py-0.5 text-[10.5px] font-semibold tracking-wide text-slate-500 shadow-[0_1px_0_rgba(15,23,42,0.04)] transition-colors group-hover:border-blue-200/80 group-hover:text-blue-600">
@@ -193,7 +261,7 @@ export function GlobalSearch() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 shadow-xs transition-colors hover:border-blue-300 hover:text-blue-600 sm:hidden"
-        aria-label="Qidirish"
+        aria-label={c.searchAria}
       >
         <Search className="h-4 w-4" />
       </button>
@@ -222,13 +290,13 @@ export function GlobalSearch() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={handleInputKeyDown}
-                  placeholder="O'quvchi, guruh, lid yoki xodim qidirish..."
+                  placeholder={c.inputPlaceholder}
                   className="w-full bg-transparent text-[14.5px] font-medium text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                 />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Yopish"
+                  aria-label={c.closeAria}
                   className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
@@ -242,12 +310,12 @@ export function GlobalSearch() {
                       <Search className="h-4 w-4" />
                     </div>
                     <p className="text-xs font-medium text-slate-500">
-                      Kamida 2 ta belgi kiriting (ism, telefon yoki guruh nomi)
+                      {c.minCharsHint}
                     </p>
                   </div>
                 ) : !loading && flatItems.length === 0 ? (
                   <p className="py-10 text-center text-sm text-slate-500">
-                    "{query}" bo'yicha hech narsa topilmadi.
+                    {c.noResults(query)}
                   </p>
                 ) : (
                   <div className="space-y-1">
@@ -308,20 +376,20 @@ export function GlobalSearch() {
                     <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
                       ↑↓
                     </kbd>
-                    tanlash
+                    {c.hintSelect}
                   </span>
                   <span className="flex items-center gap-1">
                     <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
                       Enter
                     </kbd>
-                    ochish
+                    {c.hintOpen}
                   </span>
                 </div>
                 <span className="flex items-center gap-1">
                   <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold">
                     Esc
                   </kbd>
-                  yopish
+                  {c.hintClose}
                 </span>
               </div>
             </div>
