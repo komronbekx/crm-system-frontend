@@ -58,7 +58,7 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     to: "/my-profile",
-    labelKey: "myProfile",
+    labelKey: "portal",
     icon: User,
     roles: ["student"],
     section: "main",

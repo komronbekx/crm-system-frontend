@@ -1008,7 +1008,7 @@ export function DashboardPage() {
                     </div>
                   </div>
                   <span className="font-num shrink-0 text-xs font-bold text-rose-600">
-                    {formatUZS(d.debt)}
+                    {formatUZS(d.debt_amount)}
                   </span>
                 </div>
               ))
