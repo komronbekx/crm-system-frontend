@@ -1,111 +1,543 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* =========================================================
+   1. RANG MAVZULARI (Light Mode)
+   ========================================================= */
+:root,
+[data-theme="ocean"] {
+  --accent-from: #2563eb;
+  --accent-to: #4f46e5;
+  --accent-solid: #2563eb;
+  --accent-text: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-border: rgba(37, 99, 235, 0.22);
+  --accent-glow: rgba(37, 99, 235, 0.28);
+  --app-bg: #f4f6fb;
+  --app-glow: rgba(59, 130, 246, 0.08);
+}
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+[data-theme="emerald"] {
+  --accent-from: #059669;
+  --accent-to: #0d9488;
+  --accent-solid: #059669;
+  --accent-text: #059669;
+  --accent-soft: #ecfdf5;
+  --accent-border: rgba(5, 150, 105, 0.22);
+  --accent-glow: rgba(5, 150, 105, 0.28);
+  --app-bg: #f2f9f7;
+  --app-glow: rgba(16, 185, 129, 0.09);
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+[data-theme="violet"] {
+  --accent-from: #7c3aed;
+  --accent-to: #9333ea;
+  --accent-solid: #7c3aed;
+  --accent-text: #7c3aed;
+  --accent-soft: #f5f3ff;
+  --accent-border: rgba(124, 58, 237, 0.22);
+  --accent-glow: rgba(124, 58, 237, 0.28);
+  --app-bg: #f6f4fc;
+  --app-glow: rgba(139, 92, 246, 0.09);
+}
+
+[data-theme="sunset"] {
+  --accent-from: #ea580c;
+  --accent-to: #e11d48;
+  --accent-solid: #ea580c;
+  --accent-text: #ea580c;
+  --accent-soft: #fff7ed;
+  --accent-border: rgba(234, 88, 12, 0.22);
+  --accent-glow: rgba(234, 88, 12, 0.26);
+  --app-bg: #fbf6f3;
+  --app-glow: rgba(249, 115, 22, 0.09);
+}
+
+[data-theme="sky"] {
+  --accent-from: #0284c7;
+  --accent-to: #0891b2;
+  --accent-solid: #0284c7;
+  --accent-text: #0284c7;
+  --accent-soft: #f0f9ff;
+  --accent-border: rgba(2, 132, 199, 0.22);
+  --accent-glow: rgba(2, 132, 199, 0.26);
+  --app-bg: #f1f7fb;
+  --app-glow: rgba(14, 165, 233, 0.09);
+}
+
+/* =========================================================
+   2. DARK MODE: fon va aksent sozlamalari
+   ========================================================= */
+[data-mode="dark"] {
+  color-scheme: dark;
+  --app-bg: #0b1120;
+  --app-glow: rgba(59, 130, 246, 0.14);
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-text: #93c5fd;
+  --accent-border: rgba(96, 165, 250, 0.32);
+}
+
+[data-mode="dark"][data-theme="emerald"] {
+  --app-glow: rgba(16, 185, 129, 0.14);
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-text: #6ee7b7;
+  --accent-border: rgba(52, 211, 153, 0.32);
+}
+
+[data-mode="dark"][data-theme="violet"] {
+  --app-glow: rgba(139, 92, 246, 0.16);
+  --accent-soft: rgba(139, 92, 246, 0.18);
+  --accent-text: #c4b5fd;
+  --accent-border: rgba(167, 139, 250, 0.34);
+}
+
+[data-mode="dark"][data-theme="sunset"] {
+  --app-glow: rgba(249, 115, 22, 0.14);
+  --accent-soft: rgba(249, 115, 22, 0.16);
+  --accent-text: #fdba74;
+  --accent-border: rgba(251, 146, 60, 0.32);
+}
+
+[data-mode="dark"][data-theme="sky"] {
+  --app-glow: rgba(14, 165, 233, 0.14);
+  --accent-soft: rgba(14, 165, 233, 0.16);
+  --accent-text: #7dd3fc;
+  --accent-border: rgba(56, 189, 248, 0.32);
+}
+
+/* =========================================================
+   3. BASE STYLES VA TIPOGRAFIKA
+   ========================================================= */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family:
+      "Plus Jakarta Sans",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    background-color: var(--app-bg);
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition:
+      background-color 250ms ease,
+      color 200ms ease;
+  }
+
+  /* Sarlavhalar — Sora */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  h1 {
+    letter-spacing: -0.03em;
+  }
+
+  /* Kodlar va klaviatura tugmalari — JetBrains Mono */
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* Raqamlar ustunlarda tekis turishi uchun */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+/* =========================================================
+   4. THEME UTILITIES VA ANIMATSIYA
+   ========================================================= */
+.font-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.bg-theme-gradient {
+  background-image: linear-gradient(
+    to right,
+    var(--accent-from),
+    var(--accent-to)
+  );
+}
+
+.bg-theme-gradient-br {
+  background-image: linear-gradient(
+    to bottom right,
+    var(--accent-from),
+    var(--accent-to)
+  );
+}
+
+.text-theme {
+  color: var(--accent-text);
+}
+
+.bg-theme-soft {
+  background-color: var(--accent-soft);
+}
+
+.shadow-theme {
+  box-shadow: 0 4px 14px -2px var(--accent-glow);
+}
+
+.badge-theme {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+  --tw-ring-color: var(--accent-border);
+}
+
+.dot-theme {
+  background-color: var(--accent-solid);
+}
+
+.focus-visible\:ring-theme:focus-visible {
+  --tw-ring-color: var(--accent-glow);
+}
+
+/* Hardcoded ko'k havola, tugma va focus klasslarini temaga ulash */
+.text-blue-600 {
+  color: var(--accent-text);
+}
+
+.hover\:text-blue-600:hover,
+.group:hover .group-hover\:text-blue-600 {
+  color: var(--accent-text);
+}
+
+.bg-blue-600 {
+  background-color: var(--accent-solid);
+}
+
+.border-blue-600 {
+  border-color: var(--accent-solid);
+}
+
+.focus\:border-blue-500:focus,
+.focus\:border-blue-600:focus {
+  border-color: var(--accent-solid);
+}
+
+.hover\:border-blue-300:hover,
+.hover\:border-blue-300\/80:hover {
+  border-color: var(--accent-border);
+}
+
+.app-canvas {
+  background-color: var(--app-bg);
+  background-image: radial-gradient(
+    ellipse at top,
+    var(--app-glow),
+    transparent 55%
+  );
+  transition: background-color 250ms ease;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+.page-fade-in {
+  animation: pageFadeIn 0.22s ease-out;
 }
 
-body {
-  margin: 0;
+/* Light Mode: Recharts yumshoqroq chiziqlar */
+.recharts-cartesian-grid-vertical {
+  display: none;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.2);
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+/* =========================================================
+   5. DARK MODE: surface, border, matn, hover va chartlar
+   ========================================================= */
+[data-mode="dark"] body {
+  color: #e2e8f0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+[data-mode="dark"] ::-webkit-scrollbar-thumb {
+  background-color: #334155;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+[data-mode="dark"] ::-webkit-scrollbar-thumb:hover {
+  background-color: #475569;
+}
+
+/* Surface (kartalar, sidebar, header, dropdown, sanalar) */
+[data-mode="dark"] .bg-white,
+[data-mode="dark"] .bg-white\/95,
+[data-mode="dark"] .bg-white\/90 {
+  background-color: #111827;
+}
+
+[data-mode="dark"] .bg-white\/80,
+[data-mode="dark"] .bg-white\/85 {
+  background-color: rgba(17, 24, 39, 0.85);
+}
+
+[data-mode="dark"] .bg-slate-50,
+[data-mode="dark"] .bg-slate-50\/40,
+[data-mode="dark"] .bg-slate-50\/50,
+[data-mode="dark"] .bg-slate-50\/60,
+[data-mode="dark"] .bg-slate-50\/70,
+[data-mode="dark"] .bg-slate-50\/80,
+[data-mode="dark"] .bg-slate-50\/90,
+[data-mode="dark"] .bg-slate-50\/95 {
+  background-color: #0f172a;
+}
+
+[data-mode="dark"] .bg-slate-100,
+[data-mode="dark"] .bg-slate-100\/50,
+[data-mode="dark"] .bg-slate-100\/60,
+[data-mode="dark"] .bg-slate-100\/70,
+[data-mode="dark"] .bg-slate-100\/80,
+[data-mode="dark"] .bg-slate-100\/90,
+[data-mode="dark"] .bg-slate-200,
+[data-mode="dark"] .bg-slate-200\/50,
+[data-mode="dark"] .bg-slate-200\/60,
+[data-mode="dark"] .bg-slate-200\/70,
+[data-mode="dark"] .bg-slate-200\/80 {
+  background-color: #1e293b;
+}
+
+/* Hover qoidalar (barcha opacity variantlari bilan) */
+[data-mode="dark"] .hover\:bg-slate-50:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/60:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/70:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/80:hover,
+[data-mode="dark"] .hover\:bg-slate-50\/90:hover,
+[data-mode="dark"] .hover\:bg-slate-100:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/60:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/70:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/80:hover,
+[data-mode="dark"] .hover\:bg-slate-100\/90:hover,
+[data-mode="dark"] .hover\:bg-slate-200:hover,
+[data-mode="dark"] .hover\:bg-slate-200\/70:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Jadvallar hover'da och kulrang bo'lib ketmasligi uchun */
+[data-mode="dark"] tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.045) !important;
+}
+
+/* Chegaralar va ajratkichlar (Tailwind v4 divide-y fix bilan) */
+[data-mode="dark"] .border-slate-100,
+[data-mode="dark"] .border-slate-100\/90 {
+  border-color: rgba(51, 65, 85, 0.5);
+}
+
+[data-mode="dark"] .border-slate-200,
+[data-mode="dark"] .border-slate-200\/70,
+[data-mode="dark"] .border-slate-200\/75,
+[data-mode="dark"] .border-slate-200\/80,
+[data-mode="dark"] .border-slate-200\/90 {
+  border-color: rgba(51, 65, 85, 0.78);
+}
+
+[data-mode="dark"] .ring-slate-200,
+[data-mode="dark"] .ring-slate-200\/70,
+[data-mode="dark"] .ring-slate-200\/80 {
+  --tw-ring-color: rgba(51, 65, 85, 0.85);
+}
+
+[data-mode="dark"] .divide-slate-100 > *,
+[data-mode="dark"] .divide-slate-200 > * {
+  border-color: rgba(51, 65, 85, 0.55) !important;
+}
+
+/* Matn ranglari */
+[data-mode="dark"] .text-slate-900,
+[data-mode="dark"] .text-slate-800 {
+  color: #f1f5f9;
+}
+
+[data-mode="dark"] .text-slate-700 {
+  color: #cbd5e1;
+}
+
+[data-mode="dark"] .text-slate-600,
+[data-mode="dark"] .text-slate-500 {
+  color: #94a3b8;
+}
+
+[data-mode="dark"] .hover\:text-slate-900:hover,
+[data-mode="dark"] .hover\:text-slate-700:hover {
+  color: #f8fafc;
+}
+
+/* Badge va rangli matnlar tiniqligi */
+[data-mode="dark"] .text-blue-700 {
+  color: #93c5fd;
+}
+
+[data-mode="dark"] .text-emerald-600,
+[data-mode="dark"] .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+[data-mode="dark"] .text-amber-600,
+[data-mode="dark"] .text-amber-700 {
+  color: #fcd34d;
+}
+
+[data-mode="dark"] .text-rose-600,
+[data-mode="dark"] .text-rose-700,
+[data-mode="dark"] .text-red-600,
+[data-mode="dark"] .text-red-700 {
+  color: #fda4af;
+}
+
+[data-mode="dark"] .text-violet-600,
+[data-mode="dark"] .text-violet-700 {
+  color: #c4b5fd;
+}
+
+/* Rangli yumshoq fonlar va tanlangan qatorlar */
+[data-mode="dark"] .bg-blue-50,
+[data-mode="dark"] .bg-blue-50\/60,
+[data-mode="dark"] .bg-blue-50\/70,
+[data-mode="dark"] .bg-blue-50\/80,
+[data-mode="dark"] .bg-blue-50\/90,
+[data-mode="dark"] .bg-blue-100,
+[data-mode="dark"] .bg-blue-100\/70,
+[data-mode="dark"] .bg-blue-100\/80 {
+  background-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-mode="dark"] .ring-blue-200\/70,
+[data-mode="dark"] .ring-blue-200\/60 {
+  --tw-ring-color: rgba(96, 165, 250, 0.3);
+}
+
+[data-mode="dark"] .bg-emerald-50,
+[data-mode="dark"] .bg-emerald-50\/90 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+
+[data-mode="dark"] .ring-emerald-200\/70 {
+  --tw-ring-color: rgba(52, 211, 153, 0.3);
+}
+
+[data-mode="dark"] .bg-amber-50,
+[data-mode="dark"] .bg-amber-50\/90 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+[data-mode="dark"] .ring-amber-200\/70,
+[data-mode="dark"] .ring-amber-200\/60 {
+  --tw-ring-color: rgba(251, 191, 36, 0.3);
+}
+
+[data-mode="dark"] .bg-rose-50,
+[data-mode="dark"] .bg-rose-50\/90,
+[data-mode="dark"] .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+
+[data-mode="dark"] .ring-rose-200\/70 {
+  --tw-ring-color: rgba(251, 113, 133, 0.3);
+}
+
+[data-mode="dark"] .bg-violet-50,
+[data-mode="dark"] .bg-violet-50\/90 {
+  background-color: rgba(139, 92, 246, 0.14);
+}
+
+[data-mode="dark"] .ring-violet-200\/60 {
+  --tw-ring-color: rgba(167, 139, 250, 0.3);
+}
+
+/* Form elementlar */
+[data-mode="dark"] input,
+[data-mode="dark"] select,
+[data-mode="dark"] textarea {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+[data-mode="dark"] input::placeholder,
+[data-mode="dark"] textarea::placeholder {
+  color: #64748b;
+}
+
+[data-mode="dark"] kbd {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+/* Recharts: Dark Mode setka, donut chiziqlari, tooltip va o'qlar */
+[data-mode="dark"] .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.12) !important;
+}
+
+[data-mode="dark"] .recharts-pie-sector path {
+  stroke: #111827 !important;
+  stroke-width: 2px !important;
+}
+
+[data-mode="dark"] .recharts-cartesian-axis-tick text {
+  fill: #94a3b8 !important;
+}
+
+[data-mode="dark"] .recharts-legend-item-text {
+  color: #cbd5e1 !important;
+}
+
+[data-mode="dark"] .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #f1f5f9 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }

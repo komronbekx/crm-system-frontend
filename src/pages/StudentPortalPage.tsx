@@ -1,0 +1,667 @@
+import {
+  Banknote,
+  Building2,
+  CalendarCheck,
+  CreditCard,
+  GraduationCap,
+  Phone,
+  Receipt,
+  Wallet,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { academicsApi } from "@/api/academics.api";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
+import type { EnrollmentStatus } from "@/types/academics";
+import type { AttendanceStatus } from "@/types/attendance";
+import type { StudentProfile } from "@/types/studentProfile";
+
+type PortalTab = "groups" | "payments" | "charges" | "attendance";
+
+const ENROLLMENT_BADGE: Record<
+  EnrollmentStatus,
+  "success" | "warning" | "default"
+> = {
+  active: "success",
+  frozen: "warning",
+  left: "default",
+};
+
+const ATTENDANCE_VARIANT: Record<
+  AttendanceStatus,
+  "success" | "warning" | "danger"
+> = {
+  present: "success",
+  absent_excused: "warning",
+  absent_unexcused: "danger",
+};
+
+interface StudentPortalCopy {
+  currency: string;
+  locale: string;
+  loadError: string;
+  notFound: string;
+  contactAdmin: string;
+  kpiTotalCharged: string;
+  kpiPaid: string;
+  kpiDebt: string;
+  kpiAttendance: string;
+  attendanceBreakdown: (
+    present: number,
+    excused: number,
+    unexcused: number,
+  ) => string;
+  tabs: Record<PortalTab, string>;
+  emptyGroups: string;
+  emptyPayments: string;
+  emptyCharges: string;
+  emptyAttendance: string;
+  colGroup: string;
+  colCourse: string;
+  colTeacher: string;
+  colStatus: string;
+  colStartDate: string;
+  colDate: string;
+  colType: string;
+  colAmount: string;
+  colMonth: string;
+  colDescription: string;
+  colTime: string;
+  paymentCash: string;
+  paymentCard: string;
+  paymentActive: string;
+  paymentCancelled: string;
+  enrollmentStatuses: Record<EnrollmentStatus, string>;
+  attendanceStatuses: Record<AttendanceStatus, string>;
+}
+
+const COPY: Record<Lang, StudentPortalCopy> = {
+  uz: {
+    currency: "so'm",
+    locale: "uz-UZ",
+    loadError: "Shaxsiy profilni yuklashda xatolik.",
+    notFound: "Profil ma'lumotlari topilmadi.",
+    contactAdmin: "Administratorga murojaat qiling.",
+    kpiTotalCharged: "Jami hisob",
+    kpiPaid: "To'langan",
+    kpiDebt: "Qarzdorlik",
+    kpiAttendance: "Davomat",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} keldi · ${excused} sababli · ${unexcused} sababsiz`,
+    tabs: {
+      groups: "Guruhlarim",
+      payments: "To'lovlarim",
+      charges: "Hisoblar",
+      attendance: "Davomatim",
+    },
+    emptyGroups: "Hozircha guruhlarga yozilmagansiz.",
+    emptyPayments: "To'lovlar tarixi bo'sh.",
+    emptyCharges: "Hisoblar mavjud emas.",
+    emptyAttendance: "Davomat yozuvlari mavjud emas.",
+    colGroup: "Guruh",
+    colCourse: "Kurs",
+    colTeacher: "O'qituvchi",
+    colStatus: "Holat",
+    colStartDate: "Boshlangan sana",
+    colDate: "Sana",
+    colType: "Turi",
+    colAmount: "Summa",
+    colMonth: "Oy",
+    colDescription: "Izoh",
+    colTime: "Vaqt",
+    paymentCash: "Naqd",
+    paymentCard: "Karta",
+    paymentActive: "Faol",
+    paymentCancelled: "Bekor qilingan",
+    enrollmentStatuses: {
+      active: "Faol",
+      frozen: "Muzlatilgan",
+      left: "Ketgan",
+    },
+    attendanceStatuses: {
+      present: "Keldi",
+      absent_excused: "Sababli",
+      absent_unexcused: "Sababsiz",
+    },
+  },
+  ru: {
+    currency: "сум",
+    locale: "ru-RU",
+    loadError: "Ошибка при загрузке личного профиля.",
+    notFound: "Данные профиля не найдены.",
+    contactAdmin: "Обратитесь к администратору.",
+    kpiTotalCharged: "Всего начислено",
+    kpiPaid: "Оплачено",
+    kpiDebt: "Задолженность",
+    kpiAttendance: "Посещаемость",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} был · ${excused} уваж. · ${unexcused} неуваж.`,
+    tabs: {
+      groups: "Мои группы",
+      payments: "Мои платежи",
+      charges: "Счета",
+      attendance: "Моя посещаемость",
+    },
+    emptyGroups: "Вы пока не записаны в группы.",
+    emptyPayments: "История платежей пуста.",
+    emptyCharges: "Счета отсутствуют.",
+    emptyAttendance: "Записи посещаемости отсутствуют.",
+    colGroup: "Группа",
+    colCourse: "Курс",
+    colTeacher: "Преподаватель",
+    colStatus: "Статус",
+    colStartDate: "Дата начала",
+    colDate: "Дата",
+    colType: "Тип",
+    colAmount: "Сумма",
+    colMonth: "Месяц",
+    colDescription: "Примечание",
+    colTime: "Время",
+    paymentCash: "Наличные",
+    paymentCard: "Карта",
+    paymentActive: "Активен",
+    paymentCancelled: "Отменён",
+    enrollmentStatuses: {
+      active: "Активный",
+      frozen: "Заморожен",
+      left: "Выбыл",
+    },
+    attendanceStatuses: {
+      present: "Был",
+      absent_excused: "Уваж.",
+      absent_unexcused: "Неуваж.",
+    },
+  },
+  en: {
+    currency: "UZS",
+    locale: "en-US",
+    loadError: "Failed to load your profile.",
+    notFound: "Profile data not found.",
+    contactAdmin: "Please contact an administrator.",
+    kpiTotalCharged: "Total charged",
+    kpiPaid: "Paid",
+    kpiDebt: "Debt",
+    kpiAttendance: "Attendance",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} present · ${excused} excused · ${unexcused} absent`,
+    tabs: {
+      groups: "My groups",
+      payments: "My payments",
+      charges: "Charges",
+      attendance: "My attendance",
+    },
+    emptyGroups: "You are not enrolled in any groups yet.",
+    emptyPayments: "Payment history is empty.",
+    emptyCharges: "No charges found.",
+    emptyAttendance: "No attendance records found.",
+    colGroup: "Group",
+    colCourse: "Course",
+    colTeacher: "Teacher",
+    colStatus: "Status",
+    colStartDate: "Start date",
+    colDate: "Date",
+    colType: "Type",
+    colAmount: "Amount",
+    colMonth: "Month",
+    colDescription: "Note",
+    colTime: "Time",
+    paymentCash: "Cash",
+    paymentCard: "Card",
+    paymentActive: "Active",
+    paymentCancelled: "Cancelled",
+    enrollmentStatuses: {
+      active: "Active",
+      frozen: "Frozen",
+      left: "Left",
+    },
+    attendanceStatuses: {
+      present: "Present",
+      absent_excused: "Excused",
+      absent_unexcused: "Absent",
+    },
+  },
+};
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+}
+
+export function StudentPortalPage() {
+  const { lang } = useLanguage();
+  const c = COPY[lang];
+
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<PortalTab>("groups");
+
+  const formatMoney = useCallback(
+    (value: string | number): string => {
+      const num = Number(value || 0);
+      return `${num.toLocaleString(c.locale)} ${c.currency}`;
+    },
+    [c.currency, c.locale],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    academicsApi
+      .getMyStudentProfile()
+      .then((data) => {
+        if (!cancelled) setProfile(data);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error(c.loadError);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [c.loadError]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <div className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-28 animate-pulse rounded-2xl bg-slate-100"
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <Card className="p-12 text-center">
+        <p className="text-sm font-semibold text-slate-700">{c.notFound}</p>
+        <p className="mt-1 text-xs text-slate-500">{c.contactAdmin}</p>
+      </Card>
+    );
+  }
+
+  const { student, enrollments, finance, attendance } = profile;
+  const debtValue = Number.parseFloat(finance.debt);
+  const attendanceNum = Number(attendance.attendance_rate) || 0;
+
+  const tabs: { key: PortalTab; label: string; count: number }[] = [
+    { key: "groups", label: c.tabs.groups, count: enrollments.length },
+    { key: "payments", label: c.tabs.payments, count: finance.payments.length },
+    { key: "charges", label: c.tabs.charges, count: finance.charges.length },
+    {
+      key: "attendance",
+      label: c.tabs.attendance,
+      count: attendance.total_lessons,
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Hero Header */}
+      <Card className="relative overflow-hidden p-6">
+        <div className="bg-theme-gradient absolute inset-x-0 top-0 h-[3px]" />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="bg-theme-gradient-br shadow-theme flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white">
+              {getInitials(student.full_name)}
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                  {student.full_name}
+                </h2>
+                {student.branch_name && (
+                  <Badge variant="default">
+                    <Building2 className="h-3 w-3" />
+                    {student.branch_name}
+                  </Badge>
+                )}
+              </div>
+              <a
+                href={`tel:${student.phone_number}`}
+                className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-blue-600"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                {student.phone_number}
+              </a>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* KPI Summary */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              {c.kpiTotalCharged}
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
+              <Receipt className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-extrabold tabular-nums text-slate-900">
+            {formatMoney(finance.total_charged)}
+          </p>
+        </Card>
+
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              {c.kpiPaid}
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
+              <CreditCard className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-extrabold tabular-nums text-emerald-600">
+            {formatMoney(finance.total_paid)}
+          </p>
+        </Card>
+
+        <Card className="relative overflow-hidden p-5">
+          <div
+            className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${
+              debtValue > 0
+                ? "from-rose-500 to-orange-400"
+                : "from-emerald-500 to-teal-400"
+            }`}
+          />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              {c.kpiDebt}
+            </span>
+            <div
+              className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset ${
+                debtValue > 0
+                  ? "bg-rose-50 text-rose-600 ring-rose-200/70"
+                  : "bg-emerald-50 text-emerald-600 ring-emerald-200/70"
+              }`}
+            >
+              <Wallet className="h-4 w-4" />
+            </div>
+          </div>
+          <p
+            className={`mt-3 text-xl font-extrabold tabular-nums ${
+              debtValue > 0 ? "text-rose-600" : "text-emerald-600"
+            }`}
+          >
+            {formatMoney(finance.debt)}
+          </p>
+        </Card>
+
+        <Card className="relative overflow-hidden p-5">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-slate-500">
+              {c.kpiAttendance}
+            </span>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/60">
+              <CalendarCheck className="h-4 w-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-xl font-extrabold tabular-nums text-blue-600">
+            {attendance.attendance_rate}%
+          </p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div
+              className="h-full rounded-full bg-blue-600 transition-all duration-500"
+              style={{ width: `${Math.min(attendanceNum, 100)}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-[11px] font-medium text-slate-500">
+            {c.attendanceBreakdown(
+              attendance.present,
+              attendance.absent_excused,
+              attendance.absent_unexcused,
+            )}
+          </p>
+        </Card>
+      </div>
+
+      {/* Tabs & Tables */}
+      <Card className="overflow-hidden">
+        <div className="flex overflow-x-auto border-b border-slate-100 px-5 py-3">
+          <div className="inline-flex gap-1 rounded-xl border border-slate-200/80 bg-slate-50 p-1">
+            {tabs.map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? "bg-theme-gradient text-white shadow-theme"
+                      : "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="overflow-x-auto">
+          {activeTab === "groups" &&
+            (enrollments.length === 0 ? (
+              <div className="flex flex-col items-center py-14 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                  <GraduationCap className="h-6 w-6" />
+                </div>
+                <p className="mt-2.5 text-sm font-medium text-slate-500">
+                  {c.emptyGroups}
+                </p>
+              </div>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colCourse}</th>
+                    <th className="px-6 py-3.5">{c.colTeacher}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                    <th className="px-6 py-3.5">{c.colStartDate}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {enrollments.map((enr) => (
+                    <tr
+                      key={enr.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5 font-bold text-slate-900">
+                        {enr.group_title}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge variant="info">{enr.course_title}</Badge>
+                      </td>
+                      <td className="px-6 py-3.5 text-slate-600">
+                        {enr.teacher_name}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge variant={ENROLLMENT_BADGE[enr.status]} dot>
+                          {c.enrollmentStatuses[enr.status]}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-3.5 tabular-nums text-slate-500">
+                        {enr.start_date}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+
+          {activeTab === "payments" &&
+            (finance.payments.length === 0 ? (
+              <p className="py-14 text-center text-sm text-slate-500">
+                {c.emptyPayments}
+              </p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3.5">{c.colDate}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colType}</th>
+                    <th className="px-6 py-3.5">{c.colAmount}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {finance.payments.map((pay) => (
+                    <tr
+                      key={pay.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5 tabular-nums text-slate-600">
+                        {pay.payment_date}
+                      </td>
+                      <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        {pay.group_title}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <span className="inline-flex items-center gap-1.5 text-slate-600">
+                          {pay.payment_type === "cash" ? (
+                            <Banknote className="h-4 w-4 text-emerald-500" />
+                          ) : (
+                            <CreditCard className="h-4 w-4 text-blue-500" />
+                          )}
+                          {pay.payment_type === "cash"
+                            ? c.paymentCash
+                            : c.paymentCard}
+                        </span>
+                      </td>
+                      <td className="px-6 py-3.5 font-bold tabular-nums text-slate-900">
+                        {formatMoney(pay.amount)}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge
+                          variant={
+                            pay.status === "active" ? "success" : "danger"
+                          }
+                          dot
+                        >
+                          {pay.status === "active"
+                            ? c.paymentActive
+                            : c.paymentCancelled}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+
+          {activeTab === "charges" &&
+            (finance.charges.length === 0 ? (
+              <p className="py-14 text-center text-sm text-slate-500">
+                {c.emptyCharges}
+              </p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3.5">{c.colMonth}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colAmount}</th>
+                    <th className="px-6 py-3.5">{c.colDescription}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {finance.charges.map((ch) => (
+                    <tr
+                      key={ch.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5">
+                        <Badge variant="info">{ch.for_month}</Badge>
+                      </td>
+                      <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        {ch.group_title}
+                      </td>
+                      <td className="px-6 py-3.5 font-bold tabular-nums text-slate-900">
+                        {formatMoney(ch.amount)}
+                      </td>
+                      <td className="px-6 py-3.5 text-slate-500">
+                        {ch.description || "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+
+          {activeTab === "attendance" &&
+            (attendance.records.length === 0 ? (
+              <p className="py-14 text-center text-sm text-slate-500">
+                {c.emptyAttendance}
+              </p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3.5">{c.colDate}</th>
+                    <th className="px-6 py-3.5">{c.colTime}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {attendance.records.map((rec) => (
+                    <tr
+                      key={rec.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5 font-medium tabular-nums text-slate-900">
+                        {rec.lesson_date}
+                      </td>
+                      <td className="px-6 py-3.5 tabular-nums text-slate-500">
+                        {rec.start_time.slice(0, 5)} –{" "}
+                        {rec.end_time.slice(0, 5)}
+                      </td>
+                      <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        {rec.group_title}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge variant={ATTENDANCE_VARIANT[rec.status]} dot>
+                          {c.attendanceStatuses[rec.status]}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+        </div>
+      </Card>
+    </div>
+  );
+}

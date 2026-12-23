@@ -1,0 +1,79 @@
+import { apiClient } from "@/api/client";
+import type { PaginatedResponse } from "@/types/auth";
+import type {
+  BulkChargePayload,
+  BulkChargeResult,
+  Charge,
+  ChargeCreatePayload,
+  Debtor,
+  Payment,
+  PaymentCreatePayload,
+} from "@/types/finance";
+
+export const financeApi = {
+  async getCharges(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Charge>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<PaginatedResponse<Charge>>("/charges/", {
+      params,
+    });
+    return res.data;
+  },
+
+  async createCharge(payload: ChargeCreatePayload): Promise<Charge> {
+    const res = await apiClient.post<Charge>("/charges/", payload);
+    return res.data;
+  },
+
+  async getPayments(
+    page = 1,
+    branchId?: string | null,
+  ): Promise<PaginatedResponse<Payment>> {
+    const params: Record<string, string | number> = { page };
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<PaginatedResponse<Payment>>("/payments/", {
+      params,
+    });
+    return res.data;
+  },
+
+  async createPayment(payload: PaymentCreatePayload): Promise<Payment> {
+    const res = await apiClient.post<Payment>("/payments/", payload);
+    return res.data;
+  },
+
+  async cancelPayment(paymentId: string): Promise<Payment> {
+    const res = await apiClient.post<Payment>(`/payments/${paymentId}/cancel/`);
+    return res.data;
+  },
+
+  async getDebtors(filters?: {
+    group_id?: string;
+    search?: string;
+    branch_id?: string | null;
+  }): Promise<Debtor[]> {
+    const params: Record<string, string> = {};
+    if (filters?.group_id) params.group_id = filters.group_id;
+    if (filters?.search?.trim()) params.search = filters.search.trim();
+    if (filters?.branch_id) params.branch_id = filters.branch_id;
+
+    const res = await apiClient.get<Debtor[] | PaginatedResponse<Debtor>>(
+      "/debtors/",
+      { params },
+    );
+    return Array.isArray(res.data) ? res.data : res.data.results;
+  },
+
+  async bulkCreateCharges(
+    payload: BulkChargePayload,
+  ): Promise<BulkChargeResult> {
+    const res = await apiClient.post<BulkChargeResult>(
+      "/charges/bulk/",
+      payload,
+    );
+    return res.data;
+  },
+};
