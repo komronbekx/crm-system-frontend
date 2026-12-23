@@ -348,11 +348,7 @@ export function GlobalSearch() {
                               <Icon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p
-                                className={`truncate text-sm font-semibold ${
-                                  isActive ? "text-blue-950" : "text-slate-900"
-                                }`}
-                              >
+                              <p className="truncate text-sm font-semibold text-slate-900">
                                 {item.title}
                               </p>
                               <p className="truncate text-xs text-slate-500">
