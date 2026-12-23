@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { aiApi } from "@/api/ai.api";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage } from "@/context/LanguageContext";
+import type { Lang } from "@/i18n/translations";
 
 interface ChatMessage {
   id: string;
@@ -18,12 +20,49 @@ interface ChatMessage {
   content: string;
 }
 
-const QUICK_PROMPTS = [
-  "Markazning umumiy holati qanday?",
-  "Qarzdorlar bo'yicha qisqa tahlil ber",
-  "Bugungi darslar haqida ma'lumot ber",
-  "Lidlarni oshirish uchun 3 ta tavsiya ber",
-];
+const COPY: Record<
+  Lang,
+  {
+    quickPrompts: string[];
+    greeting: (firstName: string) => string;
+    sendAria: string;
+    copyError: string;
+  }
+> = {
+  uz: {
+    quickPrompts: [
+      "Markazning umumiy holati qanday?",
+      "Qarzdorlar bo'yicha qisqa tahlil ber",
+      "Nechta filial va kurs bor?",
+      "Lidlarni oshirish uchun 3 ta tavsiya ber",
+    ],
+    greeting: (name) => `Salom, ${name}!`,
+    sendAria: "Yuborish",
+    copyError: "Nusxalab bo'lmadi.",
+  },
+  ru: {
+    quickPrompts: [
+      "Какое общее состояние центра?",
+      "Сделай краткий анализ должников",
+      "Сколько филиалов и курсов?",
+      "Дай 3 совета по росту лидов",
+    ],
+    greeting: (name) => `Привет, ${name}!`,
+    sendAria: "Отправить",
+    copyError: "Не удалось скопировать.",
+  },
+  en: {
+    quickPrompts: [
+      "How is the center doing overall?",
+      "Give a quick summary of debtors",
+      "How many branches and courses do we have?",
+      "Give 3 tips to increase leads",
+    ],
+    greeting: (name) => `Hi, ${name}!`,
+    sendAria: "Send",
+    copyError: "Could not copy text.",
+  },
+};
 
 function parseInlineMarkdown(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -193,6 +232,9 @@ function FormattedMessage({ content }: { content: string }) {
 export function AiAssistantWidget() {
   const { user } = useAuth();
   const { activeBranchId } = useBranch();
+  const { lang, t } = useLanguage();
+  const copy = COPY[lang];
+
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -262,8 +304,9 @@ export function AiAssistantWidget() {
         message: text,
         branch_id: activeBranchId ?? undefined,
         history,
+        lang,
       });
-      const reply = res.trim() || "Javob olinmadi.";
+      const reply = res.trim() || t.ai.noReply;
       setMessages((prev) => [
         ...prev,
         {
@@ -273,14 +316,13 @@ export function AiAssistantWidget() {
         },
       ]);
     } catch {
-      toast.error("EduAI bilan bog'lanishda xatolik yuz berdi.");
+      toast.error(t.ai.error);
       setMessages((prev) => [
         ...prev,
         {
           id: nextId("e"),
           role: "assistant",
-          content:
-            "Kechirasiz, hozircha javob bera olmadim. Birozdan so'ng qayta urinib ko'ring.",
+          content: t.ai.errorReply,
         },
       ]);
     } finally {
@@ -299,7 +341,7 @@ export function AiAssistantWidget() {
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 1500);
     } catch {
-      toast.error("Nusxalab bo'lmadi.");
+      toast.error(copy.copyError);
     }
   };
 
@@ -318,11 +360,11 @@ export function AiAssistantWidget() {
               </div>
               <div>
                 <h3 className="font-display text-[15px] font-bold leading-tight">
-                  EduAI Yordamchi
+                  {t.ai.title}
                 </h3>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-white/85">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" />
-                  Gemini • Real-vaqt kontekst
+                  {t.ai.subtitle}
                 </p>
               </div>
             </div>
@@ -332,7 +374,7 @@ export function AiAssistantWidget() {
                 <button
                   type="button"
                   onClick={() => setMessages([])}
-                  title="Suhbatni tozalash"
+                  title={t.ai.clear}
                   className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/15 hover:text-white"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -341,7 +383,7 @@ export function AiAssistantWidget() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                title="Yopish"
+                title={t.common.close}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/15 hover:text-white"
               >
                 <X className="h-4.5 w-4.5" />
@@ -357,14 +399,13 @@ export function AiAssistantWidget() {
                   <Sparkles className="h-6 w-6" />
                 </div>
                 <p className="mt-3 text-sm font-bold text-slate-900">
-                  Salom, {user.full_name.split(" ")[0]}!
+                  {copy.greeting(user.full_name.split(" ")[0])}
                 </p>
                 <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-slate-500">
-                  Markaz ko'rsatkichlari, qarzdorlar, lidlar yoki guruhlar
-                  bo'yicha istalgan savol bering.
+                  {t.ai.emptyHint}
                 </p>
                 <div className="mt-4 grid w-full gap-2">
-                  {QUICK_PROMPTS.map((prompt) => (
+                  {copy.quickPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
@@ -401,12 +442,12 @@ export function AiAssistantWidget() {
                         {copiedId === msg.id ? (
                           <>
                             <Check className="h-3 w-3 text-emerald-500" />
-                            Nusxalandi
+                            {t.common.copied}
                           </>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
-                            Nusxalash
+                            {t.common.copy}
                           </>
                         )}
                       </button>
@@ -440,14 +481,14 @@ export function AiAssistantWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Savol yozing..."
+              placeholder={t.ai.placeholder}
               disabled={loading}
               className="h-10 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 text-[13px] text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              aria-label="Yuborish"
+              aria-label={copy.sendAria}
               className="bg-theme-gradient shadow-theme flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45"
             >
               <Send className="h-4 w-4" />
@@ -460,7 +501,7 @@ export function AiAssistantWidget() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        aria-label="EduAI Yordamchi"
+        aria-label={t.ai.title}
         className="bg-theme-gradient shadow-theme flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl text-white transition-transform duration-150 hover:scale-105 active:scale-95"
       >
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}

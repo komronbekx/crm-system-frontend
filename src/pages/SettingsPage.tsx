@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
-import { ROLE_LABELS } from "@/types/auth";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
+import type { UserRole } from "@/types/auth";
 
 interface CenterSettings {
   id: string;
@@ -17,6 +18,169 @@ interface CenterSettings {
   phone_number: string | null;
   address: string;
 }
+
+interface SettingsCopy {
+  title: string;
+  subtitle: string;
+  profileTitle: string;
+  fullNameLabel: string;
+  phoneReadonlyLabel: string;
+  passwordTitle: string;
+  passwordSubtitle: string;
+  oldPasswordLabel: string;
+  newPasswordLabel: string;
+  newPasswordPlaceholder: string;
+  confirmPasswordLabel: string;
+  confirmPasswordPlaceholder: string;
+  updateBtn: string;
+  centerTitle: string;
+  centerSubtitle: string;
+  centerNameLabel: string;
+  centerPhoneLabel: string;
+  centerAddressLabel: string;
+  centerAddressPlaceholder: string;
+  saveCenterBtn: string;
+  loadCenterError: string;
+  enterFullNameError: string;
+  profileSaved: string;
+  profileSaveError: string;
+  passwordLengthError: string;
+  passwordMismatchError: string;
+  passwordChanged: string;
+  passwordChangeError: string;
+  enterCenterNameError: string;
+  centerSaved: string;
+  centerSaveError: string;
+  roles: Record<UserRole, string>;
+}
+
+const COPY: Record<Lang, SettingsCopy> = {
+  uz: {
+    title: "Sozlamalar",
+    subtitle:
+      "Shaxsiy profil, parol xavfsizligi va markaz ma'lumotlarini boshqarish",
+    profileTitle: "Mening profilim",
+    fullNameLabel: "Ism-familiya",
+    phoneReadonlyLabel: "Telefon raqami (o'zgartirib bo'lmaydi)",
+    passwordTitle: "Parolni o'zgartirish",
+    passwordSubtitle: "Xavfsizlik uchun kamida 8 ta belgi kiriting",
+    oldPasswordLabel: "Joriy parol",
+    newPasswordLabel: "Yangi parol",
+    newPasswordPlaceholder: "Kamida 8 ta belgi",
+    confirmPasswordLabel: "Yangi parolni tasdiqlang",
+    confirmPasswordPlaceholder: "Yangi parolni qayta kiriting",
+    updateBtn: "Yangilash",
+    centerTitle: "O'quv markaz ma'lumotlari",
+    centerSubtitle: "Faqat Direktor tahrirlashi mumkin",
+    centerNameLabel: "Markaz nomi",
+    centerPhoneLabel: "Markaz telefoni",
+    centerAddressLabel: "Manzil",
+    centerAddressPlaceholder: "Toshkent sh., ...",
+    saveCenterBtn: "Markazni saqlash",
+    loadCenterError: "Markaz ma'lumotlarini yuklashda xatolik.",
+    enterFullNameError: "Ism-familiyani kiriting.",
+    profileSaved:
+      "Profil yangilandi! O'zgarish ko'rinishi uchun sahifani yangilang.",
+    profileSaveError: "Profilni saqlashda xatolik.",
+    passwordLengthError:
+      "Yangi parol kamida 8 ta belgidan iborat bo'lishi kerak.",
+    passwordMismatchError: "Yangi parol va tasdiqlash bir xil emas.",
+    passwordChanged: "Parol muvaffaqiyatli o'zgartirildi!",
+    passwordChangeError: "Parolni o'zgartirishda xatolik.",
+    enterCenterNameError: "Markaz nomini kiriting.",
+    centerSaved: "O'quv markaz ma'lumotlari saqlandi!",
+    centerSaveError: "Markaz sozlamalarini saqlashda xatolik.",
+    roles: {
+      director: "Direktor",
+      admin: "Administrator",
+      teacher: "O'qituvchi",
+      accountant: "Buxgalter",
+      student: "O'quvchi",
+    },
+  },
+  ru: {
+    title: "Настройки",
+    subtitle:
+      "Управление личным профилем, безопасностью пароля и данными центра",
+    profileTitle: "Мой профиль",
+    fullNameLabel: "Имя и фамилия",
+    phoneReadonlyLabel: "Номер телефона (нельзя изменить)",
+    passwordTitle: "Смена пароля",
+    passwordSubtitle: "Для безопасности используйте минимум 8 символов",
+    oldPasswordLabel: "Текущий пароль",
+    newPasswordLabel: "Новый пароль",
+    newPasswordPlaceholder: "Минимум 8 символов",
+    confirmPasswordLabel: "Подтвердите новый пароль",
+    confirmPasswordPlaceholder: "Повторите новый пароль",
+    updateBtn: "Обновить",
+    centerTitle: "Данные учебного центра",
+    centerSubtitle: "Редактировать может только Директор",
+    centerNameLabel: "Название центра",
+    centerPhoneLabel: "Телефон центра",
+    centerAddressLabel: "Адрес",
+    centerAddressPlaceholder: "г. Ташкент, ...",
+    saveCenterBtn: "Сохранить центр",
+    loadCenterError: "Ошибка при загрузке данных центра.",
+    enterFullNameError: "Введите имя и фамилию.",
+    profileSaved:
+      "Профиль обновлён! Обновите страницу, чтобы увидеть изменения.",
+    profileSaveError: "Ошибка при сохранении профиля.",
+    passwordLengthError: "Новый пароль должен содержать минимум 8 символов.",
+    passwordMismatchError: "Новый пароль и подтверждение не совпадают.",
+    passwordChanged: "Пароль успешно изменён!",
+    passwordChangeError: "Ошибка при смене пароля.",
+    enterCenterNameError: "Введите название центра.",
+    centerSaved: "Данные учебного центра сохранены!",
+    centerSaveError: "Ошибка при сохранении настроек центра.",
+    roles: {
+      director: "Директор",
+      admin: "Администратор",
+      teacher: "Преподаватель",
+      accountant: "Бухгалтер",
+      student: "Ученик",
+    },
+  },
+  en: {
+    title: "Settings",
+    subtitle: "Manage your profile, password security, and center information",
+    profileTitle: "My profile",
+    fullNameLabel: "Full name",
+    phoneReadonlyLabel: "Phone number (read-only)",
+    passwordTitle: "Change password",
+    passwordSubtitle: "Use at least 8 characters for better security",
+    oldPasswordLabel: "Current password",
+    newPasswordLabel: "New password",
+    newPasswordPlaceholder: "At least 8 characters",
+    confirmPasswordLabel: "Confirm new password",
+    confirmPasswordPlaceholder: "Re-enter your new password",
+    updateBtn: "Update",
+    centerTitle: "Education center details",
+    centerSubtitle: "Only the Director can edit these details",
+    centerNameLabel: "Center name",
+    centerPhoneLabel: "Center phone",
+    centerAddressLabel: "Address",
+    centerAddressPlaceholder: "Tashkent, ...",
+    saveCenterBtn: "Save center",
+    loadCenterError: "Failed to load center details.",
+    enterFullNameError: "Please enter your full name.",
+    profileSaved: "Profile updated! Refresh the page to see the change.",
+    profileSaveError: "Failed to save profile.",
+    passwordLengthError: "New password must be at least 8 characters long.",
+    passwordMismatchError: "New password and confirmation do not match.",
+    passwordChanged: "Password changed successfully!",
+    passwordChangeError: "Failed to change password.",
+    enterCenterNameError: "Please enter the center name.",
+    centerSaved: "Education center details saved!",
+    centerSaveError: "Failed to save center settings.",
+    roles: {
+      director: "Director",
+      admin: "Administrator",
+      teacher: "Teacher",
+      accountant: "Accountant",
+      student: "Student",
+    },
+  },
+};
 
 function getInitials(name: string): string {
   return name
@@ -41,6 +205,9 @@ function extractError(err: unknown, fallback: string): string {
 
 export function SettingsPage() {
   const { user } = useAuth();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const isDirector = user?.role === "director";
 
   // Profile state
@@ -75,15 +242,15 @@ export function SettingsPage() {
         setCenterAddress(res.data.address ?? "");
       })
       .catch(() => {
-        toast.error("Markaz ma'lumotlarini yuklashda xatolik.");
+        toast.error(c.loadCenterError);
       })
       .finally(() => setLoadingCenter(false));
-  }, [isDirector]);
+  }, [isDirector, c.loadCenterError]);
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
-      toast.error("Ism-familiyani kiriting.");
+      toast.error(c.enterFullNameError);
       return;
     }
     setSavingProfile(true);
@@ -91,11 +258,9 @@ export function SettingsPage() {
       await apiClient.patch("/users/me/update/", {
         full_name: fullName.trim(),
       });
-      toast.success(
-        "Profil yangilandi! O'zgarish ko'rinishi uchun sahifani yangilang.",
-      );
+      toast.success(c.profileSaved);
     } catch (err) {
-      toast.error(extractError(err, "Profilni saqlashda xatolik."));
+      toast.error(extractError(err, c.profileSaveError));
     } finally {
       setSavingProfile(false);
     }
@@ -104,11 +269,11 @@ export function SettingsPage() {
   const handleChangePassword = async (e: FormEvent) => {
     e.preventDefault();
     if (newPassword.length < 8) {
-      toast.error("Yangi parol kamida 8 ta belgidan iborat bo'lishi kerak.");
+      toast.error(c.passwordLengthError);
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("Yangi parol va tasdiqlash bir xil emas.");
+      toast.error(c.passwordMismatchError);
       return;
     }
     setSavingPassword(true);
@@ -117,12 +282,12 @@ export function SettingsPage() {
         old_password: oldPassword,
         new_password: newPassword,
       });
-      toast.success("Parol muvaffaqiyatli o'zgartirildi!");
+      toast.success(c.passwordChanged);
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      toast.error(extractError(err, "Parolni o'zgartirishda xatolik."));
+      toast.error(extractError(err, c.passwordChangeError));
     } finally {
       setSavingPassword(false);
     }
@@ -131,7 +296,7 @@ export function SettingsPage() {
   const handleSaveCenter = async (e: FormEvent) => {
     e.preventDefault();
     if (!centerName.trim()) {
-      toast.error("Markaz nomini kiriting.");
+      toast.error(c.enterCenterNameError);
       return;
     }
     setSavingCenter(true);
@@ -141,9 +306,9 @@ export function SettingsPage() {
         phone_number: centerPhone.trim() || null,
         address: centerAddress.trim(),
       });
-      toast.success("O'quv markaz ma'lumotlari saqlandi!");
+      toast.success(c.centerSaved);
     } catch (err) {
-      toast.error(extractError(err, "Markaz sozlamalarini saqlashda xatolik."));
+      toast.error(extractError(err, c.centerSaveError));
     } finally {
       setSavingCenter(false);
     }
@@ -155,11 +320,9 @@ export function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-          Sozlamalar
+          {c.title}
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Shaxsiy profil, parol xavfsizligi va markaz ma'lumotlarini boshqarish
-        </p>
+        <p className="mt-1 text-sm text-slate-500">{c.subtitle}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -173,7 +336,7 @@ export function SettingsPage() {
               </div>
               <div>
                 <h3 className="text-base font-bold text-slate-900">
-                  Mening profilim
+                  {c.profileTitle}
                 </h3>
                 <p className="text-xs font-medium text-slate-500">
                   {user.phone_number}
@@ -181,28 +344,28 @@ export function SettingsPage() {
               </div>
             </div>
             <Badge variant="info" dot>
-              {ROLE_LABELS[user.role]}
+              {c.roles[user.role]}
             </Badge>
           </div>
 
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <Input
               id="settings-fullname"
-              label="Ism-familiya"
+              label={c.fullNameLabel}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
             />
             <Input
               id="settings-phone"
-              label="Telefon raqami (o'zgartirib bo'lmaydi)"
+              label={c.phoneReadonlyLabel}
               value={user.phone_number}
               disabled
             />
             <div className="flex justify-end pt-1">
               <Button type="submit" isLoading={savingProfile}>
                 <Save className="h-4 w-4" />
-                Saqlash
+                {t.common.save}
               </Button>
             </div>
           </form>
@@ -217,18 +380,16 @@ export function SettingsPage() {
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">
-                Parolni o'zgartirish
+                {c.passwordTitle}
               </h3>
-              <p className="text-xs text-slate-500">
-                Xavfsizlik uchun kamida 8 ta belgi kiriting
-              </p>
+              <p className="text-xs text-slate-500">{c.passwordSubtitle}</p>
             </div>
           </div>
 
           <form onSubmit={handleChangePassword} className="space-y-4">
             <Input
               id="old-password"
-              label="Joriy parol"
+              label={c.oldPasswordLabel}
               type="password"
               placeholder="••••••••"
               value={oldPassword}
@@ -237,18 +398,18 @@ export function SettingsPage() {
             />
             <Input
               id="new-password"
-              label="Yangi parol"
+              label={c.newPasswordLabel}
               type="password"
-              placeholder="Kamida 8 ta belgi"
+              placeholder={c.newPasswordPlaceholder}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
             />
             <Input
               id="confirm-password"
-              label="Yangi parolni tasdiqlang"
+              label={c.confirmPasswordLabel}
               type="password"
-              placeholder="Yangi parolni qayta kiriting"
+              placeholder={c.confirmPasswordPlaceholder}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
@@ -256,7 +417,7 @@ export function SettingsPage() {
             <div className="flex justify-end pt-1">
               <Button type="submit" isLoading={savingPassword}>
                 <KeyRound className="h-4 w-4" />
-                Yangilash
+                {c.updateBtn}
               </Button>
             </div>
           </form>
@@ -273,11 +434,9 @@ export function SettingsPage() {
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">
-                O'quv markaz ma'lumotlari
+                {c.centerTitle}
               </h3>
-              <p className="text-xs text-slate-500">
-                Faqat Direktor tahrirlashi mumkin
-              </p>
+              <p className="text-xs text-slate-500">{c.centerSubtitle}</p>
             </div>
           </div>
 
@@ -290,14 +449,14 @@ export function SettingsPage() {
             >
               <Input
                 id="center-name"
-                label="Markaz nomi"
+                label={c.centerNameLabel}
                 value={centerName}
                 onChange={(e) => setCenterName(e.target.value)}
                 required
               />
               <Input
                 id="center-phone"
-                label="Markaz telefoni"
+                label={c.centerPhoneLabel}
                 placeholder="+998901234567"
                 value={centerPhone}
                 onChange={(e) => setCenterPhone(e.target.value)}
@@ -305,8 +464,8 @@ export function SettingsPage() {
               <div className="sm:col-span-2">
                 <Input
                   id="center-address"
-                  label="Manzil"
-                  placeholder="Toshkent sh., ..."
+                  label={c.centerAddressLabel}
+                  placeholder={c.centerAddressPlaceholder}
                   value={centerAddress}
                   onChange={(e) => setCenterAddress(e.target.value)}
                 />
@@ -314,7 +473,7 @@ export function SettingsPage() {
               <div className="flex justify-end pt-1 sm:col-span-2">
                 <Button type="submit" isLoading={savingCenter}>
                   <Save className="h-4 w-4" />
-                  Markazni saqlash
+                  {c.saveCenterBtn}
                 </Button>
               </div>
             </form>

@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
-import { formatUZS } from "@/utils/format";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 
 type ExpenseCategory = "salary" | "rent" | "marketing" | "utilities" | "other";
 
@@ -40,17 +40,190 @@ interface ProfitSummary {
   }[];
 }
 
-const CATEGORY_OPTIONS: { value: ExpenseCategory; label: string }[] = [
-  { value: "salary", label: "Maosh" },
-  { value: "rent", label: "Ijara" },
-  { value: "marketing", label: "Reklama" },
-  { value: "utilities", label: "Kommunal" },
-  { value: "other", label: "Boshqa" },
+interface ExpensesCopy {
+  currency: string;
+  locale: string;
+  loadError: string;
+  fillRequiredError: string;
+  createdSuccess: string;
+  saveError: string;
+  deleteConfirm: string;
+  deletedSuccess: string;
+  deleteError: string;
+  kpiRevenue: string;
+  kpiExpenses: string;
+  kpiNetProfit: (margin: number) => string;
+  allCategories: string;
+  addExpenseBtn: string;
+  emptyExpenses: string;
+  colTitle: string;
+  colCategory: string;
+  colBranch: string;
+  colDate: string;
+  colAmount: string;
+  colAction: string;
+  generalBranch: string;
+  generalAllBranches: string;
+  deleteTitle: string;
+  modalTitle: string;
+  titleLabel: string;
+  titlePlaceholder: string;
+  categoryLabel: string;
+  amountLabel: string;
+  amountPlaceholder: string;
+  dateLabel: string;
+  branchLabel: string;
+  noteLabel: string;
+  notePlaceholder: string;
+  categories: Record<ExpenseCategory, string>;
+}
+
+const COPY: Record<Lang, ExpensesCopy> = {
+  uz: {
+    currency: "so'm",
+    locale: "uz-UZ",
+    loadError: "Xarajatlar ma'lumotlarini yuklashda xatolik.",
+    fillRequiredError: "Barcha majburiy maydonlarni to'ldiring.",
+    createdSuccess: "Xarajat qo'shildi!",
+    saveError: "Xarajatni saqlashda xatolik yuz berdi.",
+    deleteConfirm: "Ushbu xarajatni o'chirmoqchimisiz?",
+    deletedSuccess: "Xarajat o'chirildi!",
+    deleteError: "Xarajatni o'chirishda xatolik.",
+    kpiRevenue: "Jami daromad",
+    kpiExpenses: "Jami xarajat",
+    kpiNetProfit: (margin) => `Sof foyda (${margin}%)`,
+    allCategories: "Barchasi",
+    addExpenseBtn: "Xarajat qo'shish",
+    emptyExpenses: "Hozircha xarajatlar kiritilmagan.",
+    colTitle: "Nomi",
+    colCategory: "Kategoriya",
+    colBranch: "Filial",
+    colDate: "Sana",
+    colAmount: "Summa",
+    colAction: "Amal",
+    generalBranch: "Umumiy",
+    generalAllBranches: "Umumiy (barcha filiallar)",
+    deleteTitle: "O'chirish",
+    modalTitle: "Yangi xarajat qo'shish",
+    titleLabel: "Nomi",
+    titlePlaceholder: "Masalan: Dekabr oyi ijarasi",
+    categoryLabel: "Kategoriya",
+    amountLabel: "Summa (so'm)",
+    amountPlaceholder: "Masalan: 1500000",
+    dateLabel: "Sana",
+    branchLabel: "Filial",
+    noteLabel: "Izoh (ixtiyoriy)",
+    notePlaceholder: "Qo'shimcha ma'lumot...",
+    categories: {
+      salary: "Maosh",
+      rent: "Ijara",
+      marketing: "Reklama",
+      utilities: "Kommunal",
+      other: "Boshqa",
+    },
+  },
+  ru: {
+    currency: "сум",
+    locale: "ru-RU",
+    loadError: "Ошибка при загрузке расходов.",
+    fillRequiredError: "Заполните все обязательные поля.",
+    createdSuccess: "Расход добавлен!",
+    saveError: "Ошибка при сохранении расхода.",
+    deleteConfirm: "Вы хотите удалить этот расход?",
+    deletedSuccess: "Расход удалён!",
+    deleteError: "Ошибка при удалении расхода.",
+    kpiRevenue: "Общий доход",
+    kpiExpenses: "Общие расходы",
+    kpiNetProfit: (margin) => `Чистая прибыль (${margin}%)`,
+    allCategories: "Все",
+    addExpenseBtn: "Добавить расход",
+    emptyExpenses: "Расходы пока не добавлены.",
+    colTitle: "Название",
+    colCategory: "Категория",
+    colBranch: "Филиал",
+    colDate: "Дата",
+    colAmount: "Сумма",
+    colAction: "Действие",
+    generalBranch: "Общий",
+    generalAllBranches: "Общий (все филиалы)",
+    deleteTitle: "Удалить",
+    modalTitle: "Добавить новый расход",
+    titleLabel: "Название",
+    titlePlaceholder: "Например: Аренда за декабрь",
+    categoryLabel: "Категория",
+    amountLabel: "Сумма (сум)",
+    amountPlaceholder: "Например: 1500000",
+    dateLabel: "Дата",
+    branchLabel: "Филиал",
+    noteLabel: "Примечание (необязательно)",
+    notePlaceholder: "Дополнительная информация...",
+    categories: {
+      salary: "Зарплата",
+      rent: "Аренда",
+      marketing: "Маркетинг",
+      utilities: "Коммунальные",
+      other: "Другое",
+    },
+  },
+  en: {
+    currency: "UZS",
+    locale: "en-US",
+    loadError: "Failed to load expenses data.",
+    fillRequiredError: "Please fill in all required fields.",
+    createdSuccess: "Expense added!",
+    saveError: "Failed to save expense.",
+    deleteConfirm: "Are you sure you want to delete this expense?",
+    deletedSuccess: "Expense deleted!",
+    deleteError: "Failed to delete expense.",
+    kpiRevenue: "Total revenue",
+    kpiExpenses: "Total expenses",
+    kpiNetProfit: (margin) => `Net profit (${margin}%)`,
+    allCategories: "All",
+    addExpenseBtn: "Add expense",
+    emptyExpenses: "No expenses recorded yet.",
+    colTitle: "Title",
+    colCategory: "Category",
+    colBranch: "Branch",
+    colDate: "Date",
+    colAmount: "Amount",
+    colAction: "Action",
+    generalBranch: "General",
+    generalAllBranches: "General (all branches)",
+    deleteTitle: "Delete",
+    modalTitle: "Add new expense",
+    titleLabel: "Title",
+    titlePlaceholder: "e.g. December rent",
+    categoryLabel: "Category",
+    amountLabel: "Amount (UZS)",
+    amountPlaceholder: "e.g. 1500000",
+    dateLabel: "Date",
+    branchLabel: "Branch",
+    noteLabel: "Note (optional)",
+    notePlaceholder: "Additional details...",
+    categories: {
+      salary: "Salary",
+      rent: "Rent",
+      marketing: "Marketing",
+      utilities: "Utilities",
+      other: "Other",
+    },
+  },
+};
+
+const CATEGORY_KEYS: ExpenseCategory[] = [
+  "salary",
+  "rent",
+  "marketing",
+  "utilities",
+  "other",
 ];
 
 export function ExpensesTab() {
   const { user } = useAuth();
   const { activeBranchId, branches } = useBranch();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const isDirector = user?.role === "director";
 
   const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
@@ -69,6 +242,14 @@ export function ExpensesTab() {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const formatMoney = useCallback(
+    (value: string | number): string => {
+      const num = Number(value || 0);
+      return `${num.toLocaleString(c.locale)} ${c.currency}`;
+    },
+    [c.currency, c.locale],
+  );
+
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
@@ -84,14 +265,14 @@ export function ExpensesTab() {
       setExpenses(expRes.data);
       setProfit(profitRes.data);
     } catch {
-      toast.error("Xarajatlar ma'lumotlarini yuklashda xatolik.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [activeBranchId, categoryFilter]);
+  }, [activeBranchId, categoryFilter, c.loadError]);
 
   useEffect(() => {
-    loadData();
+    void loadData();
   }, [loadData]);
 
   const openModal = () => {
@@ -107,7 +288,7 @@ export function ExpensesTab() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || Number(amount) <= 0 || !expenseDate) {
-      toast.error("Barcha majburiy maydonlarni to'ldiring.");
+      toast.error(c.fillRequiredError);
       return;
     }
     setSubmitting(true);
@@ -120,24 +301,24 @@ export function ExpensesTab() {
         branch_id: isDirector ? branchId || null : undefined,
         note: note.trim(),
       });
-      toast.success("Xarajat qo'shildi!");
+      toast.success(c.createdSuccess);
       setModalOpen(false);
       await loadData();
     } catch {
-      toast.error("Xarajatni saqlashda xatolik yuz berdi.");
+      toast.error(c.saveError);
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Ushbu xarajatni o'chirmoqchimisiz?")) return;
+    if (!window.confirm(c.deleteConfirm)) return;
     try {
       await apiClient.delete(`/expenses/${id}/`);
-      toast.success("Xarajat o'chirildi!");
+      toast.success(c.deletedSuccess);
       await loadData();
     } catch {
-      toast.error("Xarajatni o'chirishda xatolik.");
+      toast.error(c.deleteError);
     }
   };
 
@@ -151,35 +332,35 @@ export function ExpensesTab() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">
-              Jami daromad
+              {c.kpiRevenue}
             </span>
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-bold text-slate-900">
-            {profit ? formatUZS(profit.total_revenue) : "0 so'm"}
+            {profit ? formatMoney(profit.total_revenue) : formatMoney(0)}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">
-              Jami xarajat
+              {c.kpiExpenses}
             </span>
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
               <TrendingDown className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-bold text-rose-600">
-            {profit ? formatUZS(profit.total_expenses) : "0 so'm"}
+            {profit ? formatMoney(profit.total_expenses) : formatMoney(0)}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">
-              Sof foyda ({profit?.margin_pct ?? 0}%)
+              {c.kpiNetProfit(profit?.margin_pct ?? 0)}
             </span>
             <div
               className={`flex h-8 w-8 items-center justify-center rounded-lg ${
@@ -196,7 +377,7 @@ export function ExpensesTab() {
               isProfitPositive ? "text-emerald-600" : "text-rose-600"
             }`}
           >
-            {profit ? formatUZS(profit.net_profit) : "0 so'm"}
+            {profit ? formatMoney(profit.net_profit) : formatMoney(0)}
           </p>
         </Card>
       </div>
@@ -213,7 +394,7 @@ export function ExpensesTab() {
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             }`}
           >
-            Barchasi
+            {c.allCategories}
           </button>
           {profit.expenses_by_category.map((cat) => (
             <button
@@ -226,14 +407,15 @@ export function ExpensesTab() {
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
-              {cat.label}: {formatUZS(cat.amount)}
+              {c.categories[cat.category] ?? cat.label}:{" "}
+              {formatMoney(cat.amount)}
             </button>
           ))}
 
           <div className="ml-auto">
             <Button size="sm" onClick={openModal}>
               <Plus className="h-4 w-4" />
-              Xarajat qo'shish
+              {c.addExpenseBtn}
             </Button>
           </div>
         </div>
@@ -254,20 +436,18 @@ export function ExpensesTab() {
           ) : expenses.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
               <TrendingDown className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">
-                Hozircha xarajatlar kiritilmagan.
-              </p>
+              <p className="mt-2 text-sm text-slate-500">{c.emptyExpenses}</p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
-                  <th className="px-6 py-3.5">Nomi</th>
-                  <th className="px-6 py-3.5">Kategoriya</th>
-                  <th className="px-6 py-3.5">Filial</th>
-                  <th className="px-6 py-3.5">Sana</th>
-                  <th className="px-6 py-3.5">Summa</th>
-                  <th className="px-6 py-3.5 text-right">Amal</th>
+                  <th className="px-6 py-3.5">{c.colTitle}</th>
+                  <th className="px-6 py-3.5">{c.colCategory}</th>
+                  <th className="px-6 py-3.5">{c.colBranch}</th>
+                  <th className="px-6 py-3.5">{c.colDate}</th>
+                  <th className="px-6 py-3.5">{c.colAmount}</th>
+                  <th className="px-6 py-3.5 text-right">{c.colAction}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -282,23 +462,25 @@ export function ExpensesTab() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <Badge variant="default">{item.category_label}</Badge>
+                      <Badge variant="default">
+                        {c.categories[item.category] ?? item.category_label}
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 text-slate-600">
-                      {item.branch_name ?? "Umumiy"}
+                      {item.branch_name ?? c.generalBranch}
                     </td>
                     <td className="px-6 py-4 text-slate-500">
                       {item.expense_date}
                     </td>
                     <td className="px-6 py-4 font-semibold text-rose-600">
-                      {formatUZS(item.amount)}
+                      {formatMoney(item.amount)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
                         className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-                        title="O'chirish"
+                        title={c.deleteTitle}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -315,13 +497,13 @@ export function ExpensesTab() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Yangi xarajat qo'shish"
+        title={c.modalTitle}
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <Input
             id="expense-title"
-            label="Nomi"
-            placeholder="Masalan: Dekabr oyi ijarasi"
+            label={c.titleLabel}
+            placeholder={c.titlePlaceholder}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -330,16 +512,16 @@ export function ExpensesTab() {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-slate-700">
-                Kategoriya
+                {c.categoryLabel}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
                 className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600"
               >
-                {CATEGORY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                {CATEGORY_KEYS.map((key) => (
+                  <option key={key} value={key}>
+                    {c.categories[key]}
                   </option>
                 ))}
               </select>
@@ -347,11 +529,11 @@ export function ExpensesTab() {
 
             <Input
               id="expense-amount"
-              label="Summa (so'm)"
+              label={c.amountLabel}
               type="number"
               min="1000"
               step="1000"
-              placeholder="Masalan: 1500000"
+              placeholder={c.amountPlaceholder}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
@@ -361,7 +543,7 @@ export function ExpensesTab() {
           <div className="grid grid-cols-2 gap-3">
             <Input
               id="expense-date"
-              label="Sana"
+              label={c.dateLabel}
               type="date"
               value={expenseDate}
               onChange={(e) => setExpenseDate(e.target.value)}
@@ -371,14 +553,14 @@ export function ExpensesTab() {
             {isDirector && (
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-slate-700">
-                  Filial
+                  {c.branchLabel}
                 </label>
                 <select
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600"
                 >
-                  <option value="">Umumiy (barcha filiallar)</option>
+                  <option value="">{c.generalAllBranches}</option>
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -391,8 +573,8 @@ export function ExpensesTab() {
 
           <Input
             id="expense-note"
-            label="Izoh (ixtiyoriy)"
-            placeholder="Qo'shimcha ma'lumot..."
+            label={c.noteLabel}
+            placeholder={c.notePlaceholder}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
@@ -403,10 +585,10 @@ export function ExpensesTab() {
               variant="secondary"
               onClick={() => setModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submitting}>
-              Saqlash
+              {t.common.save}
             </Button>
           </div>
         </form>

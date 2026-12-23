@@ -7,6 +7,7 @@ import { apiClient } from "@/api/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Group } from "@/types/academics";
 
 interface BulkLessonModalProps {
@@ -14,7 +15,7 @@ interface BulkLessonModalProps {
   onClose: () => void;
   groups: Group[];
   defaultGroupId?: string;
-  onGenerated: () => Promise<void>;
+  onGenerated: () => void | Promise<void>;
 }
 
 interface BulkResult {
@@ -22,15 +23,87 @@ interface BulkResult {
   skipped_count: number;
 }
 
-const WEEKDAY_OPTIONS = [
-  { value: 0, label: "Du" },
-  { value: 1, label: "Se" },
-  { value: 2, label: "Ch" },
-  { value: 3, label: "Pa" },
-  { value: 4, label: "Ju" },
-  { value: 5, label: "Sh" },
-  { value: 6, label: "Ya" },
-];
+interface BulkLessonCopy {
+  title: string;
+  description: string;
+  groupLabel: string;
+  selectGroup: string;
+  startDateLabel: string;
+  endDateLabel: string;
+  weekdaysLabel: string;
+  oddPreset: string;
+  evenPreset: string;
+  startTimeLabel: string;
+  endTimeLabel: string;
+  submitBtn: string;
+  validationError: string;
+  createError: string;
+  successMsg: (created: number, skipped: number) => string;
+  weekdays: string[];
+}
+
+const COPY: Record<Lang, BulkLessonCopy> = {
+  uz: {
+    title: "Avtomatik dars jadvali yaratish",
+    description:
+      "Tanlangan sanalar va hafta kunlari bo'yicha darslar bir klikda yaratiladi.",
+    groupLabel: "Guruh",
+    selectGroup: "Guruhni tanlang",
+    startDateLabel: "Boshlanish sanasi",
+    endDateLabel: "Tugash sanasi",
+    weekdaysLabel: "Hafta kunlari",
+    oddPreset: "Du-Ch-Ju",
+    evenPreset: "Se-Pa-Sh",
+    startTimeLabel: "Boshlanish vaqti",
+    endTimeLabel: "Tugash vaqti",
+    submitBtn: "Jadval yaratish",
+    validationError: "Barcha maydonlar va kamida bitta kunni tanlang.",
+    createError: "Jadval yaratishda xatolik yuz berdi.",
+    successMsg: (created, skipped) =>
+      `${created} ta dars yaratildi, ${skipped} ta dublikat o'tkazib yuborildi!`,
+    weekdays: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
+  },
+  ru: {
+    title: "Автоматическое создание расписания",
+    description:
+      "Уроки по выбранным датам и дням недели создаются в один клик.",
+    groupLabel: "Группа",
+    selectGroup: "Выберите группу",
+    startDateLabel: "Дата начала",
+    endDateLabel: "Дата окончания",
+    weekdaysLabel: "Дни недели",
+    oddPreset: "Пн-Ср-Пт",
+    evenPreset: "Вт-Чт-Сб",
+    startTimeLabel: "Время начала",
+    endTimeLabel: "Время окончания",
+    submitBtn: "Создать расписание",
+    validationError: "Заполните все поля и выберите хотя бы один день.",
+    createError: "Ошибка при создании расписания.",
+    successMsg: (created, skipped) =>
+      `Создано уроков: ${created}, пропущено дубликатов: ${skipped}!`,
+    weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+  },
+  en: {
+    title: "Auto-generate lesson schedule",
+    description:
+      "Lessons for the selected date range and weekdays will be created in one click.",
+    groupLabel: "Group",
+    selectGroup: "Select group",
+    startDateLabel: "Start date",
+    endDateLabel: "End date",
+    weekdaysLabel: "Weekdays",
+    oddPreset: "Mon-Wed-Fri",
+    evenPreset: "Tue-Thu-Sat",
+    startTimeLabel: "Start time",
+    endTimeLabel: "End time",
+    submitBtn: "Generate schedule",
+    validationError: "Please fill in all fields and select at least one day.",
+    createError: "Failed to generate schedule.",
+    successMsg: (created, skipped) =>
+      `${created} lessons created, ${skipped} duplicates skipped!`,
+    weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  },
+};
 
 function toISODate(date: Date): string {
   const y = date.getFullYear();
@@ -45,7 +118,7 @@ function getMonthRange(): { start: string; end: string } {
   return { start: toISODate(now), end: toISODate(end) };
 }
 
-function extractError(err: unknown): string {
+function extractError(err: unknown, fallback: string): string {
   const axiosErr = err as AxiosError<Record<string, string[] | string>>;
   const data = axiosErr.response?.data;
   if (data && typeof data === "object") {
@@ -54,7 +127,7 @@ function extractError(err: unknown): string {
     if (Array.isArray(firstVal) && firstVal[0]) return String(firstVal[0]);
     if (typeof firstVal === "string") return firstVal;
   }
-  return "Jadval yaratishda xatolik yuz berdi.";
+  return fallback;
 }
 
 export function BulkLessonModal({
@@ -64,6 +137,9 @@ export function BulkLessonModal({
   defaultGroupId = "",
   onGenerated,
 }: BulkLessonModalProps) {
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const [groupId, setGroupId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -97,7 +173,7 @@ export function BulkLessonModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!groupId || !startDate || !endDate || weekdays.length === 0) {
-      toast.error("Barcha maydonlar va kamida bitta kunni tanlang.");
+      toast.error(c.validationError);
       return;
     }
     setSubmitting(true);
@@ -111,12 +187,12 @@ export function BulkLessonModal({
         end_time: endTime,
       });
       toast.success(
-        `${res.data.created_count} ta dars yaratildi, ${res.data.skipped_count} ta dublikat o'tkazib yuborildi!`,
+        c.successMsg(res.data.created_count, res.data.skipped_count),
       );
       onClose();
       await onGenerated();
     } catch (err) {
-      toast.error(extractError(err));
+      toast.error(extractError(err, c.createError));
     } finally {
       setSubmitting(false);
     }
@@ -126,8 +202,8 @@ export function BulkLessonModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Avtomatik dars jadvali yaratish"
-      description="Tanlangan sanalar va hafta kunlari bo'yicha darslar bir klikda yaratiladi."
+      title={c.title}
+      description={c.description}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
@@ -135,7 +211,7 @@ export function BulkLessonModal({
             htmlFor="bulk-group"
             className="block text-sm font-medium text-slate-700"
           >
-            Guruh
+            {c.groupLabel}
           </label>
           <select
             id="bulk-group"
@@ -144,7 +220,7 @@ export function BulkLessonModal({
             className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600"
             required
           >
-            <option value="">Guruhni tanlang</option>
+            <option value="">{c.selectGroup}</option>
             {groups.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.title} ({g.course_title})
@@ -156,7 +232,7 @@ export function BulkLessonModal({
         <div className="grid grid-cols-2 gap-3">
           <Input
             id="bulk-start-date"
-            label="Boshlanish sanasi"
+            label={c.startDateLabel}
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
@@ -165,7 +241,7 @@ export function BulkLessonModal({
           />
           <Input
             id="bulk-end-date"
-            label="Tugash sanasi"
+            label={c.endDateLabel}
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
@@ -177,7 +253,7 @@ export function BulkLessonModal({
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <label className="block text-sm font-medium text-slate-700">
-              Hafta kunlari
+              {c.weekdaysLabel}
             </label>
             <div className="flex gap-1.5">
               <button
@@ -189,7 +265,7 @@ export function BulkLessonModal({
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                Du-Ch-Ju
+                {c.oddPreset}
               </button>
               <button
                 type="button"
@@ -200,26 +276,26 @@ export function BulkLessonModal({
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                Se-Pa-Sh
+                {c.evenPreset}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-7 gap-1.5">
-            {WEEKDAY_OPTIONS.map((opt) => {
-              const active = weekdays.includes(opt.value);
+            {c.weekdays.map((label, value) => {
+              const active = weekdays.includes(value);
               return (
                 <button
-                  key={opt.value}
+                  key={value}
                   type="button"
-                  onClick={() => toggleDay(opt.value)}
+                  onClick={() => toggleDay(value)}
                   className={`h-9 rounded-xl border text-xs font-semibold transition-all ${
                     active
                       ? "border-transparent bg-theme-gradient text-white shadow-theme"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  {opt.label}
+                  {label}
                 </button>
               );
             })}
@@ -229,7 +305,7 @@ export function BulkLessonModal({
         <div className="grid grid-cols-2 gap-3">
           <Input
             id="bulk-start-time"
-            label="Boshlanish vaqti"
+            label={c.startTimeLabel}
             type="time"
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
@@ -238,7 +314,7 @@ export function BulkLessonModal({
           />
           <Input
             id="bulk-end-time"
-            label="Tugash vaqti"
+            label={c.endTimeLabel}
             type="time"
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
@@ -249,11 +325,11 @@ export function BulkLessonModal({
 
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
-            Bekor qilish
+            {t.common.cancel}
           </Button>
           <Button type="submit" isLoading={submitting}>
             <Sparkles className="h-4 w-4" />
-            Jadval yaratish
+            {c.submitBtn}
           </Button>
         </div>
       </form>

@@ -22,13 +22,10 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
-import {
-  ENROLLMENT_STATUS_LABELS,
-  type EnrollmentStatus,
-} from "@/types/academics";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
+import type { EnrollmentStatus } from "@/types/academics";
 import type { AttendanceStatus } from "@/types/attendance";
 import type { StudentProfile } from "@/types/studentProfile";
-import { formatUZS } from "@/utils/format";
 
 type ProfileTab = "groups" | "payments" | "charges" | "attendance";
 
@@ -41,13 +38,243 @@ const ENROLLMENT_BADGE: Record<
   left: "default",
 };
 
-const ATTENDANCE_META: Record<
+const ATTENDANCE_VARIANT: Record<
   AttendanceStatus,
-  { label: string; variant: "success" | "warning" | "danger" }
+  "success" | "warning" | "danger"
 > = {
-  present: { label: "Keldi", variant: "success" },
-  absent_excused: { label: "Sababli", variant: "warning" },
-  absent_unexcused: { label: "Sababsiz", variant: "danger" },
+  present: "success",
+  absent_excused: "warning",
+  absent_unexcused: "danger",
+};
+
+interface StudentProfileCopy {
+  currency: string;
+  locale: string;
+  loadError: string;
+  passwordLengthError: string;
+  accountCreated: string;
+  accountCreateError: string;
+  notFound: string;
+  backToStudents: string;
+  accountActiveBadge: string;
+  createAccountBtn: string;
+  kpiTotalCharged: string;
+  kpiPaid: string;
+  kpiDebt: string;
+  kpiAttendance: string;
+  attendanceBreakdown: (
+    present: number,
+    excused: number,
+    unexcused: number,
+  ) => string;
+  tabs: Record<ProfileTab, string>;
+  emptyGroups: string;
+  emptyPayments: string;
+  emptyCharges: string;
+  emptyAttendance: string;
+  colGroup: string;
+  colCourse: string;
+  colTeacher: string;
+  colDiscount: string;
+  colStatus: string;
+  colStartDate: string;
+  colDate: string;
+  colType: string;
+  colAmount: string;
+  colMonth: string;
+  colDescription: string;
+  colTime: string;
+  paymentCash: string;
+  paymentCard: string;
+  paymentActive: string;
+  paymentCancelled: string;
+  accountModalTitle: string;
+  accountModalDesc: (phone: string) => string;
+  passwordLabel: string;
+  passwordPlaceholder: string;
+  createBtn: string;
+  enrollmentStatuses: Record<EnrollmentStatus, string>;
+  attendanceStatuses: Record<AttendanceStatus, string>;
+}
+
+const COPY: Record<Lang, StudentProfileCopy> = {
+  uz: {
+    currency: "so'm",
+    locale: "uz-UZ",
+    loadError: "O'quvchi profilini yuklashda xatolik.",
+    passwordLengthError: "Parol kamida 6 ta belgidan iborat bo'lishi kerak.",
+    accountCreated: "O'quvchi shaxsiy kabineti yaratildi!",
+    accountCreateError: "Kabinet yaratishda xatolik.",
+    notFound: "O'quvchi topilmadi.",
+    backToStudents: "O'quvchilarga qaytish",
+    accountActiveBadge: "Kabinet faol",
+    createAccountBtn: "Kabinet yaratish",
+    kpiTotalCharged: "Jami hisob",
+    kpiPaid: "To'langan",
+    kpiDebt: "Qarzdorlik",
+    kpiAttendance: "Davomat",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} keldi · ${excused} sababli · ${unexcused} sababsiz`,
+    tabs: {
+      groups: "Guruhlar",
+      payments: "To'lovlar",
+      charges: "Hisoblar",
+      attendance: "Davomat",
+    },
+    emptyGroups: "Hozircha guruhlarga yozilmagan.",
+    emptyPayments: "To'lovlar tarixi bo'sh.",
+    emptyCharges: "Hisoblar mavjud emas.",
+    emptyAttendance: "Davomat yozuvlari mavjud emas.",
+    colGroup: "Guruh",
+    colCourse: "Kurs",
+    colTeacher: "O'qituvchi",
+    colDiscount: "Chegirma",
+    colStatus: "Holat",
+    colStartDate: "Boshlangan sana",
+    colDate: "Sana",
+    colType: "Turi",
+    colAmount: "Summa",
+    colMonth: "Oy",
+    colDescription: "Izoh",
+    colTime: "Vaqt",
+    paymentCash: "Naqd",
+    paymentCard: "Karta",
+    paymentActive: "Faol",
+    paymentCancelled: "Bekor qilingan",
+    accountModalTitle: "O'quvchi kabinetini yaratish",
+    accountModalDesc: (phone) => `Login: ${phone}`,
+    passwordLabel: "Parol",
+    passwordPlaceholder: "Kamida 6 ta belgi",
+    createBtn: "Yaratish",
+    enrollmentStatuses: {
+      active: "Faol",
+      frozen: "Muzlatilgan",
+      left: "Ketgan",
+    },
+    attendanceStatuses: {
+      present: "Keldi",
+      absent_excused: "Sababli",
+      absent_unexcused: "Sababsiz",
+    },
+  },
+  ru: {
+    currency: "сум",
+    locale: "ru-RU",
+    loadError: "Ошибка при загрузке профиля ученика.",
+    passwordLengthError: "Пароль должен содержать минимум 6 символов.",
+    accountCreated: "Личный кабинет ученика создан!",
+    accountCreateError: "Ошибка при создании кабинета.",
+    notFound: "Ученик не найден.",
+    backToStudents: "Назад к ученикам",
+    accountActiveBadge: "Кабинет активен",
+    createAccountBtn: "Создать кабинет",
+    kpiTotalCharged: "Всего начислено",
+    kpiPaid: "Оплачено",
+    kpiDebt: "Задолженность",
+    kpiAttendance: "Посещаемость",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} был · ${excused} уваж. · ${unexcused} неуваж.`,
+    tabs: {
+      groups: "Группы",
+      payments: "Платежи",
+      charges: "Счета",
+      attendance: "Посещаемость",
+    },
+    emptyGroups: "Ученик пока не записан в группы.",
+    emptyPayments: "История платежей пуста.",
+    emptyCharges: "Счета отсутствуют.",
+    emptyAttendance: "Записи посещаемости отсутствуют.",
+    colGroup: "Группа",
+    colCourse: "Курс",
+    colTeacher: "Преподаватель",
+    colDiscount: "Скидка",
+    colStatus: "Статус",
+    colStartDate: "Дата начала",
+    colDate: "Дата",
+    colType: "Тип",
+    colAmount: "Сумма",
+    colMonth: "Месяц",
+    colDescription: "Примечание",
+    colTime: "Время",
+    paymentCash: "Наличные",
+    paymentCard: "Карта",
+    paymentActive: "Активен",
+    paymentCancelled: "Отменён",
+    accountModalTitle: "Создать кабинет ученика",
+    accountModalDesc: (phone) => `Логин: ${phone}`,
+    passwordLabel: "Пароль",
+    passwordPlaceholder: "Минимум 6 символов",
+    createBtn: "Создать",
+    enrollmentStatuses: {
+      active: "Активный",
+      frozen: "Заморожен",
+      left: "Выбыл",
+    },
+    attendanceStatuses: {
+      present: "Был",
+      absent_excused: "Уваж.",
+      absent_unexcused: "Неуваж.",
+    },
+  },
+  en: {
+    currency: "UZS",
+    locale: "en-US",
+    loadError: "Failed to load student profile.",
+    passwordLengthError: "Password must be at least 6 characters long.",
+    accountCreated: "Student portal account created!",
+    accountCreateError: "Failed to create account.",
+    notFound: "Student not found.",
+    backToStudents: "Back to students",
+    accountActiveBadge: "Portal active",
+    createAccountBtn: "Create account",
+    kpiTotalCharged: "Total charged",
+    kpiPaid: "Paid",
+    kpiDebt: "Debt",
+    kpiAttendance: "Attendance",
+    attendanceBreakdown: (present, excused, unexcused) =>
+      `${present} present · ${excused} excused · ${unexcused} absent`,
+    tabs: {
+      groups: "Groups",
+      payments: "Payments",
+      charges: "Charges",
+      attendance: "Attendance",
+    },
+    emptyGroups: "Not enrolled in any groups yet.",
+    emptyPayments: "Payment history is empty.",
+    emptyCharges: "No charges found.",
+    emptyAttendance: "No attendance records found.",
+    colGroup: "Group",
+    colCourse: "Course",
+    colTeacher: "Teacher",
+    colDiscount: "Discount",
+    colStatus: "Status",
+    colStartDate: "Start date",
+    colDate: "Date",
+    colType: "Type",
+    colAmount: "Amount",
+    colMonth: "Month",
+    colDescription: "Note",
+    colTime: "Time",
+    paymentCash: "Cash",
+    paymentCard: "Card",
+    paymentActive: "Active",
+    paymentCancelled: "Cancelled",
+    accountModalTitle: "Create student portal account",
+    accountModalDesc: (phone) => `Login: ${phone}`,
+    passwordLabel: "Password",
+    passwordPlaceholder: "At least 6 characters",
+    createBtn: "Create",
+    enrollmentStatuses: {
+      active: "Active",
+      frozen: "Frozen",
+      left: "Left",
+    },
+    attendanceStatuses: {
+      present: "Present",
+      absent_excused: "Excused",
+      absent_unexcused: "Absent",
+    },
+  },
 };
 
 function getInitials(name: string): string {
@@ -62,6 +289,9 @@ function getInitials(name: string): string {
 export function StudentProfilePage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const canCreateAccount = user?.role === "director" || user?.role === "admin";
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
@@ -72,6 +302,14 @@ export function StudentProfilePage() {
   const [password, setPassword] = useState("");
   const [creatingAccount, setCreatingAccount] = useState(false);
 
+  const formatMoney = useCallback(
+    (value: string | number): string => {
+      const num = Number(value || 0);
+      return `${num.toLocaleString(c.locale)} ${c.currency}`;
+    },
+    [c.currency, c.locale],
+  );
+
   const loadProfile = useCallback(async () => {
     if (!id) return;
     setLoading(true);
@@ -79,31 +317,30 @@ export function StudentProfilePage() {
       const data = await academicsApi.getStudentProfile(id);
       setProfile(data);
     } catch {
-      toast.error("O'quvchi profilini yuklashda xatolik.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, c.loadError]);
 
   useEffect(() => {
-    loadProfile();
+    void loadProfile();
   }, [loadProfile]);
 
   const handleCreateAccount = async (e: FormEvent) => {
     e.preventDefault();
     if (!id || password.length < 6) {
-      toast.error("Parol kamida 6 ta belgidan iborat bo'lishi kerak.");
+      toast.error(c.passwordLengthError);
       return;
     }
     setCreatingAccount(true);
     try {
       await academicsApi.createStudentAccount(id, password);
-      toast.success("O'quvchi shaxsiy kabineti yaratildi!");
+      toast.success(c.accountCreated);
       setAccountModalOpen(false);
       setPassword("");
       await loadProfile();
     } catch (err) {
-      console.error("CREATE ACCOUNT ERROR:", err);
       const axiosErr = err as AxiosError<Record<string, string | string[]>>;
       const data = axiosErr.response?.data;
       const firstVal = data ? Object.values(data)[0] : undefined;
@@ -112,7 +349,7 @@ export function StudentProfilePage() {
           ? String(firstVal[0])
           : firstVal
             ? String(firstVal)
-            : "Kabinet yaratishda xatolik.",
+            : c.accountCreateError,
       );
     } finally {
       setCreatingAccount(false);
@@ -139,15 +376,13 @@ export function StudentProfilePage() {
   if (!profile) {
     return (
       <Card className="p-12 text-center">
-        <p className="text-sm font-semibold text-slate-700">
-          O'quvchi topilmadi.
-        </p>
+        <p className="text-sm font-semibold text-slate-700">{c.notFound}</p>
         <Link
           to="/students"
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          O'quvchilarga qaytish
+          {c.backToStudents}
         </Link>
       </Card>
     );
@@ -158,10 +393,14 @@ export function StudentProfilePage() {
   const attendanceNum = Number(attendance.attendance_rate) || 0;
 
   const tabs: { key: ProfileTab; label: string; count: number }[] = [
-    { key: "groups", label: "Guruhlar", count: enrollments.length },
-    { key: "payments", label: "To'lovlar", count: finance.payments.length },
-    { key: "charges", label: "Hisoblar", count: finance.charges.length },
-    { key: "attendance", label: "Davomat", count: attendance.total_lessons },
+    { key: "groups", label: c.tabs.groups, count: enrollments.length },
+    { key: "payments", label: c.tabs.payments, count: finance.payments.length },
+    { key: "charges", label: c.tabs.charges, count: finance.charges.length },
+    {
+      key: "attendance",
+      label: c.tabs.attendance,
+      count: attendance.total_lessons,
+    },
   ];
 
   return (
@@ -171,7 +410,7 @@ export function StudentProfilePage() {
         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs transition-colors hover:border-slate-300 hover:text-blue-600"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        O'quvchilarga qaytish
+        {c.backToStudents}
       </Link>
 
       {/* Hero Header */}
@@ -195,7 +434,7 @@ export function StudentProfilePage() {
                 )}
                 {profile.has_account && (
                   <Badge variant="success" dot>
-                    Kabinet faol
+                    {c.accountActiveBadge}
                   </Badge>
                 )}
               </div>
@@ -212,7 +451,7 @@ export function StudentProfilePage() {
           {canCreateAccount && !profile.has_account && (
             <Button onClick={() => setAccountModalOpen(true)}>
               <KeyRound className="h-4 w-4" />
-              Kabinet yaratish
+              {c.createAccountBtn}
             </Button>
           )}
         </div>
@@ -224,14 +463,14 @@ export function StudentProfilePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Jami hisob
+              {c.kpiTotalCharged}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
               <Receipt className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-3 text-xl font-extrabold tabular-nums text-slate-900">
-            {formatUZS(finance.total_charged)}
+            {formatMoney(finance.total_charged)}
           </p>
         </Card>
 
@@ -239,14 +478,14 @@ export function StudentProfilePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              To'langan
+              {c.kpiPaid}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
               <CreditCard className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-3 text-xl font-extrabold tabular-nums text-emerald-600">
-            {formatUZS(finance.total_paid)}
+            {formatMoney(finance.total_paid)}
           </p>
         </Card>
 
@@ -260,7 +499,7 @@ export function StudentProfilePage() {
           />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Qarzdorlik
+              {c.kpiDebt}
             </span>
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset ${
@@ -277,7 +516,7 @@ export function StudentProfilePage() {
               debtValue > 0 ? "text-rose-600" : "text-emerald-600"
             }`}
           >
-            {formatUZS(finance.debt)}
+            {formatMoney(finance.debt)}
           </p>
         </Card>
 
@@ -285,7 +524,7 @@ export function StudentProfilePage() {
           <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">
-              Davomat
+              {c.kpiAttendance}
             </span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/60">
               <CalendarCheck className="h-4 w-4" />
@@ -301,8 +540,11 @@ export function StudentProfilePage() {
             />
           </div>
           <p className="mt-1.5 text-[11px] font-medium text-slate-500">
-            {attendance.present} keldi · {attendance.absent_excused} sababli ·{" "}
-            {attendance.absent_unexcused} sababsiz
+            {c.attendanceBreakdown(
+              attendance.present,
+              attendance.absent_excused,
+              attendance.absent_unexcused,
+            )}
           </p>
         </Card>
       </div>
@@ -348,19 +590,19 @@ export function StudentProfilePage() {
                   <GraduationCap className="h-6 w-6" />
                 </div>
                 <p className="mt-2.5 text-sm font-medium text-slate-500">
-                  Hozircha guruhlarga yozilmagan.
+                  {c.emptyGroups}
                 </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">Guruh</th>
-                    <th className="px-6 py-3.5">Kurs</th>
-                    <th className="px-6 py-3.5">O'qituvchi</th>
-                    <th className="px-6 py-3.5">Chegirma</th>
-                    <th className="px-6 py-3.5">Holat</th>
-                    <th className="px-6 py-3.5">Boshlangan sana</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colCourse}</th>
+                    <th className="px-6 py-3.5">{c.colTeacher}</th>
+                    <th className="px-6 py-3.5">{c.colDiscount}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                    <th className="px-6 py-3.5">{c.colStartDate}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -380,12 +622,12 @@ export function StudentProfilePage() {
                       </td>
                       <td className="px-6 py-3.5 font-medium tabular-nums text-slate-600">
                         {Number.parseFloat(enr.discount) > 0
-                          ? formatUZS(enr.discount)
+                          ? formatMoney(enr.discount)
                           : "—"}
                       </td>
                       <td className="px-6 py-3.5">
                         <Badge variant={ENROLLMENT_BADGE[enr.status]} dot>
-                          {ENROLLMENT_STATUS_LABELS[enr.status]}
+                          {c.enrollmentStatuses[enr.status]}
                         </Badge>
                       </td>
                       <td className="px-6 py-3.5 tabular-nums text-slate-500">
@@ -400,17 +642,17 @@ export function StudentProfilePage() {
           {activeTab === "payments" &&
             (finance.payments.length === 0 ? (
               <p className="py-14 text-center text-sm text-slate-500">
-                To'lovlar tarixi bo'sh.
+                {c.emptyPayments}
               </p>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">Sana</th>
-                    <th className="px-6 py-3.5">Guruh</th>
-                    <th className="px-6 py-3.5">Turi</th>
-                    <th className="px-6 py-3.5">Summa</th>
-                    <th className="px-6 py-3.5">Holat</th>
+                    <th className="px-6 py-3.5">{c.colDate}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colType}</th>
+                    <th className="px-6 py-3.5">{c.colAmount}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -432,11 +674,13 @@ export function StudentProfilePage() {
                           ) : (
                             <CreditCard className="h-4 w-4 text-blue-500" />
                           )}
-                          {pay.payment_type === "cash" ? "Naqd" : "Karta"}
+                          {pay.payment_type === "cash"
+                            ? c.paymentCash
+                            : c.paymentCard}
                         </span>
                       </td>
                       <td className="px-6 py-3.5 font-bold tabular-nums text-slate-900">
-                        {formatUZS(pay.amount)}
+                        {formatMoney(pay.amount)}
                       </td>
                       <td className="px-6 py-3.5">
                         <Badge
@@ -445,7 +689,9 @@ export function StudentProfilePage() {
                           }
                           dot
                         >
-                          {pay.status === "active" ? "Faol" : "Bekor qilingan"}
+                          {pay.status === "active"
+                            ? c.paymentActive
+                            : c.paymentCancelled}
                         </Badge>
                       </td>
                     </tr>
@@ -457,16 +703,16 @@ export function StudentProfilePage() {
           {activeTab === "charges" &&
             (finance.charges.length === 0 ? (
               <p className="py-14 text-center text-sm text-slate-500">
-                Hisoblar mavjud emas.
+                {c.emptyCharges}
               </p>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">Oy</th>
-                    <th className="px-6 py-3.5">Guruh</th>
-                    <th className="px-6 py-3.5">Summa</th>
-                    <th className="px-6 py-3.5">Izoh</th>
+                    <th className="px-6 py-3.5">{c.colMonth}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colAmount}</th>
+                    <th className="px-6 py-3.5">{c.colDescription}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -482,7 +728,7 @@ export function StudentProfilePage() {
                         {ch.group_title}
                       </td>
                       <td className="px-6 py-3.5 font-bold tabular-nums text-slate-900">
-                        {formatUZS(ch.amount)}
+                        {formatMoney(ch.amount)}
                       </td>
                       <td className="px-6 py-3.5 text-slate-500">
                         {ch.description || "—"}
@@ -496,44 +742,41 @@ export function StudentProfilePage() {
           {activeTab === "attendance" &&
             (attendance.records.length === 0 ? (
               <p className="py-14 text-center text-sm text-slate-500">
-                Davomat yozuvlari mavjud emas.
+                {c.emptyAttendance}
               </p>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">Sana</th>
-                    <th className="px-6 py-3.5">Vaqt</th>
-                    <th className="px-6 py-3.5">Guruh</th>
-                    <th className="px-6 py-3.5">Holat</th>
+                    <th className="px-6 py-3.5">{c.colDate}</th>
+                    <th className="px-6 py-3.5">{c.colTime}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colStatus}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {attendance.records.map((rec) => {
-                    const meta = ATTENDANCE_META[rec.status];
-                    return (
-                      <tr
-                        key={rec.id}
-                        className="transition-colors hover:bg-slate-50/70"
-                      >
-                        <td className="px-6 py-3.5 font-medium tabular-nums text-slate-900">
-                          {rec.lesson_date}
-                        </td>
-                        <td className="px-6 py-3.5 tabular-nums text-slate-500">
-                          {rec.start_time.slice(0, 5)} –{" "}
-                          {rec.end_time.slice(0, 5)}
-                        </td>
-                        <td className="px-6 py-3.5 font-semibold text-slate-900">
-                          {rec.group_title}
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <Badge variant={meta.variant} dot>
-                            {meta.label}
-                          </Badge>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {attendance.records.map((rec) => (
+                    <tr
+                      key={rec.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5 font-medium tabular-nums text-slate-900">
+                        {rec.lesson_date}
+                      </td>
+                      <td className="px-6 py-3.5 tabular-nums text-slate-500">
+                        {rec.start_time.slice(0, 5)} –{" "}
+                        {rec.end_time.slice(0, 5)}
+                      </td>
+                      <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        {rec.group_title}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge variant={ATTENDANCE_VARIANT[rec.status]} dot>
+                          {c.attendanceStatuses[rec.status]}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             ))}
@@ -544,15 +787,15 @@ export function StudentProfilePage() {
       <Modal
         open={accountModalOpen}
         onClose={() => setAccountModalOpen(false)}
-        title="O'quvchi kabinetini yaratish"
-        description={`Login: ${student.phone_number}`}
+        title={c.accountModalTitle}
+        description={c.accountModalDesc(student.phone_number)}
       >
         <form onSubmit={handleCreateAccount} className="space-y-4">
           <Input
             id="student-account-password"
-            label="Parol"
+            label={c.passwordLabel}
             type="password"
-            placeholder="Kamida 6 ta belgi"
+            placeholder={c.passwordPlaceholder}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -563,10 +806,10 @@ export function StudentProfilePage() {
               variant="secondary"
               onClick={() => setAccountModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={creatingAccount}>
-              Yaratish
+              {c.createBtn}
             </Button>
           </div>
         </form>

@@ -11,8 +11,9 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { StaffCreatePayload } from "@/types/academics";
-import { ROLE_LABELS, type UserProfile, type UserRole } from "@/types/auth";
+import type { UserProfile, UserRole } from "@/types/auth";
 
 const ROLE_BADGE_VARIANT: Record<
   UserRole,
@@ -33,6 +34,148 @@ const ROLE_AVATAR_CLASS: Record<UserRole, string> = {
   student: "bg-slate-100 text-slate-600 ring-slate-200/70",
 };
 
+interface StaffCopy {
+  title: string;
+  countBadge: (n: number) => string;
+  allBranches: string;
+  subtitleSuffix: string;
+  searchPlaceholder: string;
+  addStaffBtn: string;
+  statTeachers: string;
+  statManagement: string;
+  statAccountants: string;
+  emptySearch: string;
+  emptyStaff: string;
+  loadError: string;
+  phoneFormatError: string;
+  staffCreated: string;
+  staffCreateError: string;
+  colFullName: string;
+  colPhone: string;
+  colBranch: string;
+  colRole: string;
+  modalTitle: string;
+  modalDesc: string;
+  nameLabel: string;
+  namePlaceholder: string;
+  phoneLabel: string;
+  passwordLabel: string;
+  roleLabel: string;
+  branchLabel: string;
+  roles: Record<UserRole, string>;
+}
+
+const COPY: Record<Lang, StaffCopy> = {
+  uz: {
+    title: "Xodimlar",
+    countBadge: (n) => `${n} ta`,
+    allBranches: "Barcha filiallar",
+    subtitleSuffix: "markaz xodimlari ro'yxati va yangi xodim qo'shish",
+    searchPlaceholder: "Ism, telefon yoki rol...",
+    addStaffBtn: "Xodim qo'shish",
+    statTeachers: "O'qituvchilar",
+    statManagement: "Rahbariyat",
+    statAccountants: "Buxgalterlar",
+    emptySearch: "Qidiruv bo'yicha xodim topilmadi",
+    emptyStaff: "Hozircha xodimlar yo'q",
+    loadError: "Xodimlar ro'yxatini yuklashda xatolik yuz berdi.",
+    phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
+    staffCreated: "Yangi xodim qo'shildi!",
+    staffCreateError: "Xodim qo'shishda xatolik yuz berdi.",
+    colFullName: "F.I.O",
+    colPhone: "Telefon raqami",
+    colBranch: "Filial",
+    colRole: "Lavozim",
+    modalTitle: "Yangi xodim qo'shish",
+    modalDesc: "Yangi xodim avtomatik sizning markazingizga biriktiriladi",
+    nameLabel: "F.I.O",
+    namePlaceholder: "Masalan: Sardor Karimov",
+    phoneLabel: "Telefon raqami",
+    passwordLabel: "Parol (kamida 8 belgi)",
+    roleLabel: "Lavozim",
+    branchLabel: "Filial (bo'sh qoldirilsa barcha filiallarga kiradi)",
+    roles: {
+      director: "Direktor",
+      admin: "Administrator",
+      teacher: "O'qituvchi",
+      accountant: "Buxgalter",
+      student: "O'quvchi",
+    },
+  },
+  ru: {
+    title: "Сотрудники",
+    countBadge: (n) => `${n}`,
+    allBranches: "Все филиалы",
+    subtitleSuffix: "список сотрудников центра и добавление новых",
+    searchPlaceholder: "Имя, телефон или роль...",
+    addStaffBtn: "Добавить сотрудника",
+    statTeachers: "Преподаватели",
+    statManagement: "Руководство",
+    statAccountants: "Бухгалтеры",
+    emptySearch: "По вашему запросу сотрудники не найдены",
+    emptyStaff: "Пока нет сотрудников",
+    loadError: "Ошибка при загрузке списка сотрудников.",
+    phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
+    staffCreated: "Новый сотрудник добавлен!",
+    staffCreateError: "Ошибка при добавлении сотрудника.",
+    colFullName: "Ф.И.О",
+    colPhone: "Номер телефона",
+    colBranch: "Филиал",
+    colRole: "Должность",
+    modalTitle: "Добавить сотрудника",
+    modalDesc: "Новый сотрудник автоматически прикрепляется к вашему центру",
+    nameLabel: "Ф.И.О",
+    namePlaceholder: "Например: Сардор Каримов",
+    phoneLabel: "Номер телефона",
+    passwordLabel: "Пароль (минимум 8 символов)",
+    roleLabel: "Должность",
+    branchLabel: "Филиал (если пусто — доступ ко всем филиалам)",
+    roles: {
+      director: "Директор",
+      admin: "Администратор",
+      teacher: "Преподаватель",
+      accountant: "Бухгалтер",
+      student: "Ученик",
+    },
+  },
+  en: {
+    title: "Staff",
+    countBadge: (n) => `${n}`,
+    allBranches: "All branches",
+    subtitleSuffix: "center staff directory and adding new members",
+    searchPlaceholder: "Name, phone, or role...",
+    addStaffBtn: "Add staff",
+    statTeachers: "Teachers",
+    statManagement: "Management",
+    statAccountants: "Accountants",
+    emptySearch: "No staff members match your search",
+    emptyStaff: "No staff members yet",
+    loadError: "Failed to load staff list.",
+    phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
+    staffCreated: "New staff member added!",
+    staffCreateError: "Failed to add staff member.",
+    colFullName: "Full name",
+    colPhone: "Phone number",
+    colBranch: "Branch",
+    colRole: "Role",
+    modalTitle: "Add staff member",
+    modalDesc: "The new member will be automatically assigned to your center",
+    nameLabel: "Full name",
+    namePlaceholder: "e.g. Sardor Karimov",
+    phoneLabel: "Phone number",
+    passwordLabel: "Password (at least 8 characters)",
+    roleLabel: "Role",
+    branchLabel: "Branch (leave empty for access to all branches)",
+    roles: {
+      director: "Director",
+      admin: "Administrator",
+      teacher: "Teacher",
+      accountant: "Accountant",
+      student: "Student",
+    },
+  },
+};
+
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -45,6 +188,9 @@ function getInitials(name: string): string {
 export function StaffPage() {
   const { user } = useAuth();
   const { branches, activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const c = COPY[lang];
+
   const isDirector = user?.role === "director";
 
   const [staff, setStaff] = useState<UserProfile[]>([]);
@@ -65,14 +211,14 @@ export function StaffPage() {
       const data = await usersApi.getStaff(1, activeBranchId);
       setStaff(data.results);
     } catch {
-      toast.error("Xodimlar ro'yxatini yuklashda xatolik yuz berdi.");
+      toast.error(c.loadError);
     } finally {
       setLoading(false);
     }
-  }, [activeBranchId]);
+  }, [activeBranchId, c.loadError]);
 
   useEffect(() => {
-    loadStaff();
+    void loadStaff();
   }, [loadStaff]);
 
   const openCreateModal = () => {
@@ -87,7 +233,7 @@ export function StaffPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!/^\+998\d{9}$/.test(phone)) {
-      toast.error("Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.");
+      toast.error(c.phoneFormatError);
       return;
     }
     setSubmitting(true);
@@ -99,7 +245,7 @@ export function StaffPage() {
         role,
         branch_id: isDirector ? branchId || null : (user?.branch_id ?? null),
       });
-      toast.success("Yangi xodim qo'shildi!");
+      toast.success(c.staffCreated);
       setModalOpen(false);
       await loadStaff();
     } catch (err) {
@@ -109,7 +255,7 @@ export function StaffPage() {
         const firstVal = Object.values(detail)[0];
         toast.error(Array.isArray(firstVal) ? firstVal[0] : String(firstVal));
       } else {
-        toast.error("Xodim qo'shishda xatolik yuz berdi.");
+        toast.error(c.staffCreateError);
       }
     } finally {
       setSubmitting(false);
@@ -121,13 +267,13 @@ export function StaffPage() {
     label: string;
   }> = isDirector
     ? [
-        { value: "TEACHER", label: "O'qituvchi" },
-        { value: "ADMIN", label: "Administrator" },
-        { value: "ACCOUNTANT", label: "Buxgalter" },
+        { value: "TEACHER", label: c.roles.teacher },
+        { value: "ADMIN", label: c.roles.admin },
+        { value: "ACCOUNTANT", label: c.roles.accountant },
       ]
     : [
-        { value: "TEACHER", label: "O'qituvchi" },
-        { value: "ACCOUNTANT", label: "Buxgalter" },
+        { value: "TEACHER", label: c.roles.teacher },
+        { value: "ACCOUNTANT", label: c.roles.accountant },
       ];
 
   const normalizedQuery = search.trim().toLowerCase();
@@ -136,7 +282,7 @@ export function StaffPage() {
         (item) =>
           item.full_name.toLowerCase().includes(normalizedQuery) ||
           item.phone_number.toLowerCase().includes(normalizedQuery) ||
-          ROLE_LABELS[item.role].toLowerCase().includes(normalizedQuery) ||
+          c.roles[item.role].toLowerCase().includes(normalizedQuery) ||
           (item.branch_name ?? "").toLowerCase().includes(normalizedQuery),
       )
     : staff;
@@ -153,13 +299,15 @@ export function StaffPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Xodimlar
+              {c.title}
             </h2>
-            {!loading && <Badge variant="info">{staff.length} ta</Badge>}
+            {!loading && (
+              <Badge variant="info">{c.countBadge(staff.length)}</Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            {activeBranch ? `${activeBranch.name} — ` : "Barcha filiallar — "}
-            markaz xodimlari ro'yxati va yangi xodim qo'shish
+            {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
+            {c.subtitleSuffix}
           </p>
         </div>
 
@@ -168,7 +316,7 @@ export function StaffPage() {
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Ism, telefon yoki rol..."
+              placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
@@ -176,7 +324,7 @@ export function StaffPage() {
           </div>
           <Button onClick={openCreateModal}>
             <Plus className="h-4 w-4" />
-            Xodim qo'shish
+            {c.addStaffBtn}
           </Button>
         </div>
       </div>
@@ -185,26 +333,26 @@ export function StaffPage() {
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            O'qituvchilar
+            {c.statTeachers}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">
-            {teacherCount} ta
+            {c.countBadge(teacherCount)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Rahbariyat
+            {c.statManagement}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-blue-600">
-            {adminCount} ta
+            {c.countBadge(adminCount)}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Buxgalterlar
+            {c.statAccountants}
           </p>
           <p className="mt-1 text-xl font-extrabold tabular-nums text-violet-600">
-            {accountantCount} ta
+            {c.countBadge(accountantCount)}
           </p>
         </div>
       </div>
@@ -226,19 +374,17 @@ export function StaffPage() {
                 <UserCog className="h-7 w-7" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-700">
-                {normalizedQuery
-                  ? "Qidiruv bo'yicha xodim topilmadi"
-                  : "Hozircha xodimlar yo'q"}
+                {normalizedQuery ? c.emptySearch : c.emptyStaff}
               </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">F.I.O</th>
-                  <th className="px-6 py-3.5">Telefon raqami</th>
-                  <th className="px-6 py-3.5">Filial</th>
-                  <th className="px-6 py-3.5">Lavozim</th>
+                  <th className="px-6 py-3.5">{c.colFullName}</th>
+                  <th className="px-6 py-3.5">{c.colPhone}</th>
+                  <th className="px-6 py-3.5">{c.colBranch}</th>
+                  <th className="px-6 py-3.5">{c.colRole}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -271,12 +417,12 @@ export function StaffPage() {
                     <td className="px-6 py-4">
                       <span className="inline-flex items-center gap-1.5 text-slate-600">
                         <Building2 className="h-3.5 w-3.5 text-slate-400" />
-                        {item.branch_name ?? "Barcha filiallar"}
+                        {item.branch_name ?? c.allBranches}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <Badge variant={ROLE_BADGE_VARIANT[item.role]} dot>
-                        {ROLE_LABELS[item.role]}
+                        {c.roles[item.role]}
                       </Badge>
                     </td>
                   </tr>
@@ -290,21 +436,21 @@ export function StaffPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title="Yangi xodim qo'shish"
-        description="Yangi xodim avtomatik sizning markazingizga biriktiriladi"
+        title={c.modalTitle}
+        description={c.modalDesc}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="staff-name"
-            label="F.I.O"
-            placeholder="Masalan: Sardor Karimov"
+            label={c.nameLabel}
+            placeholder={c.namePlaceholder}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
           />
           <Input
             id="staff-phone"
-            label="Telefon raqami"
+            label={c.phoneLabel}
             placeholder="+998901234567"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -312,7 +458,7 @@ export function StaffPage() {
           />
           <Input
             id="staff-password"
-            label="Parol (kamida 8 belgi)"
+            label={c.passwordLabel}
             type="password"
             placeholder="••••••••"
             value={password}
@@ -322,7 +468,7 @@ export function StaffPage() {
           />
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
-              Lavozim
+              {c.roleLabel}
             </label>
             <select
               value={role}
@@ -342,14 +488,14 @@ export function StaffPage() {
           {isDirector && (
             <div className="space-y-1.5">
               <label className="block text-[13px] font-semibold text-slate-700">
-                Filial (bo'sh qoldirilsa barcha filiallarga kiradi)
+                {c.branchLabel}
               </label>
               <select
                 value={branchId}
                 onChange={(e) => setBranchId(e.target.value)}
                 className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
               >
-                <option value="">Barcha filiallar</option>
+                <option value="">{c.allBranches}</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -365,10 +511,10 @@ export function StaffPage() {
               variant="secondary"
               onClick={() => setModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submitting}>
-              Saqlash
+              {t.common.save}
             </Button>
           </div>
         </form>

@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
+import { useLanguage } from "@/context/LanguageContext";
+import type { Lang } from "@/i18n/translations";
 import type { Course } from "@/types/academics";
 import { formatUZS } from "@/utils/format";
 
@@ -36,9 +38,120 @@ const CARD_ACCENTS = [
   },
 ];
 
+const COPY: Record<
+  Lang,
+  {
+    title: string;
+    branchSubtitle: (name: string) => string;
+    allSubtitle: string;
+    addBtn: string;
+    emptyTitle: string;
+    emptyHint: string;
+    noDesc: string;
+    monthlyFee: string;
+    perMonth: string;
+    editAria: string;
+    editTitle: string;
+    createTitle: string;
+    modalDesc: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    branchLabel: string;
+    selectBranch: string;
+    descLabel: string;
+    descPlaceholder: string;
+    priceLabel: string;
+    loadError: string;
+    updatedToast: string;
+    createdToast: string;
+    saveError: string;
+  }
+> = {
+  uz: {
+    title: "Kurslar",
+    branchSubtitle: (name) => `${name} filiali kurslari va narxlari`,
+    allSubtitle: "O'quv markazidagi barcha kurslar va narxlari",
+    addBtn: "Kurs qo'shish",
+    emptyTitle: "Hozircha kurslar qo'shilmagan",
+    emptyHint: "Yangi kurs yaratish uchun yuqoridagi tugmani bosing",
+    noDesc: "Ushbu kurs uchun tavsif kiritilmagan.",
+    monthlyFee: "Oylik to'lov",
+    perMonth: "/ oy",
+    editAria: "Kursni tahrirlash",
+    editTitle: "Kursni tahrirlash",
+    createTitle: "Yangi kurs qo'shish",
+    modalDesc: "Kurs nomi, filial va oylik narxini kiriting",
+    nameLabel: "Kurs nomi",
+    namePlaceholder: "Masalan: Python Backend",
+    branchLabel: "Filial",
+    selectBranch: "Filialni tanlang",
+    descLabel: "Tavsif (ixtiyoriy)",
+    descPlaceholder: "Kurs haqida qisqacha ma'lumot",
+    priceLabel: "Narxi (so'm)",
+    loadError: "Kurslarni yuklashda xatolik yuz berdi.",
+    updatedToast: "Kurs yangilandi!",
+    createdToast: "Yangi kurs yaratildi!",
+    saveError: "Kursni saqlashda xatolik yuz berdi.",
+  },
+  ru: {
+    title: "Курсы",
+    branchSubtitle: (name) => `Курсы и цены филиала ${name}`,
+    allSubtitle: "Все курсы и цены учебного центра",
+    addBtn: "Добавить курс",
+    emptyTitle: "Курсы пока не добавлены",
+    emptyHint: "Нажмите кнопку выше, чтобы создать новый курс",
+    noDesc: "Описание для этого курса не добавлено.",
+    monthlyFee: "Ежемесячная оплата",
+    perMonth: "/ мес",
+    editAria: "Редактировать курс",
+    editTitle: "Редактировать курс",
+    createTitle: "Добавить новый курс",
+    modalDesc: "Укажите название курса, филиал и ежемесячную цену",
+    nameLabel: "Название курса",
+    namePlaceholder: "Например: Python Backend",
+    branchLabel: "Филиал",
+    selectBranch: "Выберите филиал",
+    descLabel: "Описание (необязательно)",
+    descPlaceholder: "Краткая информация о курсе",
+    priceLabel: "Цена (сум)",
+    loadError: "Ошибка загрузки курсов.",
+    updatedToast: "Курс обновлён!",
+    createdToast: "Новый курс создан!",
+    saveError: "Ошибка при сохранении курса.",
+  },
+  en: {
+    title: "Courses",
+    branchSubtitle: (name) => `Courses and pricing for ${name}`,
+    allSubtitle: "All courses and pricing across your center",
+    addBtn: "Add course",
+    emptyTitle: "No courses yet",
+    emptyHint: "Click the button above to create a new course",
+    noDesc: "No description provided for this course.",
+    monthlyFee: "Monthly fee",
+    perMonth: "/ mo",
+    editAria: "Edit course",
+    editTitle: "Edit course",
+    createTitle: "Add new course",
+    modalDesc: "Enter course title, branch, and monthly price",
+    nameLabel: "Course title",
+    namePlaceholder: "e.g. Python Backend",
+    branchLabel: "Branch",
+    selectBranch: "Select branch",
+    descLabel: "Description (optional)",
+    descPlaceholder: "Brief overview of the course",
+    priceLabel: "Price (UZS)",
+    loadError: "Failed to load courses.",
+    updatedToast: "Course updated!",
+    createdToast: "New course created!",
+    saveError: "Failed to save course.",
+  },
+};
+
 export function CoursesPage() {
   const { user } = useAuth();
   const { branches, activeBranchId, activeBranch } = useBranch();
+  const { lang, t } = useLanguage();
+  const copy = COPY[lang];
   const canEdit = user?.role === "director" || user?.role === "admin";
   const isDirector = user?.role === "director";
 
@@ -62,14 +175,14 @@ export function CoursesPage() {
       );
       setCourses(data.results);
     } catch {
-      toast.error("Kurslarni yuklashda xatolik yuz berdi.");
+      toast.error(copy.loadError);
     } finally {
       setLoading(false);
     }
-  }, [activeBranchId]);
+  }, [activeBranchId, copy.loadError]);
 
   useEffect(() => {
-    loadCourses();
+    void loadCourses();
   }, [loadCourses]);
 
   const openCreate = () => {
@@ -102,15 +215,15 @@ export function CoursesPage() {
       };
       if (editing) {
         await academicsApi.updateCourse(editing.id, payload);
-        toast.success("Kurs yangilandi!");
+        toast.success(copy.updatedToast);
       } else {
         await academicsApi.createCourse(payload);
-        toast.success("Yangi kurs yaratildi!");
+        toast.success(copy.createdToast);
       }
       setModalOpen(false);
       await loadCourses();
     } catch {
-      toast.error("Kursni saqlashda xatolik yuz berdi.");
+      toast.error(copy.saveError);
     } finally {
       setSubmitting(false);
     }
@@ -122,20 +235,24 @@ export function CoursesPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-              Kurslar
+              {copy.title}
             </h2>
-            {!loading && <Badge variant="info">{courses.length} ta</Badge>}
+            {!loading && (
+              <Badge variant="info">
+                {courses.length} {t.common.pcs}
+              </Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-slate-500">
             {activeBranch
-              ? `${activeBranch.name} filiali kurslari va narxlari`
-              : "O'quv markazidagi barcha kurslar va narxlari"}
+              ? copy.branchSubtitle(activeBranch.name)
+              : copy.allSubtitle}
           </p>
         </div>
         {canEdit && (
           <Button onClick={openCreate}>
             <Plus className="h-4 w-4" />
-            Kurs qo'shish
+            {copy.addBtn}
           </Button>
         )}
       </div>
@@ -159,11 +276,9 @@ export function CoursesPage() {
             <BookOpen className="h-7 w-7" />
           </div>
           <p className="mt-3 text-sm font-semibold text-slate-700">
-            Hozircha kurslar qo'shilmagan
+            {copy.emptyTitle}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Yangi kurs yaratish uchun yuqoridagi tugmani bosing
-          </p>
+          <p className="mt-1 text-xs text-slate-500">{copy.emptyHint}</p>
         </Card>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -203,7 +318,7 @@ export function CoursesPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(course)}
-                        aria-label="Kursni tahrirlash"
+                        aria-label={copy.editAria}
                         className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-slate-100 hover:text-blue-600"
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -212,21 +327,20 @@ export function CoursesPage() {
                   </div>
 
                   <p className="mt-4 line-clamp-2 min-h-[40px] text-[13.5px] leading-relaxed text-slate-500">
-                    {course.description ||
-                      "Ushbu kurs uchun tavsif kiritilmagan."}
+                    {course.description || copy.noDesc}
                   </p>
                 </div>
 
                 <div className="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Oylik to'lov
+                      {copy.monthlyFee}
                     </p>
-                    <p className="mt-0.5 text-xl font-extrabold tracking-tight tabular-nums text-theme">
+                    <p className="text-theme mt-0.5 text-xl font-extrabold tracking-tight tabular-nums">
                       {formatUZS(course.price)}
                     </p>
                   </div>
-                  <Badge variant="default">/ oy</Badge>
+                  <Badge variant="default">{copy.perMonth}</Badge>
                 </div>
               </Card>
             );
@@ -237,14 +351,14 @@ export function CoursesPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? "Kursni tahrirlash" : "Yangi kurs qo'shish"}
-        description="Kurs nomi, filial va oylik narxini kiriting"
+        title={editing ? copy.editTitle : copy.createTitle}
+        description={copy.modalDesc}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             id="course-title"
-            label="Kurs nomi"
-            placeholder="Masalan: Python Backend"
+            label={copy.nameLabel}
+            placeholder={copy.namePlaceholder}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
@@ -255,7 +369,7 @@ export function CoursesPage() {
                 htmlFor="course-branch"
                 className="block text-[13px] font-semibold text-slate-700"
               >
-                Filial
+                {copy.branchLabel}
               </label>
               <select
                 id="course-branch"
@@ -264,7 +378,7 @@ export function CoursesPage() {
                 className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
                 required
               >
-                <option value="">Filialni tanlang</option>
+                <option value="">{copy.selectBranch}</option>
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -278,12 +392,12 @@ export function CoursesPage() {
               htmlFor="course-desc"
               className="block text-[13px] font-semibold text-slate-700"
             >
-              Tavsif (ixtiyoriy)
+              {copy.descLabel}
             </label>
             <textarea
               id="course-desc"
               rows={3}
-              placeholder="Kurs haqida qisqacha ma'lumot"
+              placeholder={copy.descPlaceholder}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 p-3 text-sm text-slate-900 outline-none focus:border-blue-500"
@@ -291,7 +405,7 @@ export function CoursesPage() {
           </div>
           <Input
             id="course-price"
-            label="Narxi (so'm)"
+            label={copy.priceLabel}
             type="number"
             min="0"
             step="1000"
@@ -306,10 +420,10 @@ export function CoursesPage() {
               variant="secondary"
               onClick={() => setModalOpen(false)}
             >
-              Bekor qilish
+              {t.common.cancel}
             </Button>
             <Button type="submit" isLoading={submitting}>
-              Saqlash
+              {t.common.save}
             </Button>
           </div>
         </form>

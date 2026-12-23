@@ -1,4 +1,5 @@
 import { apiClient } from "@/api/client";
+import type { Lang } from "@/i18n/translations";
 
 export interface AiChatMessage {
   role: "user" | "assistant";
@@ -13,15 +14,22 @@ export const aiApi = {
     message: string;
     branch_id?: string | null;
     history?: AiChatMessage[];
+    lang?: Lang;
   }): Promise<string> {
-    const res = await apiClient.post<{ reply: string }>("/ai/chat/", payload);
+    const res = await apiClient.post<{ reply: string }>("/ai/chat/", {
+      ...payload,
+      lang: payload.lang ?? "uz",
+    });
     return res.data.reply;
   },
 
-  async getDashboardInsights(branchId?: string | null): Promise<string> {
+  async getDashboardInsights(
+    branchId?: string | null,
+    lang: Lang = "uz",
+  ): Promise<string> {
     const res = await apiClient.post<{ summary: string }>(
       "/ai/dashboard-insights/",
-      { branch_id: branchId ?? null },
+      { branch_id: branchId ?? null, lang },
     );
     return res.data.summary;
   },
@@ -31,10 +39,14 @@ export const aiApi = {
     recipient_name: string;
     context_text?: string;
     tone: AiMessageTone;
+    lang?: Lang;
   }): Promise<string> {
     const res = await apiClient.post<{ message: string }>(
       "/ai/generate-message/",
-      payload,
+      {
+        ...payload,
+        lang: payload.lang ?? "uz",
+      },
     );
     return res.data.message;
   },
