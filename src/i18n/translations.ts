@@ -1,5 +1,7 @@
 import type { Lang } from "@/context/LanguageContext";
 
+export type { Lang };
+
 export interface TranslationDict {
   common: {
     save: string;
@@ -12,8 +14,13 @@ export interface TranslationDict {
     search: string;
     loading: string;
     allBranches: string;
+    allGroups: string;
     yes: string;
     no: string;
+    copy: string;
+    copied: string;
+    pcs: string;
+    currency: string;
   };
   sections: {
     main: string;
@@ -39,17 +46,22 @@ export interface TranslationDict {
     subtitle: string;
     placeholder: string;
     send: string;
+    clear: string;
     clearChat: string;
     copy: string;
     copied: string;
     noReply: string;
     error: string;
+    errorReply: string;
+    emptyHint: string;
     analyzeBtn: string;
     refreshBtn: string;
     insightsTitle: string;
     insightsDesc: string;
   };
 }
+
+export type TranslationSchema = TranslationDict;
 
 export const translations: Record<Lang, TranslationDict> = {
   uz: {
@@ -64,8 +76,13 @@ export const translations: Record<Lang, TranslationDict> = {
       search: "Qidirish",
       loading: "Yuklanmoqda...",
       allBranches: "Barcha filiallar",
+      allGroups: "Barcha guruhlar",
       yes: "Ha",
       no: "Yo'q",
+      copy: "Nusxa olish",
+      copied: "Nusxalandi",
+      pcs: "ta",
+      currency: "so'm",
     },
     sections: {
       main: "Asosiy",
@@ -91,11 +108,14 @@ export const translations: Record<Lang, TranslationDict> = {
       subtitle: "Markaz bo'yicha aqlli tahlil va tavsiyalar",
       placeholder: "Savolingizni yozing...",
       send: "Yuborish",
+      clear: "Tozalash",
       clearChat: "Suhbatni tozalash",
       copy: "Nusxalash",
       copied: "Nusxalandi",
       noReply: "Javob olinmadi. Qayta urinib ko'ring.",
       error: "AI bilan bog'lanishda xatolik yuz berdi.",
+      errorReply: "Xatolik yuz berdi. Qayta urinib ko'ring.",
+      emptyHint: "Markaz bo'yicha istalgan savolingizni bering...",
       analyzeBtn: "Tahlil qilish",
       refreshBtn: "Yangilash",
       insightsTitle: "AI Dashboard Tahlili",
@@ -114,8 +134,13 @@ export const translations: Record<Lang, TranslationDict> = {
       search: "Поиск",
       loading: "Загрузка...",
       allBranches: "Все филиалы",
+      allGroups: "Все группы",
       yes: "Да",
       no: "Нет",
+      copy: "Копировать",
+      copied: "Скопировано",
+      pcs: "шт.",
+      currency: "сум",
     },
     sections: {
       main: "Основное",
@@ -141,11 +166,14 @@ export const translations: Record<Lang, TranslationDict> = {
       subtitle: "Умная аналитика и рекомендации по центру",
       placeholder: "Задайте вопрос...",
       send: "Отправить",
+      clear: "Очистить",
       clearChat: "Очистить чат",
       copy: "Копировать",
       copied: "Скопировано",
       noReply: "Ответ не получен. Попробуйте ещё раз.",
       error: "Ошибка при обращении к AI.",
+      errorReply: "Произошла ошибка. Попробуйте снова.",
+      emptyHint: "Задайте любой вопрос о вашем центре...",
       analyzeBtn: "Анализировать",
       refreshBtn: "Обновить",
       insightsTitle: "AI-анализ дашборда",
@@ -164,8 +192,13 @@ export const translations: Record<Lang, TranslationDict> = {
       search: "Search",
       loading: "Loading...",
       allBranches: "All branches",
+      allGroups: "All groups",
       yes: "Yes",
       no: "No",
+      copy: "Copy",
+      copied: "Copied",
+      pcs: "pcs",
+      currency: "UZS",
     },
     sections: {
       main: "Main",
@@ -191,11 +224,14 @@ export const translations: Record<Lang, TranslationDict> = {
       subtitle: "Smart analytics and recommendations for your center",
       placeholder: "Ask a question...",
       send: "Send",
+      clear: "Clear",
       clearChat: "Clear chat",
       copy: "Copy",
       copied: "Copied",
       noReply: "No reply received. Please try again.",
       error: "Failed to connect to AI.",
+      errorReply: "An error occurred. Please try again.",
+      emptyHint: "Ask anything about your center...",
       analyzeBtn: "Analyze",
       refreshBtn: "Refresh",
       insightsTitle: "AI Dashboard Insights",
