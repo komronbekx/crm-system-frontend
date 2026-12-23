@@ -1273,7 +1273,7 @@ export function AttendancePage() {
         onClose={() => setBulkModalOpen(false)}
         groups={groups}
         defaultGroupId={groupFilter}
-        onCreated={() => void loadLessons()}
+        onGenerated={() => void loadLessons()}
       />
     </div>
   );

@@ -15,7 +15,7 @@ interface BulkLessonModalProps {
   onClose: () => void;
   groups: Group[];
   defaultGroupId?: string;
-  onGenerated: () => Promise<void>;
+  onGenerated: () => void | Promise<void>;
 }
 
 interface BulkResult {
