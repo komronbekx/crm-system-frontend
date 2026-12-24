@@ -9,6 +9,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   Settings,
   User,
@@ -25,6 +26,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AiAssistantWidget } from "@/components/ai/AiAssistantWidget";
 import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { Badge } from "@/components/ui/Badge";
 import { useAuth } from "@/context/AuthContext";
@@ -99,6 +101,13 @@ const NAV_ITEMS: NavItem[] = [
     section: "manage",
   },
   {
+    to: "/announcements",
+    labelKey: "announcements",
+    icon: Megaphone,
+    roles: ["director", "admin", "accountant", "teacher"],
+    section: "manage",
+  },
+  {
     to: "/staff",
     labelKey: "staff",
     icon: UserCog,
@@ -121,6 +130,7 @@ const LAYOUT_TEXT: Record<
   {
     systemSubtitle: string;
     eduCenter: string;
+    branchLabel: string;
     selectBranch: string;
     openMenu: string;
     collapseMenu: string;
@@ -130,6 +140,7 @@ const LAYOUT_TEXT: Record<
   uz: {
     systemSubtitle: "Boshqaruv tizimi",
     eduCenter: "O'quv markazi",
+    branchLabel: "Biriktirilgan filial",
     selectBranch: "Filialni tanlang",
     openMenu: "Menyuni ochish",
     collapseMenu: "Menyuni yig'ish",
@@ -144,6 +155,7 @@ const LAYOUT_TEXT: Record<
   ru: {
     systemSubtitle: "Система управления",
     eduCenter: "Учебный центр",
+    branchLabel: "Ваш филиал",
     selectBranch: "Выберите филиал",
     openMenu: "Открыть меню",
     collapseMenu: "Свернуть меню",
@@ -158,6 +170,7 @@ const LAYOUT_TEXT: Record<
   en: {
     systemSubtitle: "Management system",
     eduCenter: "Education center",
+    branchLabel: "Assigned branch",
     selectBranch: "Select branch",
     openMenu: "Open menu",
     collapseMenu: "Collapse menu",
@@ -208,6 +221,14 @@ export function AppLayout() {
   if (!user) return null;
 
   const isDirector = user.role === "director";
+  const assignedBranchName =
+    user.branch_name ??
+    branches.find((b) => b.id === user.branch_id)?.name ??
+    null;
+  const displayBranchName = isDirector
+    ? (activeBranch?.name ?? null)
+    : assignedBranchName;
+
   const visibleItems = NAV_ITEMS.filter((item) =>
     item.roles.includes(user.role),
   );
@@ -235,98 +256,125 @@ export function AppLayout() {
     navigate("/login");
   };
 
-  const renderBranchSwitcher = (compact = false) => {
-    if (!isDirector || branches.length === 0) return null;
+  const renderBranchSection = (compact = false) => {
+    if (isDirector && branches.length > 0) {
+      return (
+        <div
+          className={`relative ${compact ? "flex justify-center" : ""}`}
+          ref={branchMenuRef}
+        >
+          <button
+            type="button"
+            onClick={() => setBranchMenuOpen((prev) => !prev)}
+            title={activeBranch ? activeBranch.name : t.common.allBranches}
+            className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 text-left ring-1 ring-slate-200/80 transition-all duration-150 hover:bg-slate-100 hover:ring-slate-300 ${
+              compact ? "h-10 w-10 justify-center p-0" : ""
+            }`}
+          >
+            <div className="bg-theme-soft text-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-slate-200/70">
+              <Building2 className="h-4 w-4" />
+            </div>
+            {!compact && (
+              <>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold leading-tight text-slate-900">
+                    {activeBranch ? activeBranch.name : t.common.allBranches}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
+                    {ui.eduCenter}
+                  </p>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 ${
+                    branchMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </>
+            )}
+          </button>
 
-    return (
-      <div
-        className={`relative ${compact ? "flex justify-center" : ""}`}
-        ref={branchMenuRef}
-      >
-        <button
-          type="button"
-          onClick={() => setBranchMenuOpen((prev) => !prev)}
-          title={activeBranch ? activeBranch.name : t.common.allBranches}
-          className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 text-left ring-1 ring-slate-200/80 transition-all duration-150 hover:bg-slate-100 hover:ring-slate-300 ${
-            compact ? "h-10 w-10 justify-center p-0" : ""
+          {branchMenuOpen && (
+            <div
+              className={`absolute z-40 mt-2 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-xl shadow-slate-900/10 backdrop-blur-md ${
+                compact ? "left-0 w-56" : "inset-x-0"
+              }`}
+            >
+              <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                {ui.selectBranch}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveBranchId(null);
+                  setBranchMenuOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                  activeBranchId === null
+                    ? "bg-theme-soft text-theme font-semibold"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <span className="truncate">{t.common.allBranches}</span>
+                {activeBranchId === null && (
+                  <Check className="text-theme h-3.5 w-3.5 shrink-0" />
+                )}
+              </button>
+
+              {branches.map((branch) => {
+                const selected = activeBranchId === branch.id;
+                return (
+                  <button
+                    key={branch.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveBranchId(branch.id);
+                      setBranchMenuOpen(false);
+                    }}
+                    className={`mt-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                      selected
+                        ? "bg-theme-soft text-theme font-semibold"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    }`}
+                  >
+                    <span className="truncate">{branch.name}</span>
+                    {selected && (
+                      <Check className="text-theme h-3.5 w-3.5 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (!isDirector && assignedBranchName) {
+      return (
+        <div
+          title={assignedBranchName}
+          className={`flex w-full items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 ring-1 ring-slate-200/80 ${
+            compact ? "mx-auto h-10 w-10 justify-center p-0" : ""
           }`}
         >
           <div className="bg-theme-soft text-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-slate-200/70">
             <Building2 className="h-4 w-4" />
           </div>
           {!compact && (
-            <>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold leading-tight text-slate-900">
-                  {activeBranch ? activeBranch.name : t.common.allBranches}
-                </p>
-                <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
-                  {ui.eduCenter}
-                </p>
-              </div>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 ${
-                  branchMenuOpen ? "rotate-180" : ""
-                }`}
-              />
-            </>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold leading-tight text-slate-900">
+                {assignedBranchName}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500">
+                {ui.branchLabel}
+              </p>
+            </div>
           )}
-        </button>
+        </div>
+      );
+    }
 
-        {branchMenuOpen && (
-          <div
-            className={`absolute z-40 mt-2 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-xl shadow-slate-900/10 backdrop-blur-md ${
-              compact ? "left-0 w-56" : "inset-x-0"
-            }`}
-          >
-            <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              {ui.selectBranch}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveBranchId(null);
-                setBranchMenuOpen(false);
-              }}
-              className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
-                activeBranchId === null
-                  ? "bg-theme-soft text-theme font-semibold"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              <span className="truncate">{t.common.allBranches}</span>
-              {activeBranchId === null && (
-                <Check className="text-theme h-3.5 w-3.5 shrink-0" />
-              )}
-            </button>
-
-            {branches.map((branch) => {
-              const selected = activeBranchId === branch.id;
-              return (
-                <button
-                  key={branch.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveBranchId(branch.id);
-                    setBranchMenuOpen(false);
-                  }}
-                  className={`mt-0.5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
-                    selected
-                      ? "bg-theme-soft text-theme font-semibold"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <span className="truncate">{branch.name}</span>
-                  {selected && (
-                    <Check className="text-theme h-3.5 w-3.5 shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
+    return null;
   };
 
   const renderNavGroups = (compact = false, onNavigate?: () => void) => (
@@ -383,6 +431,10 @@ export function AppLayout() {
     </nav>
   );
 
+  const showBranchBar =
+    (isDirector && branches.length > 0) ||
+    (!isDirector && Boolean(assignedBranchName));
+
   return (
     <div className="app-canvas flex min-h-screen text-slate-900">
       {/* Desktop Sidebar */}
@@ -428,10 +480,10 @@ export function AppLayout() {
           </div>
         </div>
 
-        {/* Branch Switcher */}
-        {isDirector && branches.length > 0 && (
+        {/* Branch Switcher / Assigned Branch Card */}
+        {showBranchBar && (
           <div className="border-b border-slate-100/90 px-3 py-3">
-            {renderBranchSwitcher(collapsed)}
+            {renderBranchSection(collapsed)}
           </div>
         )}
 
@@ -485,9 +537,9 @@ export function AppLayout() {
               </button>
             </div>
 
-            {isDirector && branches.length > 0 && (
+            {showBranchBar && (
               <div className="border-b border-slate-100 px-3 py-3">
-                {renderBranchSwitcher(false)}
+                {renderBranchSection(false)}
               </div>
             )}
 
@@ -522,9 +574,9 @@ export function AppLayout() {
               <h1 className="truncate text-[19px] font-bold tracking-tight text-slate-900">
                 {currentTitle}
               </h1>
-              {isDirector && activeBranch && (
+              {displayBranchName && (
                 <Badge variant="info" dot className="hidden sm:inline-flex">
-                  {activeBranch.name}
+                  {displayBranchName}
                 </Badge>
               )}
             </div>
@@ -532,6 +584,7 @@ export function AppLayout() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <GlobalSearch />
+            <NotificationBell />
             <LanguageSwitcher />
             <ThemeSwitcher />
 
@@ -573,6 +626,12 @@ export function AppLayout() {
                     <p className="mt-0.5 truncate text-xs text-slate-500">
                       {user.phone_number}
                     </p>
+                    {displayBranchName && (
+                      <p className="text-theme mt-1.5 flex items-center gap-1.5 truncate text-[11px] font-semibold">
+                        <Building2 className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{displayBranchName}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div className="p-1.5">

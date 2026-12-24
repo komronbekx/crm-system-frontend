@@ -9,6 +9,7 @@ import {
   KeyRound,
   Phone,
   Receipt,
+  Send,
   Wallet,
 } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -16,6 +17,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import { SendNotificationModal } from "@/components/layout/SendNotificationModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -58,6 +60,8 @@ interface StudentProfileCopy {
   backToStudents: string;
   accountActiveBadge: string;
   createAccountBtn: string;
+  sendMessageBtn: string;
+  noAccountHint: string;
   kpiTotalCharged: string;
   kpiPaid: string;
   kpiDebt: string;
@@ -109,6 +113,8 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     backToStudents: "O'quvchilarga qaytish",
     accountActiveBadge: "Kabinet faol",
     createAccountBtn: "Kabinet yaratish",
+    sendMessageBtn: "Xabar yuborish",
+    noAccountHint: "Xabar yuborish uchun avval o'quvchi kabinetini yarating.",
     kpiTotalCharged: "Jami hisob",
     kpiPaid: "To'langan",
     kpiDebt: "Qarzdorlik",
@@ -168,6 +174,9 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     backToStudents: "Назад к ученикам",
     accountActiveBadge: "Кабинет активен",
     createAccountBtn: "Создать кабинет",
+    sendMessageBtn: "Отправить сообщение",
+    noAccountHint:
+      "Сначала создайте кабинет ученика, чтобы отправить сообщение.",
     kpiTotalCharged: "Всего начислено",
     kpiPaid: "Оплачено",
     kpiDebt: "Задолженность",
@@ -227,6 +236,8 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     backToStudents: "Back to students",
     accountActiveBadge: "Portal active",
     createAccountBtn: "Create account",
+    sendMessageBtn: "Send message",
+    noAccountHint: "Create a student portal account first to send a message.",
     kpiTotalCharged: "Total charged",
     kpiPaid: "Paid",
     kpiDebt: "Debt",
@@ -293,12 +304,18 @@ export function StudentProfilePage() {
   const c = COPY[lang];
 
   const canCreateAccount = user?.role === "director" || user?.role === "admin";
+  const canSendMessage =
+    user?.role === "director" ||
+    user?.role === "admin" ||
+    user?.role === "accountant" ||
+    user?.role === "teacher";
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<ProfileTab>("groups");
 
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [notifyModalOpen, setNotifyModalOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [creatingAccount, setCreatingAccount] = useState(false);
 
@@ -448,12 +465,29 @@ export function StudentProfilePage() {
             </div>
           </div>
 
-          {canCreateAccount && !profile.has_account && (
-            <Button onClick={() => setAccountModalOpen(true)}>
-              <KeyRound className="h-4 w-4" />
-              {c.createAccountBtn}
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {canSendMessage && (
+              <Button
+                variant={
+                  canCreateAccount && !profile.has_account
+                    ? "secondary"
+                    : "primary"
+                }
+                disabled={!profile.has_account}
+                title={!profile.has_account ? c.noAccountHint : undefined}
+                onClick={() => setNotifyModalOpen(true)}
+              >
+                <Send className="h-4 w-4" />
+                {c.sendMessageBtn}
+              </Button>
+            )}
+            {canCreateAccount && !profile.has_account && (
+              <Button onClick={() => setAccountModalOpen(true)}>
+                <KeyRound className="h-4 w-4" />
+                {c.createAccountBtn}
+              </Button>
+            )}
+          </div>
         </div>
       </Card>
 
@@ -814,6 +848,13 @@ export function StudentProfilePage() {
           </div>
         </form>
       </Modal>
+
+      <SendNotificationModal
+        open={notifyModalOpen}
+        onClose={() => setNotifyModalOpen(false)}
+        defaultTarget="student"
+        defaultStudentId={student.id}
+      />
     </div>
   );
 }
