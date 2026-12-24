@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 
@@ -5,6 +6,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { BranchProvider } from "@/context/BranchContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
 import { AttendancePage } from "@/pages/AttendancePage";
 import { BranchesPage } from "@/pages/BranchesPage";
 import { CoursesPage } from "@/pages/CoursesPage";
@@ -20,8 +22,6 @@ import { StudentPortalPage } from "@/pages/StudentPortalPage";
 import { StudentProfilePage } from "@/pages/StudentProfilePage";
 import { StudentsPage } from "@/pages/StudentsPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
-
-import { useEffect } from "react";
 import { initDynamicFavicon } from "@/utils/favicon";
 
 export default function App() {
@@ -71,6 +71,10 @@ export default function App() {
                       element={<StudentProfilePage />}
                     />
                     <Route path="/attendance" element={<AttendancePage />} />
+                    <Route
+                      path="/announcements"
+                      element={<AnnouncementsPage />}
+                    />
                   </Route>
 
                   <Route
