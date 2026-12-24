@@ -163,6 +163,7 @@ export function NotificationBell() {
   );
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const containerRef = useRef<HTMLDivElement>(null);
 
   const availableCategories = useMemo(() => {
@@ -185,7 +186,7 @@ export function NotificationBell() {
   }, [items, statusFilter, categoryFilter]);
 
   const formatRelativeTime = (iso: string): string => {
-    const diffMs = Date.now() - new Date(iso).getTime();
+    const diffMs = nowMs - new Date(iso).getTime();
     const mins = Math.floor(diffMs / 60_000);
     if (mins < 1) return c.justNow;
     if (mins < 60) return c.minsAgo(mins);
@@ -223,6 +224,7 @@ export function NotificationBell() {
       const data = await notificationsApi.list();
       setItems(data.results);
       setUnreadCount(data.unread_count);
+      setNowMs(Date.now());
     } catch {
       // silent
     } finally {
@@ -233,6 +235,7 @@ export function NotificationBell() {
   useEffect(() => {
     void fetchUnreadCount();
     const timer = setInterval(() => {
+      setNowMs(Date.now());
       void fetchUnreadCount();
     }, 30_000);
     return () => clearInterval(timer);
