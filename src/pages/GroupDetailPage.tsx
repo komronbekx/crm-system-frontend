@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   GraduationCap,
   Phone,
+  Send,
   Users,
   Wallet,
 } from "lucide-react";
@@ -13,8 +14,11 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import { SendNotificationModal } from "@/components/layout/SendNotificationModal";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { useAuth } from "@/context/AuthContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { EnrollmentStatus } from "@/types/academics";
 import type { GroupDetail } from "@/types/groupDetail";
@@ -37,6 +41,7 @@ interface GroupDetailCopy {
   notFound: string;
   backToGroups: string;
   teacherLabel: string;
+  sendMessageBtn: string;
   goToAttendance: string;
   kpiStudents: string;
   kpiTotalSuffix: (total: number) => string;
@@ -69,6 +74,7 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     notFound: "Guruh topilmadi.",
     backToGroups: "Guruhlarga qaytish",
     teacherLabel: "O'qituvchi:",
+    sendMessageBtn: "Xabar yuborish",
     goToAttendance: "Davomatga o'tish",
     kpiStudents: "O'quvchilar",
     kpiTotalSuffix: (total) => `/ ${total} jami`,
@@ -103,6 +109,7 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     notFound: "Группа не найдена.",
     backToGroups: "Назад к группам",
     teacherLabel: "Преподаватель:",
+    sendMessageBtn: "Отправить сообщение",
     goToAttendance: "Перейти к посещаемости",
     kpiStudents: "Ученики",
     kpiTotalSuffix: (total) => `/ ${total} всего`,
@@ -137,6 +144,7 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     notFound: "Group not found.",
     backToGroups: "Back to groups",
     teacherLabel: "Teacher:",
+    sendMessageBtn: "Send message",
     goToAttendance: "Go to attendance",
     kpiStudents: "Students",
     kpiTotalSuffix: (total) => `/ ${total} total`,
@@ -177,12 +185,20 @@ function getInitials(name: string): string {
 
 export function GroupDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const { lang } = useLanguage();
   const c = COPY[lang];
+
+  const canSendMessage =
+    user?.role === "director" ||
+    user?.role === "admin" ||
+    user?.role === "accountant" ||
+    user?.role === "teacher";
 
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<GroupTab>("students");
+  const [notifyModalOpen, setNotifyModalOpen] = useState(false);
 
   const formatMoney = useCallback(
     (value: string | number): string => {
@@ -295,13 +311,25 @@ export function GroupDetailPage() {
             </div>
           </div>
 
-          <Link
-            to="/attendance"
-            className="bg-theme-gradient shadow-theme inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-105"
-          >
-            <CalendarCheck className="h-4 w-4" />
-            {c.goToAttendance}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {canSendMessage && (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setNotifyModalOpen(true)}
+              >
+                <Send className="h-4 w-4" />
+                {c.sendMessageBtn}
+              </Button>
+            )}
+            <Link
+              to="/attendance"
+              className="bg-theme-gradient shadow-theme inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-105"
+            >
+              <CalendarCheck className="h-4 w-4" />
+              {c.goToAttendance}
+            </Link>
+          </div>
         </div>
       </Card>
 
@@ -567,6 +595,13 @@ export function GroupDetailPage() {
           )}
         </div>
       </Card>
+
+      <SendNotificationModal
+        open={notifyModalOpen}
+        onClose={() => setNotifyModalOpen(false)}
+        defaultTarget="group"
+        defaultGroupId={group.id}
+      />
     </div>
   );
 }

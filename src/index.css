@@ -1,8 +1,5 @@
 @import "tailwindcss";
 
-/* =========================================================
-   1. RANG MAVZULARI (Light Mode)
-   ========================================================= */
 :root,
 [data-theme="ocean"] {
   --accent-from: #2563eb;
@@ -64,9 +61,6 @@
   --app-glow: rgba(14, 165, 233, 0.09);
 }
 
-/* =========================================================
-   2. DARK MODE: fon va aksent sozlamalari
-   ========================================================= */
 [data-mode="dark"] {
   color-scheme: dark;
   --app-bg: #0b1120;
@@ -104,9 +98,6 @@
   --accent-border: rgba(56, 189, 248, 0.32);
 }
 
-/* =========================================================
-   3. BASE STYLES VA TIPOGRAFIKA
-   ========================================================= */
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -128,7 +119,6 @@
       color 200ms ease;
   }
 
-  /* Sarlavhalar — Sora */
   h1,
   h2,
   h3,
@@ -141,7 +131,6 @@
     letter-spacing: -0.03em;
   }
 
-  /* Kodlar va klaviatura tugmalari — JetBrains Mono */
   code,
   kbd,
   pre,
@@ -149,7 +138,6 @@
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   }
 
-  /* Raqamlar ustunlarda tekis turishi uchun */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -183,13 +171,10 @@
   }
 }
 
-/* =========================================================
-   4. THEME UTILITIES VA ANIMATSIYA
-   ========================================================= */
 .font-num {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-family: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .bg-theme-gradient {
@@ -234,7 +219,6 @@
   --tw-ring-color: var(--accent-glow);
 }
 
-/* Hardcoded ko'k havola, tugma va focus klasslarini temaga ulash */
 .text-blue-600 {
   color: var(--accent-text);
 }
@@ -287,7 +271,6 @@
   animation: pageFadeIn 0.22s ease-out;
 }
 
-/* Light Mode: Recharts yumshoqroq chiziqlar */
 .recharts-cartesian-grid-vertical {
   display: none;
 }
@@ -296,9 +279,6 @@
   stroke: rgba(148, 163, 184, 0.2);
 }
 
-/* =========================================================
-   5. DARK MODE: surface, border, matn, hover va chartlar
-   ========================================================= */
 [data-mode="dark"] body {
   color: #e2e8f0;
 }
@@ -311,7 +291,6 @@
   background-color: #475569;
 }
 
-/* Surface (kartalar, sidebar, header, dropdown, sanalar) */
 [data-mode="dark"] .bg-white,
 [data-mode="dark"] .bg-white\/95,
 [data-mode="dark"] .bg-white\/90 {
@@ -348,7 +327,6 @@
   background-color: #1e293b;
 }
 
-/* Hover qoidalar (barcha opacity variantlari bilan) */
 [data-mode="dark"] .hover\:bg-slate-50:hover,
 [data-mode="dark"] .hover\:bg-slate-50\/60:hover,
 [data-mode="dark"] .hover\:bg-slate-50\/70:hover,
@@ -364,12 +342,10 @@
   background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Jadvallar hover'da och kulrang bo'lib ketmasligi uchun */
 [data-mode="dark"] tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.045) !important;
 }
 
-/* Chegaralar va ajratkichlar (Tailwind v4 divide-y fix bilan) */
 [data-mode="dark"] .border-slate-100,
 [data-mode="dark"] .border-slate-100\/90 {
   border-color: rgba(51, 65, 85, 0.5);
@@ -394,7 +370,6 @@
   border-color: rgba(51, 65, 85, 0.55) !important;
 }
 
-/* Matn ranglari */
 [data-mode="dark"] .text-slate-900,
 [data-mode="dark"] .text-slate-800 {
   color: #f1f5f9;
@@ -414,7 +389,6 @@
   color: #f8fafc;
 }
 
-/* Badge va rangli matnlar tiniqligi */
 [data-mode="dark"] .text-blue-700 {
   color: #93c5fd;
 }
@@ -441,7 +415,6 @@
   color: #c4b5fd;
 }
 
-/* Rangli yumshoq fonlar va tanlangan qatorlar */
 [data-mode="dark"] .bg-blue-50,
 [data-mode="dark"] .bg-blue-50\/60,
 [data-mode="dark"] .bg-blue-50\/70,
@@ -496,7 +469,6 @@
   --tw-ring-color: rgba(167, 139, 250, 0.3);
 }
 
-/* Form elementlar */
 [data-mode="dark"] input,
 [data-mode="dark"] select,
 [data-mode="dark"] textarea {
@@ -516,7 +488,6 @@
   color: #cbd5e1;
 }
 
-/* Recharts: Dark Mode setka, donut chiziqlari, tooltip va o'qlar */
 [data-mode="dark"] .recharts-cartesian-grid line {
   stroke: rgba(148, 163, 184, 0.12) !important;
 }
