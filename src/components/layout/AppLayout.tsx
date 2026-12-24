@@ -4,13 +4,13 @@ import {
   CalendarCheck,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   GraduationCap,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   User,
   UserCog,
@@ -267,12 +267,12 @@ export function AppLayout() {
             type="button"
             onClick={() => setBranchMenuOpen((prev) => !prev)}
             title={activeBranch ? activeBranch.name : t.common.allBranches}
-            className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 text-left ring-1 ring-slate-200/80 transition-all duration-150 hover:bg-slate-100 hover:ring-slate-300 ${
-              compact ? "h-10 w-10 justify-center p-0" : ""
+            className={`group flex w-full cursor-pointer items-center gap-2.5 rounded-xl bg-slate-50/80 px-2.5 py-2 text-left ring-1 ring-slate-200/70 transition-colors hover:bg-slate-100/90 ${
+              compact ? "h-9 w-9 justify-center p-0" : ""
             }`}
           >
-            <div className="bg-theme-soft text-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-slate-200/70">
-              <Building2 className="h-4 w-4" />
+            <div className="bg-theme-soft text-theme flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+              <Building2 className="h-3.5 w-3.5" />
             </div>
             {!compact && (
               <>
@@ -285,7 +285,7 @@ export function AppLayout() {
                   </p>
                 </div>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 ${
+                  className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-200 group-hover:text-slate-600 ${
                     branchMenuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -353,12 +353,12 @@ export function AppLayout() {
       return (
         <div
           title={assignedBranchName}
-          className={`flex w-full items-center gap-2.5 rounded-xl bg-slate-50/90 p-2 ring-1 ring-slate-200/80 ${
-            compact ? "mx-auto h-10 w-10 justify-center p-0" : ""
+          className={`flex w-full items-center gap-2.5 rounded-xl bg-slate-50/80 px-2.5 py-2 ring-1 ring-slate-200/70 ${
+            compact ? "mx-auto h-9 w-9 justify-center p-0" : ""
           }`}
         >
-          <div className="bg-theme-soft text-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-slate-200/70">
-            <Building2 className="h-4 w-4" />
+          <div className="bg-theme-soft text-theme flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+            <Building2 className="h-3.5 w-3.5" />
           </div>
           {!compact && (
             <div className="min-w-0 flex-1">
@@ -378,15 +378,15 @@ export function AppLayout() {
   };
 
   const renderNavGroups = (compact = false, onNavigate?: () => void) => (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
       {SECTIONS.map((section) => {
         const items = visibleItems.filter((item) => item.section === section);
         if (items.length === 0) return null;
 
         return (
-          <div key={section} className="space-y-1">
+          <div key={section} className="space-y-0.5">
             {!compact && (
-              <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-400">
                 {t.sections[section]}
               </p>
             )}
@@ -401,22 +401,22 @@ export function AppLayout() {
                   title={compact ? label : undefined}
                   onClick={onNavigate}
                   className={({ isActive }) =>
-                    `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-150 ${
+                    `group relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] transition-all duration-150 ${
                       compact ? "justify-center px-0" : ""
                     } ${
                       isActive
-                        ? "bg-theme-gradient shadow-theme text-white"
-                        : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                        ? "bg-theme-gradient shadow-theme font-semibold text-white"
+                        : "font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <Icon
-                        className={`h-[18px] w-[18px] shrink-0 transition-transform duration-150 ${
+                        className={`h-[17px] w-[17px] shrink-0 transition-colors ${
                           isActive
                             ? "text-white"
-                            : "text-slate-400 group-hover:scale-105 group-hover:text-slate-700"
+                            : "text-slate-400 group-hover:text-slate-700"
                         }`}
                       />
                       {!compact && <span className="truncate">{label}</span>}
@@ -436,53 +436,53 @@ export function AppLayout() {
     (!isDirector && Boolean(assignedBranchName));
 
   return (
-    <div className="app-canvas flex min-h-screen text-slate-900">
-      {/* Desktop Sidebar */}
+    <div className="app-canvas flex min-h-screen gap-3 p-3 text-slate-900">
+      {/* Desktop Sidebar — Floating / Ajratilgan karta */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-slate-200/75 bg-white shadow-[1px_0_24px_-12px_rgba(15,23,42,0.08)] transition-all duration-200 md:flex ${
-          collapsed ? "w-[76px]" : "w-[260px]"
+        className={`sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-900/5 transition-all duration-200 md:flex ${
+          collapsed ? "w-[68px]" : "w-[252px]"
         }`}
       >
-        {/* Floating Collapse Button */}
-        <button
-          type="button"
-          onClick={() => setCollapsed((prev) => !prev)}
-          aria-label={collapsed ? ui.openMenu : ui.collapseMenu}
-          className="hover:text-theme absolute -right-3 top-6 z-40 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm transition-all hover:scale-105 hover:border-slate-300"
-        >
-          {collapsed ? (
-            <ChevronRight className="h-3.5 w-3.5" />
-          ) : (
-            <ChevronLeft className="h-3.5 w-3.5" />
-          )}
-        </button>
-
-        {/* Brand */}
+        {/* Brand & Collapse Toggle */}
         <div
-          className={`flex h-[70px] items-center border-b border-slate-100/90 ${
-            collapsed ? "justify-center px-3" : "px-5"
+          className={`flex h-[64px] items-center border-b border-slate-100/90 ${
+            collapsed ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="bg-theme-gradient-br shadow-theme flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            {!collapsed && (
+          {!collapsed && (
+            <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
+              <div className="bg-theme-gradient-br shadow-theme flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white">
+                <GraduationCap className="h-[18px] w-[18px]" />
+              </div>
               <div className="min-w-0">
-                <p className="truncate text-[17px] font-extrabold leading-none tracking-tight text-slate-900">
+                <p className="truncate text-[16px] font-extrabold leading-none tracking-tight text-slate-900">
                   Edu<span className="text-theme">CRM</span>
                 </p>
-                <p className="mt-1 truncate text-[11px] font-medium text-slate-400">
+                <p className="mt-0.5 truncate text-[10.5px] font-medium text-slate-400">
                   {ui.systemSubtitle}
                 </p>
               </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            title={collapsed ? ui.openMenu : ui.collapseMenu}
+            aria-label={collapsed ? ui.openMenu : ui.collapseMenu}
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-[18px] w-[18px]" />
+            ) : (
+              <PanelLeftClose className="h-[18px] w-[18px]" />
             )}
-          </div>
+          </button>
         </div>
 
         {/* Branch Switcher / Assigned Branch Card */}
         {showBranchBar && (
-          <div className="border-b border-slate-100/90 px-3 py-3">
+          <div className="border-b border-slate-100/90 px-3 py-2.5">
             {renderBranchSection(collapsed)}
           </div>
         )}
@@ -491,17 +491,17 @@ export function AppLayout() {
         {renderNavGroups(collapsed)}
 
         {/* Minimal Footer */}
-        <div className="border-t border-slate-100/90 px-4 py-3">
+        <div className="border-t border-slate-100/90 px-3.5 py-2.5">
           {!collapsed ? (
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
               <span>EduCRM Platform</span>
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+              <span className="font-mono rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
                 v2.0
               </span>
             </div>
           ) : (
             <div className="flex justify-center">
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+              <span className="font-mono rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
                 v2
               </span>
             </div>
@@ -519,12 +519,12 @@ export function AppLayout() {
             className="flex h-full w-72 flex-col bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex h-[70px] items-center justify-between border-b border-slate-100 px-5">
-              <div className="flex items-center gap-3">
-                <div className="bg-theme-gradient-br shadow-theme flex h-9 w-9 items-center justify-center rounded-xl text-white">
-                  <GraduationCap className="h-5 w-5" />
+            <div className="flex h-[64px] items-center justify-between border-b border-slate-100 px-4">
+              <div className="flex items-center gap-2.5">
+                <div className="bg-theme-gradient-br shadow-theme flex h-8 w-8 items-center justify-center rounded-lg text-white">
+                  <GraduationCap className="h-[18px] w-[18px]" />
                 </div>
-                <span className="text-[17px] font-extrabold tracking-tight text-slate-900">
+                <span className="text-[16px] font-extrabold tracking-tight text-slate-900">
                   Edu<span className="text-theme">CRM</span>
                 </span>
               </div>
@@ -538,7 +538,7 @@ export function AppLayout() {
             </div>
 
             {showBranchBar && (
-              <div className="border-b border-slate-100 px-3 py-3">
+              <div className="border-b border-slate-100 px-3 py-2.5">
                 {renderBranchSection(false)}
               </div>
             )}
@@ -549,7 +549,7 @@ export function AppLayout() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50"
               >
                 <LogOut className="h-4 w-4" />
                 <span>{t.nav.logout}</span>
@@ -560,8 +560,8 @@ export function AppLayout() {
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[70px] items-center justify-between border-b border-slate-200/70 bg-white/80 px-4 backdrop-blur-xl md:px-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <header className="sticky top-3 z-30 flex h-[64px] items-center justify-between rounded-2xl border border-slate-200/80 bg-white/85 px-4 shadow-sm shadow-slate-900/5 backdrop-blur-xl md:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -571,7 +571,7 @@ export function AppLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2.5">
-              <h1 className="truncate text-[19px] font-bold tracking-tight text-slate-900">
+              <h1 className="truncate text-[18px] font-bold tracking-tight text-slate-900">
                 {currentTitle}
               </h1>
               {displayBranchName && (
@@ -588,7 +588,7 @@ export function AppLayout() {
             <LanguageSwitcher />
             <ThemeSwitcher />
 
-            <div className="hidden h-7 w-px bg-slate-200/80 sm:block" />
+            <div className="hidden h-6 w-px bg-slate-200/80 sm:block" />
 
             {/* Profile Dropdown */}
             <div className="relative" ref={profileMenuRef}>
@@ -666,7 +666,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-8">
+        <main className="flex-1 px-1 pb-6 pt-2 md:px-2">
           <div
             key={location.pathname}
             className="page-fade-in mx-auto max-w-7xl"
