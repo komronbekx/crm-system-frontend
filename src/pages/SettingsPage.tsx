@@ -1,5 +1,14 @@
 import { AxiosError } from "axios";
-import { Building2, KeyRound, Save, ShieldCheck } from "lucide-react";
+import {
+  Building2,
+  Crown,
+  GraduationCap,
+  KeyRound,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -12,11 +21,27 @@ import { useAuth } from "@/context/AuthContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { UserRole } from "@/types/auth";
 
+interface UsageLimit {
+  used: number;
+  limit: number | null;
+}
+
 interface CenterSettings {
   id: string;
   name: string;
   phone_number: string | null;
   address: string;
+  is_demo: boolean;
+  plan: string;
+  plan_display: string;
+  subscription_ends_at: string | null;
+  is_subscription_expired: boolean;
+  limits: {
+    branches: UsageLimit;
+    students: UsageLimit;
+    staff: UsageLimit;
+    ai_requests: UsageLimit;
+  };
 }
 
 interface SettingsCopy {
@@ -33,6 +58,19 @@ interface SettingsCopy {
   confirmPasswordLabel: string;
   confirmPasswordPlaceholder: string;
   updateBtn: string;
+  planTitle: string;
+  planSubtitle: string;
+  planActive: string;
+  planExpired: string;
+  planDemo: string;
+  expiresPrefix: string;
+  noExpiry: string;
+  unlimited: string;
+  branchesLabel: string;
+  studentsLabel: string;
+  staffLabel: string;
+  aiRequestsLabel: string;
+  planHint: string;
   centerTitle: string;
   centerSubtitle: string;
   centerNameLabel: string;
@@ -58,7 +96,7 @@ const COPY: Record<Lang, SettingsCopy> = {
   uz: {
     title: "Sozlamalar",
     subtitle:
-      "Shaxsiy profil, parol xavfsizligi va markaz ma'lumotlarini boshqarish",
+      "Shaxsiy profil, parol xavfsizligi, tarif limitlari va markaz ma'lumotlarini boshqarish",
     profileTitle: "Mening profilim",
     fullNameLabel: "Ism-familiya",
     phoneReadonlyLabel: "Telefon raqami (o'zgartirib bo'lmaydi)",
@@ -70,6 +108,21 @@ const COPY: Record<Lang, SettingsCopy> = {
     confirmPasswordLabel: "Yangi parolni tasdiqlang",
     confirmPasswordPlaceholder: "Yangi parolni qayta kiriting",
     updateBtn: "Yangilash",
+    planTitle: "Tarif va limitlar",
+    planSubtitle:
+      "Markazingizning joriy obuna rejasi va band qilingan resurslar",
+    planActive: "Faol",
+    planExpired: "Muddati tugagan",
+    planDemo: "Demo rejim",
+    expiresPrefix: "Amal qilish muddati:",
+    noExpiry: "Cheklanmagan muddat",
+    unlimited: "Cheksiz",
+    branchesLabel: "Filiallar",
+    studentsLabel: "O'quvchilar",
+    staffLabel: "Xodimlar",
+    aiRequestsLabel: "AI so'rovlar (oylik)",
+    planHint:
+      "Tarifni oshirish yoki limitlarni kengaytirish uchun administrator bilan bog'laning.",
     centerTitle: "O'quv markaz ma'lumotlari",
     centerSubtitle: "Faqat Direktor tahrirlashi mumkin",
     centerNameLabel: "Markaz nomi",
@@ -101,7 +154,7 @@ const COPY: Record<Lang, SettingsCopy> = {
   ru: {
     title: "Настройки",
     subtitle:
-      "Управление личным профилем, безопасностью пароля и данными центра",
+      "Управление профилем, безопасностью пароля, тарифом и данными центра",
     profileTitle: "Мой профиль",
     fullNameLabel: "Имя и фамилия",
     phoneReadonlyLabel: "Номер телефона (нельзя изменить)",
@@ -113,6 +166,20 @@ const COPY: Record<Lang, SettingsCopy> = {
     confirmPasswordLabel: "Подтвердите новый пароль",
     confirmPasswordPlaceholder: "Повторите новый пароль",
     updateBtn: "Обновить",
+    planTitle: "Тариф и лимиты",
+    planSubtitle: "Текущий план подписки и использование ресурсов центра",
+    planActive: "Активен",
+    planExpired: "Истёк",
+    planDemo: "Демо режим",
+    expiresPrefix: "Действует до:",
+    noExpiry: "Без ограничения срока",
+    unlimited: "Безлимит",
+    branchesLabel: "Филиалы",
+    studentsLabel: "Ученики",
+    staffLabel: "Сотрудники",
+    aiRequestsLabel: "AI запросы (в месяц)",
+    planHint:
+      "Чтобы повысить тариф или расширить лимиты, свяжитесь с администратором.",
     centerTitle: "Данные учебного центра",
     centerSubtitle: "Редактировать может только Директор",
     centerNameLabel: "Название центра",
@@ -142,7 +209,8 @@ const COPY: Record<Lang, SettingsCopy> = {
   },
   en: {
     title: "Settings",
-    subtitle: "Manage your profile, password security, and center information",
+    subtitle:
+      "Manage your profile, password security, subscription limits, and center info",
     profileTitle: "My profile",
     fullNameLabel: "Full name",
     phoneReadonlyLabel: "Phone number (read-only)",
@@ -154,6 +222,19 @@ const COPY: Record<Lang, SettingsCopy> = {
     confirmPasswordLabel: "Confirm new password",
     confirmPasswordPlaceholder: "Re-enter your new password",
     updateBtn: "Update",
+    planTitle: "Plan & limits",
+    planSubtitle: "Your current subscription tier and resource usage",
+    planActive: "Active",
+    planExpired: "Expired",
+    planDemo: "Demo mode",
+    expiresPrefix: "Valid until:",
+    noExpiry: "No expiry date",
+    unlimited: "Unlimited",
+    branchesLabel: "Branches",
+    studentsLabel: "Students",
+    staffLabel: "Staff",
+    aiRequestsLabel: "AI requests (monthly)",
+    planHint: "Contact your administrator to upgrade your plan or limits.",
     centerTitle: "Education center details",
     centerSubtitle: "Only the Director can edit these details",
     centerNameLabel: "Center name",
@@ -203,6 +284,19 @@ function extractError(err: unknown, fallback: string): string {
   return fallback;
 }
 
+function getUsageBarColor(used: number, limit: number | null): string {
+  if (limit === null || limit <= 0) return "bg-emerald-500";
+  const pct = (used / limit) * 100;
+  if (pct >= 100) return "bg-rose-500";
+  if (pct >= 75) return "bg-amber-500";
+  return "bg-emerald-500";
+}
+
+function getUsagePercent(used: number, limit: number | null): number {
+  if (limit === null || limit <= 0) return 100;
+  return Math.min(100, Math.round((used / limit) * 100));
+}
+
 export function SettingsPage() {
   const { user } = useAuth();
   const { lang, t } = useLanguage();
@@ -221,6 +315,7 @@ export function SettingsPage() {
   const [savingPassword, setSavingPassword] = useState(false);
 
   // Center state
+  const [centerInfo, setCenterInfo] = useState<CenterSettings | null>(null);
   const [centerName, setCenterName] = useState("");
   const [centerPhone, setCenterPhone] = useState("");
   const [centerAddress, setCenterAddress] = useState("");
@@ -237,6 +332,7 @@ export function SettingsPage() {
     apiClient
       .get<CenterSettings>("/center/settings/")
       .then((res) => {
+        setCenterInfo(res.data);
         setCenterName(res.data.name);
         setCenterPhone(res.data.phone_number ?? "");
         setCenterAddress(res.data.address ?? "");
@@ -301,11 +397,12 @@ export function SettingsPage() {
     }
     setSavingCenter(true);
     try {
-      await apiClient.patch("/center/settings/", {
+      const res = await apiClient.patch<CenterSettings>("/center/settings/", {
         name: centerName.trim(),
         phone_number: centerPhone.trim() || null,
         address: centerAddress.trim(),
       });
+      setCenterInfo(res.data);
       toast.success(c.centerSaved);
     } catch (err) {
       toast.error(extractError(err, c.centerSaveError));
@@ -316,6 +413,35 @@ export function SettingsPage() {
 
   if (!user) return null;
 
+  const usageItems = centerInfo
+    ? [
+        {
+          key: "branches",
+          label: c.branchesLabel,
+          icon: Building2,
+          usage: centerInfo.limits.branches,
+        },
+        {
+          key: "students",
+          label: c.studentsLabel,
+          icon: GraduationCap,
+          usage: centerInfo.limits.students,
+        },
+        {
+          key: "staff",
+          label: c.staffLabel,
+          icon: Users,
+          usage: centerInfo.limits.staff,
+        },
+        {
+          key: "ai_requests",
+          label: c.aiRequestsLabel,
+          icon: Sparkles,
+          usage: centerInfo.limits.ai_requests,
+        },
+      ]
+    : [];
+
   return (
     <div className="space-y-6">
       <div>
@@ -324,6 +450,107 @@ export function SettingsPage() {
         </h2>
         <p className="mt-1 text-sm text-slate-500">{c.subtitle}</p>
       </div>
+
+      {/* Subscription & Limits (Director only) */}
+      {isDirector && (
+        <Card className="relative overflow-hidden p-6">
+          <div
+            className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${
+              centerInfo?.is_subscription_expired
+                ? "from-rose-500 to-red-500"
+                : "from-emerald-500 to-teal-500"
+            }`}
+          />
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/60">
+                <Crown className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  {c.planTitle}
+                </h3>
+                <p className="text-xs text-slate-500">{c.planSubtitle}</p>
+              </div>
+            </div>
+
+            {centerInfo && (
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="info" dot>
+                  {centerInfo.plan_display}
+                </Badge>
+                {centerInfo.is_demo && (
+                  <Badge variant="warning">{c.planDemo}</Badge>
+                )}
+                <Badge
+                  variant={
+                    centerInfo.is_subscription_expired ? "danger" : "success"
+                  }
+                  dot
+                >
+                  {centerInfo.is_subscription_expired
+                    ? c.planExpired
+                    : c.planActive}
+                </Badge>
+              </div>
+            )}
+          </div>
+
+          {loadingCenter || !centerInfo ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-24 animate-pulse rounded-xl bg-slate-100"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {usageItems.map(({ key, label, icon: Icon, usage }) => {
+                  const pct = getUsagePercent(usage.used, usage.limit);
+                  const barColor = getUsageBarColor(usage.used, usage.limit);
+                  return (
+                    <div
+                      key={key}
+                      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+                          <Icon className="h-4 w-4 shrink-0 text-slate-500" />
+                          {label}
+                        </span>
+                        <span className="shrink-0 text-xs font-bold text-slate-900 tabular-nums">
+                          {usage.used} /{" "}
+                          {usage.limit === null ? c.unlimited : usage.limit}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className={`h-full rounded-full transition-all ${barColor}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span>
+                  {centerInfo.subscription_ends_at
+                    ? `${c.expiresPrefix} ${centerInfo.subscription_ends_at}`
+                    : c.noExpiry}
+                </span>
+                <span>{c.planHint}</span>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Profile Card */}

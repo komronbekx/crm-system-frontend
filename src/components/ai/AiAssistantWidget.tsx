@@ -1,3 +1,4 @@
+import { AxiosError } from "axios";
 import { Check, Copy, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import {
   useEffect,
@@ -18,6 +19,12 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+}
+
+function extractAiError(err: unknown): string | null {
+  const axiosErr = err as AxiosError<{ detail?: string }>;
+  const detail = axiosErr.response?.data?.detail;
+  return typeof detail === "string" && detail.trim() ? detail.trim() : null;
 }
 
 const COPY: Record<
@@ -315,14 +322,15 @@ export function AiAssistantWidget() {
           content: reply,
         },
       ]);
-    } catch {
-      toast.error(t.ai.error);
+    } catch (err) {
+      const detail = extractAiError(err);
+      toast.error(detail ?? t.ai.error);
       setMessages((prev) => [
         ...prev,
         {
           id: nextId("e"),
           role: "assistant",
-          content: t.ai.errorReply,
+          content: detail ?? t.ai.errorReply,
         },
       ]);
     } finally {
