@@ -174,30 +174,30 @@ const COMPARE_ROWS: CompareRow[] = [
     },
     before: {
       uz: "Instagram yoki Telegram’dan yozgan o‘quvchiga ertasi kuni qo‘ng‘iroq qilish esdan chiqadi. Nechtasi sinov darsiga kelganini hech kim aniq bilmaydi.",
-      ru: "Про заявку из Instagram или Telegram легко забыть на следующий день. Никто не знает, сколько человек реально дошло до пробного урока.",
-      en: "Messages from Instagram or Telegram get forgotten by the next morning, and nobody knows how many actually showed up for a trial.",
+      ru: "Про заявку из Instagram или Telegram легко забыть на следующий день. Никто не знает, сколько человек дошло до пробного урока.",
+      en: "Messages from Instagram or Telegram get forgotten by the next morning, and nobody knows how many showed up for a trial.",
     },
     after: {
-      uz: "Har bir murojaat alohida ustunda turadi. Qaysi bosqichda ekanini darhol ko‘rasiz, sinov darsidan keyin bitta tugma bilan guruhga qo‘shasiz.",
-      ru: "Каждая заявка на виду в своей колонке. Виден текущий этап, а после пробного урока ученик переводится в группу в один клик.",
-      en: "Every inquiry stays visible in its own stage, and after the trial lesson you enroll them with a single click.",
+      uz: "Har bir murojaat alohida ustunda turadi. Qaysi bosqichda ekanini darhol ko‘rasiz va sinov darsidan keyin bitta tugma bilan guruhga qo‘shasiz.",
+      ru: "Каждая заявка на виду в своей колонке. Виден этап, а после пробного урока ученик переводится в группу в один клик.",
+      en: "Every inquiry stays visible in its own stage, and after the trial lesson you enroll them with one click.",
     },
   },
   {
     topic: {
-      uz: "Qarzdorlarni topish",
-      ru: "Поиск должников",
-      en: "Finding overdue payments",
+      uz: "Qarzdorlar va to‘lovlar",
+      ru: "Должники и оплаты",
+      en: "Debts & payments",
     },
     before: {
-      uz: "Oy oxirida admin soatlab Excel bilan cheklarni solishtiradi: kim to‘liq bergan, kim yarmini bergan, kim umuman to‘lamagani chalkashib ketadi.",
-      ru: "В конце месяца админ часами сверяет Excel с чеками: путается, кто оплатил полностью, кто частично, а кто вообще не платил.",
-      en: "At month-end, admins spend hours matching receipts to spreadsheets to see who paid in full, partially, or not at all.",
+      uz: "Oy oxirida admin soatlab Excel bilan cheklarni solishtiradi: kim to‘lagan, kim yarmini bergan, naqd va karta tushumi aralashib ketadi.",
+      ru: "В конце месяца админ часами сверяет Excel с чеками: путается, кто оплатил, а наличные и переводы смешиваются.",
+      en: "At month-end, admins spend hours matching receipts to spreadsheets while cash and card payments get mixed together.",
     },
     after: {
-      uz: "Qaysi o‘quvchidan qancha qarz qolgani avtomatik chiqib turadi. O‘sha qatorning o‘zidan AI yordamida xushmuomala eslatma matnini ham tayyorlaysiz.",
-      ru: "Сумма долга по каждому ученику считается автоматически. Прямо из списка можно подготовить вежливое напоминание через AI.",
-      en: "Exact balances calculate automatically, and you can draft polite payment reminders right from the list using AI.",
+      uz: "Qarzdorlik va naqd/karta nisbati avtomatik hisoblanadi. O‘sha qatordan AI yordamida xushmuomala eslatma matnini ham tayyorlaysiz.",
+      ru: "Долги и доля наличных/карт считаются автоматически. Прямо из списка можно подготовить вежливое напоминание через AI.",
+      en: "Balances and cash-vs-card totals calculate automatically, with ready-to-send polite reminders drafted by AI.",
     },
   },
   {
@@ -207,13 +207,13 @@ const COMPARE_ROWS: CompareRow[] = [
       en: "Attendance & lessons",
     },
     before: {
-      uz: "Qog‘oz jurnalda belgilangan yo‘qlama rahbariyatga yetib bormaydi. O‘quvchi nega dars qoldirib ketayotgani faqat oy oxirida bilinadi.",
-      ru: "Отметки в бумажном журнале не доходят до директора. О пропусках ученика узнают слишком поздно, когда он уже ушёл.",
-      en: "Paper registers stay in the classroom, so directors only notice attendance drops after a student has already left.",
+      uz: "Qog‘oz jurnalda belgilangan yo‘qlama rahbariyatga yetib bormaydi. O‘quvchi nega dars qoldirgani faqat oy oxirida bilinadi.",
+      ru: "Отметки в бумажном журнале не доходят до директора. О пропусках ученика узнают слишком поздно.",
+      en: "Paper registers stay in the classroom, so directors only notice attendance drops after a student leaves.",
     },
     after: {
-      uz: "O‘qituvchi yo‘qlamani telefonda yoki kompyuterda belgilaydi, direktor o‘sha zahoti qaysi guruhda davomat tushayotganini ko‘radi.",
-      ru: "Учитель отмечает присутствие с телефона или ПК, а директор сразу видит реальную посещаемость по каждой группе.",
+      uz: "O‘qituvchi yo‘qlamani telefonda yoki kompyuterda belgilaydi, direktor o‘sha zahoti qaysi guruhda davomat tushganini ko‘radi.",
+      ru: "Учитель отмечает присутствие с телефона или ПК, а директор сразу видит реальную посещаемость по группам.",
       en: "Teachers mark attendance from phone or desktop, and directors see drop-offs across every group immediately.",
     },
   },
@@ -236,70 +236,19 @@ const COMPARE_ROWS: CompareRow[] = [
   },
   {
     topic: {
-      uz: "Naqd va karta tushumi",
-      ru: "Наличные и карты",
-      en: "Cash vs card tracking",
+      uz: "Ruxsatlar va tarix",
+      ru: "Права доступа и история",
+      en: "Access & history",
     },
     before: {
-      uz: "Naqd pul bilan karta o‘tkazmalari aralashib ketadi, oy yakunida kassada qancha bo‘lishi kerakligini tekshirish qiyinlashadi.",
-      ru: "Наличные и переводы на карту смешиваются, и в конце месяца трудно свести реальную кассу.",
-      en: "Cash and card transfers get mixed together, making end-of-month reconciliation frustrating.",
+      uz: "Bitta Excel faylni hamma ochadi, xodim ishdan ketsa esa eski yozishmalar va o‘quvchi izohlari ham yo‘qolib ketadi.",
+      ru: "Один файл открывают все, а при увольнении сотрудника пропадает история переписок и заметок по ученикам.",
+      en: "Everyone edits the same spreadsheet, and when staff leave, important notes and history leave with them.",
     },
     after: {
-      uz: "Har bir to‘lov turi alohida yoziladi, grafikda naqd hamda karta nisbati va sof foyda aniq ko‘rinib turadi.",
-      ru: "Каждый способ оплаты фиксируется отдельно, на графике сразу видна доля наличных, карт и чистая прибыль.",
-      en: "Every payment type is logged separately with clear cash-vs-card charts and net profit totals.",
-    },
-  },
-  {
-    topic: {
-      uz: "Xodim almashganda",
-      ru: "Смена сотрудника",
-      en: "Staff handovers",
-    },
-    before: {
-      uz: "Administrator ishdan ketsa, eski yozishmalar va o‘quvchilar haqidagi izohlar bilan birga kerakli ma’lumotlar ham yo‘qoladi.",
-      ru: "Когда админ увольняется, вместе с ним пропадает история переписок и важные пометки по ученикам.",
-      en: "When an admin leaves, chat history and important student notes often walk out the door with them.",
-    },
-    after: {
-      uz: "Barcha izohlar, to‘lovlar va guruh tarixi markaz bazasida saqlanadi. Yangi xodim kelganda qayerdan davom etishini darhol biladi.",
-      ru: "Вся история оплат, комментариев и групп остаётся в системе. Новый сотрудник сразу вливается в работу.",
-      en: "All notes, payment logs, and group history stay in the center workspace so new hires pick up smoothly.",
-    },
-  },
-  {
-    topic: {
-      uz: "E’lon va xabarlar",
-      ru: "Объявления и новости",
-      en: "Announcements",
-    },
-    before: {
-      uz: "Dars vaqti o‘zgarsa yoki bayram kuni bo‘lsa, har bir guruh chatiga alohida kirib yozib chiqishga to‘g‘ri keladi.",
-      ru: "Если изменилось время урока или выходной, приходится вручную рассылать сообщение в каждый чат.",
-      en: "Schedule changes or holiday notices require copying the same message into every group chat.",
-    },
-    after: {
-      uz: "Yakka o‘quvchiga, bitta guruhga yoki butun markazga bir marta e’lon yuborasiz va tarixini ko‘rib turasiz.",
-      ru: "Отправляете уведомление ученику, группе или всему центру за раз и видите историю доставки.",
-      en: "Send notices to a single student, one group, or the entire center at once with a full log.",
-    },
-  },
-  {
-    topic: {
-      uz: "Kim nimani ko‘radi",
-      ru: "Права доступа",
-      en: "Access & permissions",
-    },
-    before: {
-      uz: "Bitta umumiy Excel faylni hamma ochadi: tasodifan biror qator o‘chib ketsa yoki notog‘ri tahrir qilinsa, topish qiyin.",
-      ru: "Один общий файл открывают все: случайно удалённую строку или ошибку потом сложно восстановить.",
-      en: "Everyone opens the same spreadsheet, so one accidental delete or edit can break the whole sheet.",
-    },
-    after: {
-      uz: "O‘qituvchi faqat o‘z guruhini, buxgalter moliyani, direktor esa barcha bo‘limlarni o‘z akkauntidan xavfsiz ko‘radi.",
-      ru: "Учитель видит только свои группы, бухгалтер — финансы, а директор — всё целиком под своим аккаунтом.",
-      en: "Teachers only see their groups, accountants handle billing, and directors oversee everything securely.",
+      uz: "Har kim faqat o‘z roliga mos bo‘limni ko‘radi. Barcha tarix, to‘lovlar va izohlar markaz bazasida xavfsiz saqlanadi.",
+      ru: "Каждый видит только разделы по своей роли. Вся история оплат и заметок надёжно хранится в системе.",
+      en: "Each team member only accesses their role's modules, and all history stays safely inside your workspace.",
     },
   },
 ];
@@ -428,15 +377,15 @@ export function LandingPage() {
   const t = useMemo(() => {
     const dict = {
       uz: {
-        navCompare: "Taqqoslash",
+        navCompare: "Nega EduCRM",
         navFeatures: "Imkoniyatlar",
-        navHow: "Ulanish",
-        navPricing: "Narxlar",
-        navFaq: "Savollar",
+        navHow: "Qanday ishlaydi",
+        navPricing: "Tariflar",
+        navFaq: "Savol-javob",
         login: "Kirish",
         cabinet: "Kabinetga kirish",
         requestBtn: "Ariza qoldirish",
-        badge: "Multi-filial · AI yordamchi · UZ / RU / EN",
+        badge: "O‘quv markazlar uchun zamonaviy platforma",
         heroTitle1: "O‘quv markazingizni",
         heroTitle2: "tartib va aniq raqamlar",
         heroTitle3: "bilan boshqaring",
@@ -505,15 +454,15 @@ export function LandingPage() {
           "Arizani yuborib bo‘lmadi. Maydonlarni tekshirib qayta urinib ko‘ring.",
       },
       ru: {
-        navCompare: "Сравнение",
+        navCompare: "Почему мы",
         navFeatures: "Возможности",
-        navHow: "Подключение",
+        navHow: "Как работает",
         navPricing: "Тарифы",
         navFaq: "Вопросы",
         login: "Войти",
         cabinet: "В кабинет",
         requestBtn: "Оставить заявку",
-        badge: "Мультифилиал · AI-помощник · UZ / RU / EN",
+        badge: "Современная платформа для учебных центров",
         heroTitle1: "Управляйте учебным центром",
         heroTitle2: "точно и без хаоса",
         heroTitle3: "в одной системе",
@@ -580,15 +529,15 @@ export function LandingPage() {
           "Не удалось отправить заявку. Проверьте поля и попробуйте снова.",
       },
       en: {
-        navCompare: "Compare",
+        navCompare: "Why EduCRM",
         navFeatures: "Features",
-        navHow: "Onboarding",
+        navHow: "How it works",
         navPricing: "Pricing",
         navFaq: "FAQ",
         login: "Sign in",
         cabinet: "Open dashboard",
         requestBtn: "Request access",
-        badge: "Multi-branch · AI assistant · UZ / RU / EN",
+        badge: "Modern platform for education centers",
         heroTitle1: "Run your education center with",
         heroTitle2: "clarity and real numbers",
         heroTitle3: "in one workspace",
@@ -882,13 +831,10 @@ export function LandingPage() {
     setSubmitError(null);
     try {
       await apiClient.post("/public/demo-requests/", {
+        name: fullName.trim(),
         center_name: centerName.trim(),
-        full_name: fullName.trim(),
-        phone_number: phone.trim(),
-        branches_count: Number(branchesCount) || 1,
-        plan: selectedPlan,
-        billing,
-        comment: comment.trim(),
+        phone_number: phone.replace(/\s+/g, ""),
+        plan: `${selectedPlan} (${billing})`,
       });
       setSubmitSuccess(true);
       setCenterName("");
@@ -922,7 +868,11 @@ export function LandingPage() {
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#060913]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex shrink-0 items-center gap-2.5"
+          >
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
               <GraduationCap className="h-5 w-5 text-white" />
             </div>
