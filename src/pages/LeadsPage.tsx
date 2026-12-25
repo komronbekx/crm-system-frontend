@@ -1,4 +1,13 @@
-import { Phone, Plus, Search, Sparkles, Trash2, UserCheck } from "lucide-react";
+import {
+  LayoutGrid,
+  List,
+  Phone,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  UserCheck,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -20,6 +29,10 @@ import {
   type LeadSource,
   type LeadStatus,
 } from "@/types/leads";
+
+type ViewMode = "kanban" | "table";
+
+const COLUMN_PAGE_SIZE = 12;
 
 interface ColumnConfig {
   status: LeadStatus;
@@ -67,16 +80,29 @@ interface LeadsCopy {
   subtitleSuffix: string;
   searchPlaceholder: string;
   addLeadBtn: string;
+  viewKanban: string;
+  viewTable: string;
+  allStatuses: string;
+  showMore: (n: number) => string;
   statTotal: string;
   statNew: string;
   statTrial: string;
   statConversion: string;
   countSuffix: (n: number) => string;
   emptyColumn: string;
+  emptyTable: string;
   deleteAria: string;
   openStudentProfile: string;
+  profileShort: string;
   aiMessageBtn: string;
   convertBtn: string;
+  colStudent: string;
+  colPhone: string;
+  colSource: string;
+  colCourse: string;
+  colBranch: string;
+  colStatus: string;
+  colActions: string;
   loadError: string;
   phoneFormatError: string;
   leadCreated: string;
@@ -119,16 +145,29 @@ const COPY: Record<Lang, LeadsCopy> = {
     subtitleSuffix: "yangi murojaatlar va voronka boshqaruvi",
     searchPlaceholder: "Ism yoki telefon...",
     addLeadBtn: "Lid qo'shish",
+    viewKanban: "Kanban",
+    viewTable: "Jadval",
+    allStatuses: "Hammasi",
+    showMore: (n) => `Yana ko'rsatish (+${n})`,
     statTotal: "Jami lidlar",
     statNew: "Yangi",
     statTrial: "Sinov darsida",
     statConversion: "Konversiya",
     countSuffix: (n) => `${n} ta`,
     emptyColumn: "Hozircha bo'sh",
+    emptyTable: "Lidlar topilmadi",
     deleteAria: "O'chirish",
     openStudentProfile: "O'quvchi profilini ochish",
+    profileShort: "Profil",
     aiMessageBtn: "AI xabar yozish",
     convertBtn: "O'quvchiga aylantirish",
+    colStudent: "F.I.O",
+    colPhone: "Telefon",
+    colSource: "Manba",
+    colCourse: "Kurs",
+    colBranch: "Filial",
+    colStatus: "Bosqich",
+    colActions: "Amallar",
     loadError: "Lidlarni yuklashda xatolik yuz berdi.",
     phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
     leadCreated: "Yangi lid qo'shildi!",
@@ -184,16 +223,29 @@ const COPY: Record<Lang, LeadsCopy> = {
     subtitleSuffix: "новые заявки и управление воронкой",
     searchPlaceholder: "Имя или телефон...",
     addLeadBtn: "Добавить лид",
+    viewKanban: "Канбан",
+    viewTable: "Таблица",
+    allStatuses: "Все",
+    showMore: (n) => `Показать ещё (+${n})`,
     statTotal: "Всего лидов",
     statNew: "Новые",
     statTrial: "На пробном уроке",
     statConversion: "Конверсия",
     countSuffix: (n) => `${n}`,
     emptyColumn: "Пока пусто",
+    emptyTable: "Лиды не найдены",
     deleteAria: "Удалить",
     openStudentProfile: "Открыть профиль ученика",
+    profileShort: "Профиль",
     aiMessageBtn: "Написать AI-сообщение",
     convertBtn: "Перевести в ученики",
+    colStudent: "Ф.И.О",
+    colPhone: "Телефон",
+    colSource: "Источник",
+    colCourse: "Курс",
+    colBranch: "Филиал",
+    colStatus: "Этап",
+    colActions: "Действия",
     loadError: "Ошибка при загрузке лидов.",
     phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
     leadCreated: "Новый лид добавлен!",
@@ -249,16 +301,29 @@ const COPY: Record<Lang, LeadsCopy> = {
     subtitleSuffix: "incoming inquiries and pipeline management",
     searchPlaceholder: "Name or phone...",
     addLeadBtn: "Add lead",
+    viewKanban: "Kanban",
+    viewTable: "Table",
+    allStatuses: "All",
+    showMore: (n) => `Show more (+${n})`,
     statTotal: "Total leads",
     statNew: "New",
     statTrial: "Trial class",
     statConversion: "Conversion",
     countSuffix: (n) => `${n}`,
     emptyColumn: "Empty for now",
+    emptyTable: "No leads found",
     deleteAria: "Delete",
     openStudentProfile: "Open student profile",
+    profileShort: "Profile",
     aiMessageBtn: "Write AI message",
     convertBtn: "Convert to student",
+    colStudent: "Full name",
+    colPhone: "Phone",
+    colSource: "Source",
+    colCourse: "Course",
+    colBranch: "Branch",
+    colStatus: "Stage",
+    colActions: "Actions",
     loadError: "Failed to load leads.",
     phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
     leadCreated: "New lead added!",
@@ -310,6 +375,14 @@ const COPY: Record<Lang, LeadsCopy> = {
   },
 };
 
+const INITIAL_LIMITS: Record<LeadStatus, number> = {
+  new: COLUMN_PAGE_SIZE,
+  contacted: COLUMN_PAGE_SIZE,
+  trial: COLUMN_PAGE_SIZE,
+  enrolled: COLUMN_PAGE_SIZE,
+  lost: COLUMN_PAGE_SIZE,
+};
+
 function getInitials(name: string): string {
   return name
     .split(" ")
@@ -333,6 +406,11 @@ export function LeadsPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const [viewMode, setViewMode] = useState<ViewMode>("kanban");
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | "all">("all");
+  const [columnLimits, setColumnLimits] =
+    useState<Record<LeadStatus, number>>(INITIAL_LIMITS);
 
   // AI message modal
   const [aiLead, setAiLead] = useState<Lead | null>(null);
@@ -395,6 +473,13 @@ export function LeadsPage() {
     setBranchId(activeBranchId || branches[0]?.id || "");
     setNote("");
     setCreateOpen(true);
+  };
+
+  const openConvertModal = (lead: Lead) => {
+    setConvertingLead(lead);
+    setConvertGroupId("");
+    setConvertDiscount("0");
+    setConvertStartDate(new Date().toISOString().slice(0, 10));
   };
 
   const handleCreateLead = async (e: FormEvent) => {
@@ -474,10 +559,15 @@ export function LeadsPage() {
   const conversionRate =
     totalCount > 0 ? Math.round((enrolledCount / totalCount) * 100) : 0;
 
+  const filteredTableLeads =
+    statusFilter === "all"
+      ? leads
+      : leads.filter((l) => l.status === statusFilter);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
             {c.title}
@@ -488,19 +578,48 @@ export function LeadsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-9 w-56 rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
+
+          {/* View Mode Toggle */}
+          <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("kanban")}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                viewMode === "kanban"
+                  ? "bg-theme-gradient shadow-theme text-white"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              {c.viewKanban}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                viewMode === "table"
+                  ? "bg-theme-gradient shadow-theme text-white"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" />
+              {c.viewTable}
+            </button>
+          </div>
+
           {canEdit && (
-            <Button onClick={openCreateModal}>
+            <Button onClick={openCreateModal} size="sm" className="h-9 px-3.5">
               <Plus className="h-4 w-4" />
               {c.addLeadBtn}
             </Button>
@@ -510,70 +629,76 @@ export function LeadsPage() {
 
       {/* Pipeline Summary Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             {c.statTotal}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
             {c.countSuffix(totalCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <span className="h-2 w-2 rounded-full bg-blue-500" />
             {c.statNew}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
             {c.countSuffix(newCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <span className="h-2 w-2 rounded-full bg-violet-500" />
             {c.statTrial}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
             {c.countSuffix(trialCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
+        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
           <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
             {c.statConversion}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">
+          <p className="font-num mt-0.5 text-xl font-bold text-emerald-600">
             {conversionRate}%
           </p>
         </div>
       </div>
 
-      {/* Kanban Board */}
+      {/* Main Content */}
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {COLUMNS.map((col) => (
             <div
               key={col.status}
-              className="h-72 animate-pulse rounded-2xl bg-slate-200/70"
+              className="h-80 animate-pulse rounded-2xl bg-slate-200/70"
             />
           ))}
         </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      ) : viewMode === "kanban" ? (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {COLUMNS.map((col) => {
             const items = leads.filter((l) => l.status === col.status);
+            const limit = columnLimits[col.status];
+            const visibleItems = items.slice(0, limit);
+            const remaining = items.length - visibleItems.length;
+
             return (
               <div
                 key={col.status}
-                className="flex min-h-[320px] flex-col overflow-hidden rounded-2xl border border-slate-200/75 bg-slate-100/70"
+                className="flex max-h-[calc(100vh-290px)] min-h-[380px] flex-col overflow-hidden rounded-2xl border border-slate-200/75 bg-slate-100/70"
               >
                 {/* Thin Top Accent Bar */}
-                <div className={`h-[3px] bg-gradient-to-r ${col.topBar}`} />
+                <div
+                  className={`h-[3px] shrink-0 bg-gradient-to-r ${col.topBar}`}
+                />
 
-                {/* Column Header */}
-                <div className="flex items-center justify-between px-3.5 pb-2.5 pt-3">
+                {/* Sticky Column Header */}
+                <div className="flex shrink-0 items-center justify-between border-b border-slate-200/60 px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <span className={`h-2 w-2 rounded-full ${col.dot}`} />
-                    <h3 className="text-[13px] font-bold text-slate-800">
+                    <h3 className="text-[12.5px] font-bold text-slate-800">
                       {c.statuses[col.status]}
                     </h3>
                   </div>
@@ -582,136 +707,362 @@ export function LeadsPage() {
                   </span>
                 </div>
 
-                {/* Cards */}
-                <div className="flex-1 space-y-2.5 px-2.5 pb-3">
+                {/* Scrollable Compact Cards */}
+                <div className="flex-1 space-y-2 overflow-y-auto px-2 py-2.5">
                   {items.length === 0 ? (
-                    <div className="flex h-28 items-center justify-center rounded-xl border border-dashed border-slate-200/90 text-xs font-medium text-slate-400">
+                    <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200/90 text-xs font-medium text-slate-400">
                       {c.emptyColumn}
                     </div>
                   ) : (
-                    items.map((lead) => (
-                      <div
-                        key={lead.id}
-                        className="group rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300/90 hover:shadow-md"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <div
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${col.avatar}`}
-                            >
-                              {getInitials(lead.full_name)}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="truncate text-[13.5px] font-bold leading-snug text-slate-900">
-                                {lead.full_name}
-                              </p>
-                              <a
-                                href={`tel:${lead.phone_number}`}
-                                className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-500 transition-colors hover:text-blue-600"
+                    <>
+                      {visibleItems.map((lead) => (
+                        <div
+                          key={lead.id}
+                          className="group rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-slate-300/90 hover:shadow-sm"
+                        >
+                          {/* Row 1: Avatar, Name/Phone, Delete */}
+                          <div className="flex items-start justify-between gap-1.5">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <div
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10.5px] font-bold ${col.avatar}`}
                               >
-                                <Phone className="h-3 w-3 shrink-0" />
-                                {lead.phone_number}
-                              </a>
+                                {getInitials(lead.full_name)}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate text-[12.5px] font-bold leading-tight text-slate-900">
+                                  {lead.full_name}
+                                </p>
+                                <a
+                                  href={`tel:${lead.phone_number}`}
+                                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition-colors hover:text-blue-600"
+                                >
+                                  <Phone className="h-2.5 w-2.5 shrink-0" />
+                                  <span className="truncate">
+                                    {lead.phone_number}
+                                  </span>
+                                </a>
+                              </div>
                             </div>
-                          </div>
 
-                          {canEdit && !lead.converted_student_id && (
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(lead.id)}
-                              aria-label={c.deleteAria}
-                              className="rounded-lg p-1 text-slate-400 opacity-70 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          <Badge variant="default">
-                            {getSourceLabel(lead.source)}
-                          </Badge>
-                          {lead.course_title && (
-                            <Badge variant="info">{lead.course_title}</Badge>
-                          )}
-                          {!activeBranchId && lead.branch_name && (
-                            <Badge variant="default">{lead.branch_name}</Badge>
-                          )}
-                        </div>
-
-                        {lead.note && (
-                          <p className="mt-2.5 line-clamp-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11.5px] leading-relaxed text-slate-600">
-                            {lead.note}
-                          </p>
-                        )}
-
-                        {canEdit && (
-                          <div className="mt-3 space-y-2 border-t border-slate-100 pt-2.5">
-                            {lead.converted_student_id ? (
-                              <Link
-                                to={`/students/${lead.converted_student_id}`}
-                                className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+                            {canEdit && !lead.converted_student_id && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(lead.id)}
+                                aria-label={c.deleteAria}
+                                title={c.deleteAria}
+                                className="shrink-0 cursor-pointer rounded-md p-1 text-slate-400 opacity-70 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
                               >
-                                <UserCheck className="h-3.5 w-3.5" />
-                                {c.openStudentProfile}
-                              </Link>
-                            ) : (
-                              <>
-                                <select
-                                  value={lead.status}
-                                  onChange={(e) =>
-                                    handleStatusChange(
-                                      lead.id,
-                                      e.target.value as LeadStatus,
-                                    )
-                                  }
-                                  className="h-8 w-full rounded-lg border border-slate-200/90 bg-slate-50 px-2 text-xs font-semibold text-slate-700 outline-none transition-colors focus:border-blue-500"
-                                >
-                                  {COLUMNS.map((colItem) => (
-                                    <option
-                                      key={colItem.status}
-                                      value={colItem.status}
-                                    >
-                                      {c.statuses[colItem.status]}
-                                    </option>
-                                  ))}
-                                </select>
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  className="w-full"
-                                  onClick={() => setAiLead(lead)}
-                                >
-                                  <Sparkles className="text-theme h-3.5 w-3.5" />
-                                  {c.aiMessageBtn}
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  className="w-full"
-                                  onClick={() => {
-                                    setConvertingLead(lead);
-                                    setConvertGroupId("");
-                                    setConvertDiscount("0");
-                                    setConvertStartDate(
-                                      new Date().toISOString().slice(0, 10),
-                                    );
-                                  }}
-                                >
-                                  <UserCheck className="h-3.5 w-3.5" />
-                                  {c.convertBtn}
-                                </Button>
-                              </>
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             )}
                           </div>
-                        )}
-                      </div>
-                    ))
+
+                          {/* Row 2: Compact Tags */}
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            <Badge variant="default">
+                              {getSourceLabel(lead.source)}
+                            </Badge>
+                            {lead.course_title && (
+                              <Badge variant="info">{lead.course_title}</Badge>
+                            )}
+                            {!activeBranchId && lead.branch_name && (
+                              <Badge variant="default">
+                                {lead.branch_name}
+                              </Badge>
+                            )}
+                          </div>
+
+                          {lead.note && (
+                            <p
+                              title={lead.note}
+                              className="mt-1.5 line-clamp-1 rounded-md bg-slate-50 px-2 py-1 text-[11px] text-slate-500"
+                            >
+                              {lead.note}
+                            </p>
+                          )}
+
+                          {/* Row 3: Compact Inline Action Bar */}
+                          {canEdit && (
+                            <div className="mt-2 flex items-center gap-1.5 border-t border-slate-100 pt-2">
+                              {lead.converted_student_id ? (
+                                <Link
+                                  to={`/students/${lead.converted_student_id}`}
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1 text-[11.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+                                >
+                                  <UserCheck className="h-3.5 w-3.5" />
+                                  {c.openStudentProfile}
+                                </Link>
+                              ) : (
+                                <>
+                                  <select
+                                    value={lead.status}
+                                    onChange={(e) =>
+                                      handleStatusChange(
+                                        lead.id,
+                                        e.target.value as LeadStatus,
+                                      )
+                                    }
+                                    className="h-7 min-w-0 flex-1 rounded-lg border border-slate-200/90 bg-slate-50 px-1.5 text-[11px] font-semibold text-slate-700 outline-none transition-colors focus:border-blue-500"
+                                  >
+                                    {COLUMNS.map((colItem) => (
+                                      <option
+                                        key={colItem.status}
+                                        value={colItem.status}
+                                      >
+                                        {c.statuses[colItem.status]}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    onClick={() => setAiLead(lead)}
+                                    title={c.aiMessageBtn}
+                                    aria-label={c.aiMessageBtn}
+                                    className="text-theme flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white transition-colors hover:bg-slate-50"
+                                  >
+                                    <Sparkles className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openConvertModal(lead)}
+                                    title={c.convertBtn}
+                                    aria-label={c.convertBtn}
+                                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-emerald-600 transition-colors hover:bg-emerald-50"
+                                  >
+                                    <UserCheck className="h-3.5 w-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {remaining > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setColumnLimits((prev) => ({
+                              ...prev,
+                              [col.status]: prev[col.status] + COLUMN_PAGE_SIZE,
+                            }))
+                          }
+                          className="w-full cursor-pointer rounded-xl border border-dashed border-slate-300/90 bg-white/60 py-1.5 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
+                        >
+                          {c.showMore(remaining)}
+                        </button>
+                      )}
+                    </>
                   )}
                 </div>
               </div>
             );
           })}
+        </div>
+      ) : (
+        /* Table View */
+        <div className="space-y-3">
+          {/* Status Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                statusFilter === "all"
+                  ? "bg-theme-gradient shadow-theme text-white"
+                  : "border border-slate-200/80 bg-white text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {c.allStatuses} ({totalCount})
+            </button>
+            {COLUMNS.map((col) => {
+              const count = leads.filter((l) => l.status === col.status).length;
+              const active = statusFilter === col.status;
+              return (
+                <button
+                  key={col.status}
+                  type="button"
+                  onClick={() => setStatusFilter(col.status)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                    active
+                      ? "bg-theme-gradient shadow-theme text-white"
+                      : "border border-slate-200/80 bg-white text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {!active && (
+                    <span className={`h-1.5 w-1.5 rounded-full ${col.dot}`} />
+                  )}
+                  {c.statuses[col.status]} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">{c.colStudent}</th>
+                    <th className="px-4 py-3">{c.colPhone}</th>
+                    <th className="px-4 py-3">{c.colSource}</th>
+                    <th className="px-4 py-3">{c.colCourse}</th>
+                    {!activeBranchId && (
+                      <th className="px-4 py-3">{c.colBranch}</th>
+                    )}
+                    <th className="px-4 py-3">{c.colStatus}</th>
+                    {canEdit && (
+                      <th className="px-4 py-3 text-right">{c.colActions}</th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredTableLeads.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={canEdit ? 7 : 6}
+                        className="px-4 py-10 text-center text-sm text-slate-400"
+                      >
+                        {c.emptyTable}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredTableLeads.map((lead) => {
+                      const colCfg =
+                        COLUMNS.find((item) => item.status === lead.status) ??
+                        COLUMNS[0];
+                      return (
+                        <tr
+                          key={lead.id}
+                          className="transition-colors hover:bg-slate-50/70"
+                        >
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center gap-2.5">
+                              <div
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10.5px] font-bold ${colCfg.avatar}`}
+                              >
+                                {getInitials(lead.full_name)}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="truncate text-[13px] font-semibold text-slate-900">
+                                  {lead.full_name}
+                                </p>
+                                {lead.note && (
+                                  <p className="max-w-[220px] truncate text-[11px] text-slate-400">
+                                    {lead.note}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-4 py-2.5 text-[13px] text-slate-600">
+                            <a
+                              href={`tel:${lead.phone_number}`}
+                              className="inline-flex items-center gap-1 hover:text-blue-600"
+                            >
+                              {lead.phone_number}
+                            </a>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <Badge variant="default">
+                              {getSourceLabel(lead.source)}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-2.5">
+                            {lead.course_title ? (
+                              <Badge variant="info">{lead.course_title}</Badge>
+                            ) : (
+                              <span className="text-xs text-slate-400">—</span>
+                            )}
+                          </td>
+                          {!activeBranchId && (
+                            <td className="px-4 py-2.5 text-xs text-slate-600">
+                              {lead.branch_name ?? "—"}
+                            </td>
+                          )}
+                          <td className="px-4 py-2.5">
+                            {canEdit && !lead.converted_student_id ? (
+                              <select
+                                value={lead.status}
+                                onChange={(e) =>
+                                  handleStatusChange(
+                                    lead.id,
+                                    e.target.value as LeadStatus,
+                                  )
+                                }
+                                className="h-7 rounded-lg border border-slate-200/90 bg-slate-50 px-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500"
+                              >
+                                {COLUMNS.map((colItem) => (
+                                  <option
+                                    key={colItem.status}
+                                    value={colItem.status}
+                                  >
+                                    {c.statuses[colItem.status]}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${colCfg.dot}`}
+                                />
+                                {c.statuses[lead.status]}
+                              </span>
+                            )}
+                          </td>
+                          {canEdit && (
+                            <td className="px-4 py-2.5">
+                              <div className="flex items-center justify-end gap-1.5">
+                                {lead.converted_student_id ? (
+                                  <Link
+                                    to={`/students/${lead.converted_student_id}`}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                                  >
+                                    <UserCheck className="h-3.5 w-3.5" />
+                                    {c.profileShort}
+                                  </Link>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => setAiLead(lead)}
+                                      title={c.aiMessageBtn}
+                                      aria-label={c.aiMessageBtn}
+                                      className="text-theme flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50"
+                                    >
+                                      <Sparkles className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => openConvertModal(lead)}
+                                      title={c.convertBtn}
+                                      aria-label={c.convertBtn}
+                                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-emerald-600 hover:bg-emerald-50"
+                                    >
+                                      <UserCheck className="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDelete(lead.id)}
+                                      title={c.deleteAria}
+                                      aria-label={c.deleteAria}
+                                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 
@@ -847,32 +1198,28 @@ export function LeadsPage() {
               <option value="">{c.leaveWithoutGroup}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title} ({g.course_title})
+                  {g.title}
                 </option>
               ))}
             </select>
           </div>
-          {convertGroupId && (
-            <>
-              <Input
-                id="convert-discount"
-                label={c.discountLabel}
-                type="number"
-                min="0"
-                step="1000"
-                value={convertDiscount}
-                onChange={(e) => setConvertDiscount(e.target.value)}
-              />
-              <Input
-                id="convert-date"
-                label={c.startDateLabel}
-                type="date"
-                value={convertStartDate}
-                onChange={(e) => setConvertStartDate(e.target.value)}
-                required
-              />
-            </>
-          )}
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              id="convert-discount"
+              type="number"
+              min="0"
+              label={c.discountLabel}
+              value={convertDiscount}
+              onChange={(e) => setConvertDiscount(e.target.value)}
+            />
+            <Input
+              id="convert-start-date"
+              type="date"
+              label={c.startDateLabel}
+              value={convertStartDate}
+              onChange={(e) => setConvertStartDate(e.target.value)}
+            />
+          </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
@@ -888,22 +1235,20 @@ export function LeadsPage() {
         </form>
       </Modal>
 
-      {/* AI Lead Message Modal */}
-      <AiMessageModal
-        open={Boolean(aiLead)}
-        onClose={() => setAiLead(null)}
-        messageType="lead"
-        recipientName={aiLead?.full_name ?? ""}
-        contextText={
-          aiLead
-            ? c.aiContext(
-                aiLead,
-                c.statuses[aiLead.status],
-                getSourceLabel(aiLead.source),
-              )
-            : ""
-        }
-      />
+      {/* AI Message Modal */}
+      {aiLead && (
+        <AiMessageModal
+          open={aiLead !== null}
+          onClose={() => setAiLead(null)}
+          messageType="lead"
+          recipientName={aiLead.full_name}
+          contextText={c.aiContext(
+            aiLead,
+            c.statuses[aiLead.status],
+            getSourceLabel(aiLead.source),
+          )}
+        />
+      )}
     </div>
   );
 }

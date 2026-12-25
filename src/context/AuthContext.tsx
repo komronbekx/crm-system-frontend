@@ -8,13 +8,14 @@ import {
 } from "react";
 
 import { authApi } from "@/api/auth.api";
-import { TOKEN_KEYS } from "@/api/client";
+import { apiClient, TOKEN_KEYS } from "@/api/client";
 import type { UserProfile } from "@/types/auth";
 
 interface AuthContextValue {
   user: UserProfile | null;
   isLoading: boolean;
   login: (phoneNumber: string, password: string) => Promise<UserProfile>;
+  demoLogin: () => Promise<UserProfile>;
   logout: () => void;
 }
 
@@ -54,6 +55,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const demoLogin = useCallback(async (): Promise<UserProfile> => {
+    const { data } = await apiClient.post<{ access: string; refresh: string }>(
+      "/public/demo-login/",
+    );
+    localStorage.setItem(TOKEN_KEYS.ACCESS, data.access);
+    localStorage.setItem(TOKEN_KEYS.REFRESH, data.refresh);
+    const profile = await authApi.getMe();
+    setUser(profile);
+    return profile;
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEYS.ACCESS);
     localStorage.removeItem(TOKEN_KEYS.REFRESH);
@@ -61,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, demoLogin, logout }}>
       {children}
     </AuthContext.Provider>
   );

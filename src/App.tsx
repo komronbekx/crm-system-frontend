@@ -14,6 +14,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { FinancePage } from "@/pages/FinancePage";
 import { GroupDetailPage } from "@/pages/GroupDetailPage";
 import { GroupsPage } from "@/pages/GroupsPage";
+import { LandingPage } from "@/pages/LandingPage";
 import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { SettingsPage } from "@/pages/SettingsPage";
@@ -33,6 +34,7 @@ export default function App() {
         <BranchProvider>
           <BrowserRouter>
             <Routes>
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
 
               <Route element={<ProtectedRoute />}>
@@ -46,7 +48,7 @@ export default function App() {
                       />
                     }
                   >
-                    <Route path="/" element={<DashboardPage />} />
+                    <Route path="/dashboard" element={<DashboardPage />} />
                     <Route path="/finance" element={<FinancePage />} />
                   </Route>
 
@@ -103,7 +105,7 @@ export default function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
-          <Toaster richColors position="top-right" />
+          <Toaster richColors position="top-right" duration={4000} />
         </BranchProvider>
       </AuthProvider>
     </LanguageProvider>

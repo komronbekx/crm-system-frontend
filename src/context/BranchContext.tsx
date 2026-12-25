@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -35,6 +36,16 @@ export function BranchProvider({ children }: { children: ReactNode }) {
       return saved && saved !== "all" ? saved : null;
     },
   );
+  const prevUserIdRef = useRef<string | null>(user?.id ?? null);
+
+  // Clear stale branch selection synchronously when switching accounts / demo workspaces
+  if (prevUserIdRef.current !== (user?.id ?? null)) {
+    prevUserIdRef.current = user?.id ?? null;
+    if (activeBranchId !== null) {
+      localStorage.removeItem(STORAGE_KEY);
+      setActiveBranchIdState(null);
+    }
+  }
 
   const refreshBranches = useCallback(async () => {
     if (!user) {
@@ -60,7 +71,7 @@ export function BranchProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   useEffect(() => {
-    refreshBranches();
+    void refreshBranches();
   }, [refreshBranches]);
 
   const setActiveBranchId = useCallback((branchId: string | null) => {

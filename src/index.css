@@ -512,3 +512,203 @@
   border-radius: 12px !important;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
+
+/* =========================================================
+   LIQUID GLASS REJIMI (To'liq Apple / iOS 26 uslubi)
+   ========================================================= */
+
+/* 1. Boy, tirik aurora fon (Light Mode) */
+[data-style="glass"] .app-canvas,
+[data-style="glass"] body {
+  background-color: #dbe4ff;
+  background-image:
+    radial-gradient(
+      at 6% 8%,
+      color-mix(in srgb, var(--accent-from) 48%, transparent) 0px,
+      transparent 42%
+    ),
+    radial-gradient(
+      at 92% 4%,
+      color-mix(in srgb, var(--accent-to) 44%, transparent) 0px,
+      transparent 40%
+    ),
+    radial-gradient(at 18% 92%, rgba(56, 189, 248, 0.42) 0px, transparent 46%),
+    radial-gradient(at 82% 84%, rgba(168, 85, 247, 0.36) 0px, transparent 44%),
+    radial-gradient(at 52% 46%, rgba(255, 255, 255, 0.65) 0px, transparent 58%);
+  background-attachment: fixed;
+}
+
+/* 2. Boy, chuqur aurora fon (Dark Mode) */
+[data-style="glass"][data-mode="dark"] .app-canvas,
+[data-style="glass"][data-mode="dark"] body {
+  background-color: #030712;
+  background-image:
+    radial-gradient(
+      at 8% 10%,
+      color-mix(in srgb, var(--accent-from) 52%, transparent) 0px,
+      transparent 42%
+    ),
+    radial-gradient(
+      at 90% 6%,
+      color-mix(in srgb, var(--accent-to) 48%, transparent) 0px,
+      transparent 40%
+    ),
+    radial-gradient(at 15% 90%, rgba(14, 165, 233, 0.34) 0px, transparent 46%),
+    radial-gradient(at 86% 82%, rgba(168, 85, 247, 0.38) 0px, transparent 44%),
+    radial-gradient(at 50% 45%, rgba(30, 58, 138, 0.25) 0px, transparent 55%);
+  background-attachment: fixed;
+}
+
+/* 3. Asosiy shisha kartalar (Light) */
+[data-style="glass"] .bg-white,
+[data-style="glass"] .bg-white\/95,
+[data-style="glass"] .bg-white\/90,
+[data-style="glass"] .bg-white\/85,
+[data-style="glass"] .bg-white\/80 {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.32) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    0 12px 40px rgba(31, 41, 102, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* 4. Asosiy shisha kartalar (Dark) */
+[data-style="glass"][data-mode="dark"] .bg-white,
+[data-style="glass"][data-mode="dark"] .bg-white\/95,
+[data-style="glass"][data-mode="dark"] .bg-white\/90,
+[data-style="glass"][data-mode="dark"] .bg-white\/85,
+[data-style="glass"][data-mode="dark"] .bg-white\/80 {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(15, 23, 42, 0.36) 100%
+  ) !important;
+  backdrop-filter: blur(30px) saturate(210%);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow:
+    0 16px 44px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 5. Ichki elementlar (qidiruv, switcherlar, sanalar, Barcha filiallar) */
+[data-style="glass"] .bg-slate-50,
+[data-style="glass"] .bg-slate-50\/40,
+[data-style="glass"] .bg-slate-50\/50,
+[data-style="glass"] .bg-slate-50\/60,
+[data-style="glass"] .bg-slate-50\/70,
+[data-style="glass"] .bg-slate-50\/80,
+[data-style="glass"] .bg-slate-50\/90,
+[data-style="glass"] .bg-slate-50\/95,
+[data-style="glass"] .bg-slate-100,
+[data-style="glass"] .bg-slate-100\/50,
+[data-style="glass"] .bg-slate-100\/60,
+[data-style="glass"] .bg-slate-100\/70,
+[data-style="glass"] .bg-slate-100\/80,
+[data-style="glass"] .bg-slate-100\/90 {
+  background-color: rgba(255, 255, 255, 0.36) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.58) !important;
+}
+
+[data-style="glass"][data-mode="dark"] .bg-slate-50,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/40,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/50,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/60,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/70,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/80,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/90,
+[data-style="glass"][data-mode="dark"] .bg-slate-50\/95,
+[data-style="glass"][data-mode="dark"] .bg-slate-100,
+[data-style="glass"][data-mode="dark"] .bg-slate-100\/50,
+[data-style="glass"][data-mode="dark"] .bg-slate-100\/60,
+[data-style="glass"][data-mode="dark"] .bg-slate-100\/70,
+[data-style="glass"][data-mode="dark"] .bg-slate-100\/80,
+[data-style="glass"][data-mode="dark"] .bg-slate-100\/90 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 6. Sidebar va Header — yanada tiniqroq shisha */
+[data-style="glass"] aside,
+[data-style="glass"] header {
+  background: rgba(255, 255, 255, 0.34) !important;
+  backdrop-filter: blur(34px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(220%) !important;
+  border-color: rgba(255, 255, 255, 0.58) !important;
+}
+
+[data-style="glass"][data-mode="dark"] aside,
+[data-style="glass"][data-mode="dark"] header {
+  background: rgba(10, 16, 32, 0.42) !important;
+  backdrop-filter: blur(34px) saturate(220%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(220%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 7. Classic 3px tepa chiziqlarini Glass da yashirish — toza shisha karta */
+[data-style="glass"] .h-\[3px\] {
+  opacity: 0;
+}
+
+/* 8. Input va selectlar */
+[data-style="glass"] input,
+[data-style="glass"] select,
+[data-style="glass"] textarea {
+  background-color: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+[data-style="glass"][data-mode="dark"] input,
+[data-style="glass"][data-mode="dark"] select,
+[data-style="glass"][data-mode="dark"] textarea {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 9. Yumaloqroq burchaklar va nozik ko'tarilish */
+[data-style="glass"] .rounded-2xl {
+  border-radius: 1.45rem;
+}
+
+[data-style="glass"] .shadow-theme {
+  box-shadow:
+    0 8px 26px -2px var(--accent-glow),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+}
+
+[data-style="glass"][data-mode="dark"] .recharts-pie-sector path {
+  stroke: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* 10. Dropdown, popover va modallar — tiniqroq frosted glass */
+[data-style="glass"] .shadow-xl,
+[data-style="glass"] .z-40,
+[data-style="glass"] .z-50 {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(36px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(200%) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-style="glass"][data-mode="dark"] .shadow-xl,
+[data-style="glass"][data-mode="dark"] .z-40,
+[data-style="glass"][data-mode="dark"] .z-50 {
+  background: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(36px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(200%) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}

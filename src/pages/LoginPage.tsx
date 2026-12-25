@@ -149,7 +149,7 @@ const FEATURE_ICONS = [TrendingUp, CheckCircle2, ShieldCheck];
 function getHomePath(role: UserRole): string {
   if (role === "teacher") return "/groups";
   if (role === "student") return "/my-profile";
-  return "/";
+  return "/dashboard";
 }
 
 export function LoginPage() {
