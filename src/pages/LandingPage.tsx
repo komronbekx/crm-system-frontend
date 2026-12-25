@@ -884,7 +884,7 @@ export function LandingPage() {
       await apiClient.post("/public/demo-requests/", {
         center_name: centerName.trim(),
         full_name: fullName.trim(),
-        phone: phone.trim(),
+        phone_number: phone.trim(),
         branches_count: Number(branchesCount) || 1,
         plan: selectedPlan,
         billing,
