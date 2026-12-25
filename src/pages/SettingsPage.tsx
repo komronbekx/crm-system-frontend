@@ -1,13 +1,19 @@
 import { AxiosError } from "axios";
 import {
   Building2,
+  Check,
+  Copy,
   Crown,
+  Eye,
+  EyeOff,
   GraduationCap,
   KeyRound,
+  RefreshCw,
   Save,
   ShieldCheck,
   Sparkles,
   Users,
+  Webhook,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -36,6 +42,7 @@ interface CenterSettings {
   plan_display: string;
   subscription_ends_at: string | null;
   is_subscription_expired: boolean;
+  lead_api_key: string;
   limits: {
     branches: UsageLimit;
     students: UsageLimit;
@@ -71,6 +78,20 @@ interface SettingsCopy {
   staffLabel: string;
   aiRequestsLabel: string;
   planHint: string;
+  webhookTitle: string;
+  webhookSubtitle: string;
+  webhookEndpointLabel: string;
+  webhookKeyLabel: string;
+  webhookExampleLabel: string;
+  webhookSourcesHint: string;
+  copyBtn: string;
+  copiedMsg: string;
+  copyError: string;
+  showKeyAria: string;
+  hideKeyAria: string;
+  regenerateBtn: string;
+  regenerateSuccess: string;
+  regenerateError: string;
   centerTitle: string;
   centerSubtitle: string;
   centerNameLabel: string;
@@ -96,7 +117,7 @@ const COPY: Record<Lang, SettingsCopy> = {
   uz: {
     title: "Sozlamalar",
     subtitle:
-      "Shaxsiy profil, parol xavfsizligi, tarif limitlari va markaz ma'lumotlarini boshqarish",
+      "Shaxsiy profil, parol xavfsizligi, tarif limitlari va integratsiyalarni boshqarish",
     profileTitle: "Mening profilim",
     fullNameLabel: "Ism-familiya",
     phoneReadonlyLabel: "Telefon raqami (o'zgartirib bo'lmaydi)",
@@ -123,6 +144,22 @@ const COPY: Record<Lang, SettingsCopy> = {
     aiRequestsLabel: "AI so'rovlar (oylik)",
     planHint:
       "Tarifni oshirish yoki limitlarni kengaytirish uchun administrator bilan bog'laning.",
+    webhookTitle: "Lid webhook integratsiyasi",
+    webhookSubtitle:
+      "Telegram bot, sayt formasi, Taplink yoki Google Forms'dan lid qabul qilish",
+    webhookEndpointLabel: "Webhook manzili (POST)",
+    webhookKeyLabel: "X-API-Key (maxfiy kalit)",
+    webhookExampleLabel: "Namuna so'rov (cURL)",
+    webhookSourcesHint:
+      "Qo'llab-quvvatlanadigan manbalar (source): telegram, instagram, website, call, walk_in, referral.",
+    copyBtn: "Nusxa olish",
+    copiedMsg: "Nusxalandi!",
+    copyError: "Nusxa olishda xatolik.",
+    showKeyAria: "Kalitni ko'rsatish",
+    hideKeyAria: "Kalitni yashirish",
+    regenerateBtn: "Kalitni yangilash",
+    regenerateSuccess: "Yangi API kalit yaratildi!",
+    regenerateError: "API kalitni yangilashda xatolik.",
     centerTitle: "O'quv markaz ma'lumotlari",
     centerSubtitle: "Faqat Direktor tahrirlashi mumkin",
     centerNameLabel: "Markaz nomi",
@@ -154,7 +191,7 @@ const COPY: Record<Lang, SettingsCopy> = {
   ru: {
     title: "Настройки",
     subtitle:
-      "Управление профилем, безопасностью пароля, тарифом и данными центра",
+      "Управление профилем, безопасностью пароля, тарифом и интеграциями",
     profileTitle: "Мой профиль",
     fullNameLabel: "Имя и фамилия",
     phoneReadonlyLabel: "Номер телефона (нельзя изменить)",
@@ -180,6 +217,22 @@ const COPY: Record<Lang, SettingsCopy> = {
     aiRequestsLabel: "AI запросы (в месяц)",
     planHint:
       "Чтобы повысить тариф или расширить лимиты, свяжитесь с администратором.",
+    webhookTitle: "Интеграция лидов (Webhook)",
+    webhookSubtitle:
+      "Приём заявок из Telegram-бота, сайта, Taplink или Google Forms",
+    webhookEndpointLabel: "Адрес Webhook (POST)",
+    webhookKeyLabel: "X-API-Key (секретный ключ)",
+    webhookExampleLabel: "Пример запроса (cURL)",
+    webhookSourcesHint:
+      "Поддерживаемые источники (source): telegram, instagram, website, call, walk_in, referral.",
+    copyBtn: "Копировать",
+    copiedMsg: "Скопировано!",
+    copyError: "Не удалось скопировать.",
+    showKeyAria: "Показать ключ",
+    hideKeyAria: "Скрыть ключ",
+    regenerateBtn: "Обновить ключ",
+    regenerateSuccess: "Новый API-ключ создан!",
+    regenerateError: "Ошибка при обновлении API-ключа.",
     centerTitle: "Данные учебного центра",
     centerSubtitle: "Редактировать может только Директор",
     centerNameLabel: "Название центра",
@@ -210,7 +263,7 @@ const COPY: Record<Lang, SettingsCopy> = {
   en: {
     title: "Settings",
     subtitle:
-      "Manage your profile, password security, subscription limits, and center info",
+      "Manage your profile, password security, subscription limits, and integrations",
     profileTitle: "My profile",
     fullNameLabel: "Full name",
     phoneReadonlyLabel: "Phone number (read-only)",
@@ -235,6 +288,22 @@ const COPY: Record<Lang, SettingsCopy> = {
     staffLabel: "Staff",
     aiRequestsLabel: "AI requests (monthly)",
     planHint: "Contact your administrator to upgrade your plan or limits.",
+    webhookTitle: "Lead webhook integration",
+    webhookSubtitle:
+      "Receive leads from Telegram bot, website forms, Taplink, or Google Forms",
+    webhookEndpointLabel: "Webhook endpoint (POST)",
+    webhookKeyLabel: "X-API-Key (secret key)",
+    webhookExampleLabel: "Sample request (cURL)",
+    webhookSourcesHint:
+      "Supported sources (source): telegram, instagram, website, call, walk_in, referral.",
+    copyBtn: "Copy",
+    copiedMsg: "Copied!",
+    copyError: "Failed to copy.",
+    showKeyAria: "Show key",
+    hideKeyAria: "Hide key",
+    regenerateBtn: "Regenerate key",
+    regenerateSuccess: "New API key generated!",
+    regenerateError: "Failed to regenerate API key.",
     centerTitle: "Education center details",
     centerSubtitle: "Only the Director can edit these details",
     centerNameLabel: "Center name",
@@ -297,12 +366,22 @@ function getUsagePercent(used: number, limit: number | null): number {
   return Math.min(100, Math.round((used / limit) * 100));
 }
 
+function buildWebhookEndpoint(): string {
+  const base = (apiClient.defaults.baseURL ?? "").replace(/\/+$/, "");
+  if (base.startsWith("http://") || base.startsWith("https://")) {
+    return `${base}/public/leads/`;
+  }
+  const normalizedBase = base || "/api/v1";
+  return `${window.location.origin}${normalizedBase}/public/leads/`;
+}
+
 export function SettingsPage() {
   const { user } = useAuth();
   const { lang, t } = useLanguage();
   const c = COPY[lang];
 
   const isDirector = user?.role === "director";
+  const canViewWebhook = user?.role === "director" || user?.role === "admin";
 
   // Profile state
   const [fullName, setFullName] = useState(user?.full_name ?? "");
@@ -322,12 +401,17 @@ export function SettingsPage() {
   const [loadingCenter, setLoadingCenter] = useState(false);
   const [savingCenter, setSavingCenter] = useState(false);
 
+  // Webhook state
+  const [showApiKey, setShowApiKey] = useState(false);
+  const [rotatingKey, setRotatingKey] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
   useEffect(() => {
     setFullName(user?.full_name ?? "");
   }, [user?.full_name]);
 
   useEffect(() => {
-    if (!isDirector) return;
+    if (!canViewWebhook) return;
     setLoadingCenter(true);
     apiClient
       .get<CenterSettings>("/center/settings/")
@@ -341,7 +425,7 @@ export function SettingsPage() {
         toast.error(c.loadCenterError);
       })
       .finally(() => setLoadingCenter(false));
-  }, [isDirector, c.loadCenterError]);
+  }, [canViewWebhook, c.loadCenterError]);
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -411,7 +495,42 @@ export function SettingsPage() {
     }
   };
 
+  const handleCopy = async (field: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      toast.success(c.copiedMsg);
+      setTimeout(() => setCopiedField(null), 1500);
+    } catch {
+      toast.error(c.copyError);
+    }
+  };
+
+  const handleRegenerateKey = async () => {
+    setRotatingKey(true);
+    try {
+      const res = await apiClient.post<{ lead_api_key: string }>(
+        "/center/settings/regenerate-lead-key/",
+      );
+      setCenterInfo((prev) =>
+        prev ? { ...prev, lead_api_key: res.data.lead_api_key } : prev,
+      );
+      setShowApiKey(true);
+      toast.success(c.regenerateSuccess);
+    } catch (err) {
+      toast.error(extractError(err, c.regenerateError));
+    } finally {
+      setRotatingKey(false);
+    }
+  };
+
   if (!user) return null;
+
+  const webhookUrl = buildWebhookEndpoint();
+  const leadApiKey = centerInfo?.lead_api_key ?? "";
+  const maskedApiKey = showApiKey ? leadApiKey : "edu_••••••••••••••••";
+  const curlCopy = `curl -X POST "${webhookUrl}" \\\n  -H "Content-Type: application/json" \\\n  -H "X-API-Key: ${leadApiKey || "edu_..."}" \\\n  -d '{"full_name":"Ali Valiyev","phone_number":"+998901112233","source":"telegram","note":"IELTS"}'`;
+  const curlPreview = `curl -X POST "${webhookUrl}" \\\n  -H "Content-Type: application/json" \\\n  -H "X-API-Key: ${maskedApiKey || "edu_..."}" \\\n  -d '{"full_name":"Ali Valiyev","phone_number":"+998901112233","source":"telegram","note":"IELTS"}'`;
 
   const usageItems = centerInfo
     ? [
@@ -650,6 +769,140 @@ export function SettingsPage() {
           </form>
         </Card>
       </div>
+
+      {/* Lead Webhook Integration (Director & Admin) */}
+      {canViewWebhook && (
+        <Card className="relative overflow-hidden p-6">
+          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-cyan-500 to-blue-600" />
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 ring-1 ring-inset ring-cyan-200/60">
+                <Webhook className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  {c.webhookTitle}
+                </h3>
+                <p className="text-xs text-slate-500">{c.webhookSubtitle}</p>
+              </div>
+            </div>
+
+            {isDirector && (
+              <Button
+                type="button"
+                variant="secondary"
+                isLoading={rotatingKey}
+                onClick={() => void handleRegenerateKey()}
+              >
+                <RefreshCw className="h-4 w-4" />
+                {c.regenerateBtn}
+              </Button>
+            )}
+          </div>
+
+          {loadingCenter || !centerInfo ? (
+            <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
+          ) : (
+            <div className="space-y-4">
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="min-w-0 space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    {c.webhookEndpointLabel}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <Input
+                        value={webhookUrl}
+                        readOnly
+                        className="w-full font-mono text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={c.copyBtn}
+                      title={c.copyBtn}
+                      onClick={() => void handleCopy("url", webhookUrl)}
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      {copiedField === "url" ? (
+                        <Check className="h-4 w-4 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    {c.webhookKeyLabel}
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1">
+                      <Input
+                        type={showApiKey ? "text" : "password"}
+                        value={leadApiKey}
+                        readOnly
+                        className="w-full font-mono text-xs"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={showApiKey ? c.hideKeyAria : c.showKeyAria}
+                      title={showApiKey ? c.hideKeyAria : c.showKeyAria}
+                      onClick={() => setShowApiKey((prev) => !prev)}
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      {showApiKey ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={c.copyBtn}
+                      title={c.copyBtn}
+                      onClick={() => void handleCopy("key", leadApiKey)}
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      {copiedField === "key" ? (
+                        <Check className="h-4 w-4 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-600">
+                    {c.webhookExampleLabel}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy("curl", curlCopy)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                  >
+                    {copiedField === "curl" ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    {copiedField === "curl" ? c.copiedMsg : c.copyBtn}
+                  </button>
+                </div>
+                <pre className="overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 font-mono text-xs leading-relaxed text-slate-700">
+                  {curlPreview}
+                </pre>
+                <p className="text-xs text-slate-500">{c.webhookSourcesHint}</p>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
 
       {/* Center Settings (Director only) */}
       {isDirector && (

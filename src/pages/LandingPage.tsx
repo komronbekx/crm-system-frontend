@@ -19,6 +19,7 @@ import {
   Sparkles,
   TrendingUp,
   Users,
+  Menu,
   X,
   Zap,
 } from "lucide-react";
@@ -346,12 +347,13 @@ function formatUzs(amount: number): string {
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { user, demoLogin } = useAuth();
+  const { user, demoLogin, logout } = useAuth();
 
   const [lang, setLang] = useState<Lang>("uz");
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [demoLoading, setDemoLoading] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -866,77 +868,171 @@ export function LandingPage() {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#060913]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link
-            to="/"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex shrink-0 items-center gap-2.5"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
-              <GraduationCap className="h-5 w-5 text-white" />
-            </div>
-            <div className="leading-tight">
-              <div className="font-['Sora'] text-base font-bold tracking-tight text-white">
-                Edu<span className="text-indigo-400">CRM</span>
-              </div>
-              <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                Platform
-              </div>
-            </div>
-          </Link>
-
-          <nav className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="#compare" className="transition hover:text-white">
-              {t.navCompare}
-            </a>
-            <a href="#features" className="transition hover:text-white">
-              {t.navFeatures}
-            </a>
-            <a href="#how" className="transition hover:text-white">
-              {t.navHow}
-            </a>
-            <a href="#pricing" className="transition hover:text-white">
-              {t.navPricing}
-            </a>
-            <a href="#faq" className="transition hover:text-white">
-              {t.navFaq}
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <div className="hidden items-center rounded-lg border border-white/10 bg-white/[0.04] p-0.5 text-xs font-semibold sm:flex">
-              {(["uz", "ru", "en"] as Lang[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLang(code)}
-                  className={`rounded-md px-2 py-1 uppercase transition ${
-                    lang === code
-                      ? "bg-indigo-600 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex h-16 items-center justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#0b1020]/85 px-4 shadow-xl shadow-black/35 backdrop-blur-xl sm:px-5">
             <Link
-              to={user ? "/dashboard" : "/login"}
-              className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+              to="/"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex shrink-0 items-center gap-2.5"
             >
-              {user ? t.cabinet : t.login}
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
+                <GraduationCap className="h-5 w-5 text-white" />
+              </div>
+              <div className="leading-tight">
+                <div className="font-['Sora'] text-base font-bold tracking-tight text-white">
+                  Edu<span className="text-indigo-400">CRM</span>
+                </div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                  Platform
+                </div>
+              </div>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => openModalWithPlan("pro")}
-              className="hidden rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110 sm:inline-flex"
-            >
-              {t.requestBtn}
-            </button>
+            <nav className="hidden items-center gap-1 whitespace-nowrap text-sm text-slate-300 lg:flex">
+              <a
+                href="#compare"
+                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                {t.navCompare}
+              </a>
+              <a
+                href="#features"
+                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                {t.navFeatures}
+              </a>
+              <a
+                href="#how"
+                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                {t.navHow}
+              </a>
+              <a
+                href="#pricing"
+                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                {t.navPricing}
+              </a>
+              <a
+                href="#faq"
+                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+              >
+                {t.navFaq}
+              </a>
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="hidden items-center rounded-lg border border-white/10 bg-white/[0.04] p-0.5 text-xs font-semibold sm:flex">
+                {(["uz", "ru", "en"] as Lang[]).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setLang(code)}
+                    className={`rounded-md px-2 py-1 uppercase transition ${
+                      lang === code
+                        ? "bg-indigo-600 text-white shadow-sm"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+
+              <span className="hidden h-5 w-px bg-white/15 sm:block" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (user) {
+                    logout();
+                  }
+                  navigate("/login");
+                }}
+                className="whitespace-nowrap rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+              >
+                {t.login}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openModalWithPlan("pro")}
+                className="hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110 sm:inline-flex"
+              >
+                {t.requestBtn}
+              </button>
+
+              <button
+                type="button"
+                aria-label="Menu"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08] lg:hidden"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </button>
+            </div>
           </div>
+
+          {mobileMenuOpen && (
+            <div className="absolute left-3 right-3 top-full mt-2 rounded-2xl border border-white/[0.14] bg-[#0b1020]/95 p-3 shadow-2xl shadow-black/60 backdrop-blur-xl sm:left-6 sm:right-6 lg:hidden">
+              <nav className="flex flex-col gap-0.5 text-sm font-medium text-slate-200">
+                {[
+                  { href: "#compare", label: t.navCompare },
+                  { href: "#features", label: t.navFeatures },
+                  { href: "#how", label: t.navHow },
+                  { href: "#pricing", label: t.navPricing },
+                  { href: "#faq", label: t.navFaq },
+                ].map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-xl px-3.5 py-2.5 transition hover:bg-white/[0.07] hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="mt-3 space-y-2.5 border-t border-white/10 pt-3 sm:hidden">
+                <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 text-xs font-semibold">
+                  {(["uz", "ru", "en"] as Lang[]).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setLang(code)}
+                      className={`rounded-lg py-2 uppercase transition ${
+                        lang === code
+                          ? "bg-indigo-600 text-white shadow-sm"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openModalWithPlan("pro");
+                  }}
+                  className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110"
+                >
+                  {t.requestBtn}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
