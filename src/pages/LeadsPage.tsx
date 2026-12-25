@@ -1198,7 +1198,7 @@ export function LeadsPage() {
               <option value="">{c.leaveWithoutGroup}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.name}
+                  {g.title}
                 </option>
               ))}
             </select>
@@ -1240,9 +1240,9 @@ export function LeadsPage() {
         <AiMessageModal
           open={aiLead !== null}
           onClose={() => setAiLead(null)}
+          messageType="lead"
           recipientName={aiLead.full_name}
-          recipientPhone={aiLead.phone_number}
-          context={c.aiContext(
+          contextText={c.aiContext(
             aiLead,
             c.statuses[aiLead.status],
             getSourceLabel(aiLead.source),

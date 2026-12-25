@@ -45,7 +45,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    to: "/",
+    to: "/dashboard",
     labelKey: "dashboard",
     icon: LayoutDashboard,
     roles: ["director", "admin", "accountant"],
@@ -233,8 +233,8 @@ export function AppLayout() {
     item.roles.includes(user.role),
   );
   const activeItem = visibleItems.find((item) =>
-    item.to === "/"
-      ? location.pathname === "/"
+    item.to === "/dashboard"
+      ? location.pathname === "/dashboard"
       : location.pathname.startsWith(item.to),
   );
   const currentTitle = location.pathname.startsWith("/settings")
@@ -397,7 +397,7 @@ export function AppLayout() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === "/"}
+                  end={item.to === "/dashboard"}
                   title={compact ? label : undefined}
                   onClick={onNavigate}
                   className={({ isActive }) =>
