@@ -11,6 +11,7 @@ import {
   Search,
   Sparkles,
   Wallet,
+  X,
 } from "lucide-react";
 import {
   useCallback,
@@ -31,6 +32,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
@@ -54,6 +56,9 @@ interface FinanceCopy {
   loadError: string;
   exportBtn: string;
   exportError: string;
+  allStatuses: string;
+  allMethods: string;
+  clearFiltersBtn: string;
   bulkChargeBtn: string;
   createChargeBtn: string;
   acceptPaymentBtn: string;
@@ -136,6 +141,9 @@ const COPY: Record<Lang, FinanceCopy> = {
     loadError: "Moliya ma'lumotlarini yuklashda xatolik yuz berdi.",
     exportBtn: "Export",
     exportError: "Excel faylni yuklab olishda xatolik.",
+    allStatuses: "Barcha holatlar",
+    allMethods: "Barcha usullar",
+    clearFiltersBtn: "Tozalash",
     bulkChargeBtn: "Ommaviy hisob",
     createChargeBtn: "Hisob yaratish",
     acceptPaymentBtn: "To'lov qabul qilish",
@@ -231,6 +239,9 @@ const COPY: Record<Lang, FinanceCopy> = {
     loadError: "Ошибка при загрузке финансовых данных.",
     exportBtn: "Экспорт",
     exportError: "Ошибка при скачивании Excel-файла.",
+    allStatuses: "Все статусы",
+    allMethods: "Все способы",
+    clearFiltersBtn: "Сбросить",
     bulkChargeBtn: "Массовое начисление",
     createChargeBtn: "Создать счёт",
     acceptPaymentBtn: "Принять оплату",
@@ -325,6 +336,9 @@ const COPY: Record<Lang, FinanceCopy> = {
     loadError: "Failed to load finance data.",
     exportBtn: "Export",
     exportError: "Failed to download Excel file.",
+    allStatuses: "All statuses",
+    allMethods: "All methods",
+    clearFiltersBtn: "Clear",
     bulkChargeBtn: "Bulk charge",
     createChargeBtn: "Create charge",
     acceptPaymentBtn: "Record payment",
@@ -478,6 +492,27 @@ export function FinancePage() {
   const [groupFilter, setGroupFilter] = useState("");
   const [search, setSearch] = useState("");
 
+  // Payments filters & pagination
+  const [paymentsPage, setPaymentsPage] = useState(1);
+  const [paymentsTotal, setPaymentsTotal] = useState(0);
+  const [paymentsHasNext, setPaymentsHasNext] = useState(false);
+  const [paymentsHasPrev, setPaymentsHasPrev] = useState(false);
+  const [paySearch, setPaySearch] = useState("");
+  const [payStatusFilter, setPayStatusFilter] = useState<
+    "" | "active" | "cancelled"
+  >("");
+  const [payMethodFilter, setPayMethodFilter] = useState<"" | PaymentMethod>(
+    "",
+  );
+  const [payDateFrom, setPayDateFrom] = useState("");
+  const [payDateTo, setPayDateTo] = useState("");
+
+  // Charges pagination
+  const [chargesPage, setChargesPage] = useState(1);
+  const [chargesTotal, setChargesTotal] = useState(0);
+  const [chargesHasNext, setChargesHasNext] = useState(false);
+  const [chargesHasPrev, setChargesHasPrev] = useState(false);
+
   // AI message modal
   const [aiDebtor, setAiDebtor] = useState<Debtor | null>(null);
 
@@ -515,7 +550,13 @@ export function FinancePage() {
   const handleExportPayments = async () => {
     setExportingPayments(true);
     try {
-      await financeApi.exportPayments(activeBranchId);
+      await financeApi.exportPayments(activeBranchId, {
+        search: paySearch.trim() || undefined,
+        status: payStatusFilter || undefined,
+        payment_type: payMethodFilter || undefined,
+        date_from: payDateFrom || undefined,
+        date_to: payDateTo || undefined,
+      });
     } catch {
       toast.error(c.exportError);
     } finally {
@@ -525,6 +566,8 @@ export function FinancePage() {
 
   useEffect(() => {
     setGroupFilter("");
+    setPaymentsPage(1);
+    setChargesPage(1);
   }, [activeBranchId]);
 
   const loadAll = useCallback(async () => {
@@ -537,8 +580,14 @@ export function FinancePage() {
             search,
             branch_id: activeBranchId,
           }),
-          financeApi.getPayments(1, activeBranchId),
-          financeApi.getCharges(1, activeBranchId),
+          financeApi.getPayments(paymentsPage, activeBranchId, {
+            search: paySearch.trim() || undefined,
+            status: payStatusFilter || undefined,
+            payment_type: payMethodFilter || undefined,
+            date_from: payDateFrom || undefined,
+            date_to: payDateTo || undefined,
+          }),
+          financeApi.getCharges(chargesPage, activeBranchId),
           academicsApi.getGroups(1, activeBranchId),
           academicsApi.getEnrollments({
             status: "active",
@@ -547,7 +596,13 @@ export function FinancePage() {
         ]);
       setDebtors(debtorsRes);
       setPayments(paymentsRes.results);
+      setPaymentsTotal(paymentsRes.count);
+      setPaymentsHasNext(Boolean(paymentsRes.next));
+      setPaymentsHasPrev(Boolean(paymentsRes.previous));
       setCharges(chargesRes.results);
+      setChargesTotal(chargesRes.count);
+      setChargesHasNext(Boolean(chargesRes.next));
+      setChargesHasPrev(Boolean(chargesRes.previous));
       setGroups(groupsRes.results);
       setEnrollments(enrollmentsRes.results);
     } catch {
@@ -555,7 +610,19 @@ export function FinancePage() {
     } finally {
       setLoading(false);
     }
-  }, [groupFilter, search, activeBranchId, c.loadError]);
+  }, [
+    groupFilter,
+    search,
+    activeBranchId,
+    paymentsPage,
+    paySearch,
+    payStatusFilter,
+    payMethodFilter,
+    payDateFrom,
+    payDateTo,
+    chargesPage,
+    c.loadError,
+  ]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -732,10 +799,31 @@ export function FinancePage() {
     );
   };
 
+  const hasPayFilters = Boolean(
+    paySearch || payStatusFilter || payMethodFilter || payDateFrom || payDateTo,
+  );
+
+  const clearPayFilters = () => {
+    setPaySearch("");
+    setPayStatusFilter("");
+    setPayMethodFilter("");
+    setPayDateFrom("");
+    setPayDateTo("");
+    setPaymentsPage(1);
+  };
+
   const tabs: { key: FinanceTab; label: string; count?: number }[] = [
     { key: "debtors", label: c.tabs.debtors, count: debtors.length },
-    { key: "payments", label: c.tabs.payments, count: payments.length },
-    { key: "charges", label: c.tabs.charges, count: charges.length },
+    {
+      key: "payments",
+      label: c.tabs.payments,
+      count: paymentsTotal || payments.length,
+    },
+    {
+      key: "charges",
+      label: c.tabs.charges,
+      count: chargesTotal || charges.length,
+    },
     { key: "expenses", label: c.tabs.expenses },
   ];
 
@@ -895,6 +983,87 @@ export function FinancePage() {
                 className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
               />
             </div>
+          </div>
+        )}
+
+        {activeTab === "payments" && (
+          <div className="flex w-full flex-wrap items-center gap-2 lg:justify-end">
+            <div className="relative w-full sm:w-44">
+              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder={c.searchPlaceholder}
+                value={paySearch}
+                onChange={(e) => {
+                  setPaySearch(e.target.value);
+                  setPaymentsPage(1);
+                }}
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500"
+              />
+            </div>
+
+            <select
+              value={payMethodFilter}
+              onChange={(e) => {
+                setPayMethodFilter(e.target.value as "" | PaymentMethod);
+                setPaymentsPage(1);
+              }}
+              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
+            >
+              <option value="">{c.allMethods}</option>
+              {paymentMethodOptions.map((method) => (
+                <option key={method} value={method}>
+                  {getMethodLabel(method)}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={payStatusFilter}
+              onChange={(e) => {
+                setPayStatusFilter(
+                  e.target.value as "" | "active" | "cancelled",
+                );
+                setPaymentsPage(1);
+              }}
+              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
+            >
+              <option value="">{c.allStatuses}</option>
+              <option value="active">{c.statusConfirmed}</option>
+              <option value="cancelled">{c.statusCancelled}</option>
+            </select>
+
+            <input
+              type="date"
+              value={payDateFrom}
+              onChange={(e) => {
+                setPayDateFrom(e.target.value);
+                setPaymentsPage(1);
+              }}
+              className="h-10 rounded-xl border border-slate-200/90 bg-white px-2.5 text-sm text-slate-700 shadow-xs outline-none focus:border-blue-500"
+            />
+            <input
+              type="date"
+              value={payDateTo}
+              onChange={(e) => {
+                setPayDateTo(e.target.value);
+                setPaymentsPage(1);
+              }}
+              className="h-10 rounded-xl border border-slate-200/90 bg-white px-2.5 text-sm text-slate-700 shadow-xs outline-none focus:border-blue-500"
+            />
+
+            {hasPayFilters && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={clearPayFilters}
+                className="h-10"
+              >
+                <X className="h-4 w-4" />
+                {c.clearFiltersBtn}
+              </Button>
+            )}
           </div>
         )}
       </div>
@@ -1183,6 +1352,26 @@ export function FinancePage() {
               </table>
             )}
           </div>
+
+          {!loading && activeTab === "payments" && (
+            <Pagination
+              page={paymentsPage}
+              totalCount={paymentsTotal}
+              hasNext={paymentsHasNext}
+              hasPrev={paymentsHasPrev}
+              onPageChange={setPaymentsPage}
+            />
+          )}
+
+          {!loading && activeTab === "charges" && (
+            <Pagination
+              page={chargesPage}
+              totalCount={chargesTotal}
+              hasNext={chargesHasNext}
+              hasPrev={chargesHasPrev}
+              onPageChange={setChargesPage}
+            />
+          )}
         </Card>
       )}
 

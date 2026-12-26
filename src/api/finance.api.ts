@@ -9,7 +9,30 @@ import type {
   Debtor,
   Payment,
   PaymentCreatePayload,
+  PaymentMethod,
 } from "@/types/finance";
+
+export interface PaymentFilters {
+  search?: string;
+  status?: "active" | "cancelled";
+  payment_type?: PaymentMethod;
+  date_from?: string;
+  date_to?: string;
+}
+
+function buildPaymentParams(
+  branchId?: string | null,
+  filters?: PaymentFilters,
+): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (branchId) params.branch_id = branchId;
+  if (filters?.search?.trim()) params.search = filters.search.trim();
+  if (filters?.status) params.status = filters.status;
+  if (filters?.payment_type) params.payment_type = filters.payment_type;
+  if (filters?.date_from) params.date_from = filters.date_from;
+  if (filters?.date_to) params.date_to = filters.date_to;
+  return params;
+}
 
 export const financeApi = {
   async getCharges(
@@ -32,18 +55,23 @@ export const financeApi = {
   async getPayments(
     page = 1,
     branchId?: string | null,
+    filters?: PaymentFilters,
   ): Promise<PaginatedResponse<Payment>> {
-    const params: Record<string, string | number> = { page };
-    if (branchId) params.branch_id = branchId;
+    const params: Record<string, string | number> = {
+      page,
+      ...buildPaymentParams(branchId, filters),
+    };
     const res = await apiClient.get<PaginatedResponse<Payment>>("/payments/", {
       params,
     });
     return res.data;
   },
 
-  async exportPayments(branchId?: string | null): Promise<void> {
-    const params: Record<string, string> = {};
-    if (branchId) params.branch_id = branchId;
+  async exportPayments(
+    branchId?: string | null,
+    filters?: PaymentFilters,
+  ): Promise<void> {
+    const params = buildPaymentParams(branchId, filters);
     const res = await apiClient.get<Blob>("/payments/export/", {
       params,
       responseType: "blob",

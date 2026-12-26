@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
@@ -360,6 +361,12 @@ export function StudentsPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
+  const [hasPrev, setHasPrev] = useState(false);
+
   // Student modal state
   const [studentModalOpen, setStudentModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
@@ -390,16 +397,23 @@ export function StudentsPage() {
   );
   const [submittingEnroll, setSubmittingEnroll] = useState(false);
 
+  useEffect(() => {
+    setPage(1);
+  }, [activeBranchId, search]);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
       const branchParam = activeBranchId ?? undefined;
       const [studentsRes, enrollmentsRes, groupsRes] = await Promise.all([
-        academicsApi.getStudents(search, 1, branchParam),
+        academicsApi.getStudents(search, page, branchParam),
         academicsApi.getEnrollments({ branch_id: branchParam }),
         academicsApi.getGroups(1, branchParam),
       ]);
       setStudents(studentsRes.results);
+      setTotalCount(studentsRes.count);
+      setHasNext(Boolean(studentsRes.next));
+      setHasPrev(Boolean(studentsRes.previous));
       setEnrollments(enrollmentsRes.results);
       setGroups(groupsRes.results);
     } catch {
@@ -407,7 +421,7 @@ export function StudentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, activeBranchId, c.loadError]);
+  }, [search, page, activeBranchId, c.loadError]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -463,6 +477,7 @@ export function StudentsPage() {
         c.importDone(result.created_count, result.skipped_duplicates),
       );
       if (result.created_count > 0) {
+        setPage(1);
         await loadAll();
       }
     } catch (err) {
@@ -602,7 +617,7 @@ export function StudentsPage() {
               {c.title}
             </h2>
             {!loading && (
-              <Badge variant="info">{c.countBadge(students.length)}</Badge>
+              <Badge variant="info">{c.countBadge(totalCount)}</Badge>
             )}
           </div>
           <p className="mt-1 text-sm text-slate-500">
@@ -662,7 +677,7 @@ export function StudentsPage() {
             {c.statTotal}
           </p>
           <p className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 sm:text-xl">
-            {c.countBadge(students.length)}
+            {c.countBadge(totalCount)}
           </p>
         </div>
         <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
@@ -852,6 +867,16 @@ export function StudentsPage() {
             </table>
           )}
         </div>
+
+        {!loading && (
+          <Pagination
+            page={page}
+            totalCount={totalCount}
+            hasNext={hasNext}
+            hasPrev={hasPrev}
+            onPageChange={setPage}
+          />
+        )}
       </Card>
 
       {/* Excel Import Modal */}
