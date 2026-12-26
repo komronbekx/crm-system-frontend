@@ -379,7 +379,7 @@ export function LandingPage() {
   const t = useMemo(() => {
     const dict = {
       uz: {
-        navCompare: "Nega EduCRM",
+        navCompare: "Nega Edulo",
         navFeatures: "Imkoniyatlar",
         navHow: "Qanday ishlaydi",
         navPricing: "Tariflar",
@@ -400,13 +400,13 @@ export function LandingPage() {
         trust3: "AI Biznes Tahlilchi",
         trust4: "3 tilda interfeys",
         compareKicker: "Amalda nima o‘zgaradi?",
-        compareTitle: "Odatiy ish jarayoni va EduCRM farqi",
+        compareTitle: "Odatiy ish jarayoni va Edulo farqi",
         compareDesc:
           "Kundalik ishlaringizda aynan qayerda vaqt va asabingiz tejalishini solishtirib ko‘ring.",
         colArea: "Bo‘lim",
         colBefore: "Excel / daftar / Telegram",
-        colAfter: "EduCRM bilan",
-        featuresKicker: "Nega EduCRM?",
+        colAfter: "Edulo bilan",
+        featuresKicker: "Nega Edulo?",
         featuresTitle: "O‘quv markaz uchun kerakli hammasi tayyor",
         howKicker: "Ulanish jarayoni",
         howTitle: "Ishga tushirish qanday kechadi?",
@@ -433,8 +433,7 @@ export function LandingPage() {
         ctaTitle: "O‘quv markazingizni bugunoq yangi bosqichga olib chiqing",
         ctaDesc:
           "Hoziroq jonli demoni sinab ko‘ring yoki ariza qoldiring — biz siz bilan bog‘lanib markazingizga moslab beramiz.",
-        footerCopy:
-          "EduCRM — O‘quv markazlar uchun zamonaviy boshqaruv tizimi.",
+        footerCopy: "Edulo — O‘quv markazlar uchun zamonaviy boshqaruv tizimi.",
         modalTitle: "Ulanish uchun ariza",
         modalDesc:
           "Ma’lumotlaringizni qoldiring, tez orada Telegram yoki telefon orqali bog‘lanamiz.",
@@ -477,13 +476,13 @@ export function LandingPage() {
         trust3: "AI Бизнес-аналитик",
         trust4: "Интерфейс на 3 языках",
         compareKicker: "Что меняется на практике?",
-        compareTitle: "Обычный процесс и работа в EduCRM",
+        compareTitle: "Обычный процесс и работа в Edulo",
         compareDesc:
           "Сравните, где именно ваша команда экономит время и избегает ошибок каждый день.",
         colArea: "Процесс",
         colBefore: "Excel / тетради / Telegram",
-        colAfter: "С EduCRM",
-        featuresKicker: "Почему EduCRM?",
+        colAfter: "С Edulo",
+        featuresKicker: "Почему Edulo?",
         featuresTitle: "Всё нужное для учебного центра",
         howKicker: "Как подключаемся",
         howTitle: "Как проходит переход на систему?",
@@ -509,8 +508,7 @@ export function LandingPage() {
         ctaTitle: "Переведите свой учебный центр на новый уровень",
         ctaDesc:
           "Откройте живое демо или оставьте заявку — мы свяжемся и настроим систему под вас.",
-        footerCopy:
-          "EduCRM — современная система управления учебными центрами.",
+        footerCopy: "Edulo — современная система управления учебными центрами.",
         modalTitle: "Заявка на подключение",
         modalDesc:
           "Оставьте контакты — мы свяжемся по телефону или в Telegram.",
@@ -531,7 +529,7 @@ export function LandingPage() {
           "Не удалось отправить заявку. Проверьте поля и попробуйте снова.",
       },
       en: {
-        navCompare: "Why EduCRM",
+        navCompare: "Why Edulo",
         navFeatures: "Features",
         navHow: "How it works",
         navPricing: "Pricing",
@@ -552,13 +550,13 @@ export function LandingPage() {
         trust3: "AI Business Analyst",
         trust4: "3-language UI",
         compareKicker: "What actually changes?",
-        compareTitle: "Day-to-day workflow vs EduCRM",
+        compareTitle: "Day-to-day workflow vs Edulo",
         compareDesc:
           "See where your team saves hours and stops losing track of details.",
         colArea: "Area",
         colBefore: "Excel / paper / Telegram",
-        colAfter: "With EduCRM",
-        featuresKicker: "Why EduCRM?",
+        colAfter: "With Edulo",
+        featuresKicker: "Why Edulo?",
         featuresTitle: "Everything your center needs to grow",
         howKicker: "Onboarding process",
         howTitle: "How getting started actually works",
@@ -584,8 +582,7 @@ export function LandingPage() {
         ctaTitle: "Ready to upgrade how your center operates?",
         ctaDesc:
           "Explore the live demo now or leave a request — we will configure everything for your team.",
-        footerCopy:
-          "EduCRM — modern management platform for education centers.",
+        footerCopy: "Edulo — modern management platform for education centers.",
         modalTitle: "Request onboarding",
         modalDesc:
           "Leave your details and we will reach out shortly via phone or Telegram.",
@@ -884,7 +881,7 @@ export function LandingPage() {
               </div>
               <div className="leading-tight">
                 <div className="font-['Sora'] text-base font-bold tracking-tight text-white">
-                  Edu<span className="text-indigo-400">CRM</span>
+                  <span className="text-indigo-400">Edulo</span>
                 </div>
                 <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
                   Platform
@@ -1123,13 +1120,13 @@ export function LandingPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                 </div>
                 <div className="rounded-md border border-white/[0.08] bg-[#060913] px-4 py-1 font-mono text-[11px] text-slate-400">
-                  app.educrm.uz/dashboard
+                  api.edulo.uz/dashboard
                 </div>
                 <div className="w-10" />
               </div>
               <img
                 src="/screenshots/dashboard.jpg"
-                alt="EduCRM Dashboard"
+                alt="Edulo Dashboard"
                 className="block h-auto w-full"
                 loading="eager"
               />

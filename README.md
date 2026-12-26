@@ -1,4 +1,4 @@
-# EduCRM — Frontend
+# Edulo — Frontend
 
 O'quv markazlari uchun ko'p filialli (multi-tenant) CRM tizimining veb-interfeysi. **React**, **TypeScript**, **Vite** va **Tailwind CSS v4** asosida qurilgan.
 

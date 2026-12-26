@@ -15,9 +15,9 @@ export type Lang = "uz" | "ru" | "en";
 const STORAGE_KEY = "educrm_lang";
 
 const PAGE_TITLES: Record<Lang, string> = {
-  uz: "EduCRM — O'quv markazi boshqaruv tizimi",
-  ru: "EduCRM — Система управления учебным центром",
-  en: "EduCRM — Education Center CRM",
+  uz: "Edulo — O'quv markazi boshqaruv tizimi",
+  ru: "Edulo — Система управления учебным центром",
+  en: "Edulo — Education Center CRM",
 };
 
 function getInitialLang(): Lang {
