@@ -1577,6 +1577,48 @@ export function LandingPage() {
             })}
           </div>
         </section>
+        {/* Telegram Channel Banner */}
+        <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-500/[0.08] via-white/[0.03] to-cyan-400/[0.08] p-6 sm:flex-row sm:items-center sm:p-8">
+            <div className="flex items-start gap-4 sm:items-center">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/25">
+                <Send className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-['Onest'] text-lg font-bold tracking-[-0.02em] text-white sm:text-xl">
+                  {lang === "ru"
+                    ? "Официальный канал Edulo"
+                    : lang === "en"
+                      ? "Official Edulo channel"
+                      : "Edulo rasmiy Telegram kanali"}
+                </h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  {lang === "ru"
+                    ? "Обновления платформы, инструкции и важные новости — без спама."
+                    : lang === "en"
+                      ? "Platform updates, guides, and important news — no spam."
+                      : "Platforma yangilanishlari, qo'llanmalar va muhim xabarlar."}
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="https://t.me/edulo_uz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-indigo-400/50 hover:bg-indigo-500/20 sm:w-auto"
+            >
+              <Send className="h-4 w-4 text-indigo-400" />
+              <span>
+                {lang === "ru"
+                  ? "Перейти в канал"
+                  : lang === "en"
+                    ? "Open channel"
+                    : "Kanalga o'tish"}
+              </span>
+            </a>
+          </div>
+        </section>
 
         {/* Final CTA */}
         <section className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
@@ -1613,49 +1655,6 @@ export function LandingPage() {
           </div>
         </section>
       </main>
-
-      {/* Telegram Channel Banner */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-500/[0.08] via-white/[0.03] to-cyan-400/[0.08] p-6 sm:flex-row sm:items-center sm:p-8">
-          <div className="flex items-start gap-4 sm:items-center">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/25">
-              <Send className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-['Onest'] text-lg font-bold tracking-[-0.02em] text-white sm:text-xl">
-                {lang === "ru"
-                  ? "Официальный канал Edulo"
-                  : lang === "en"
-                    ? "Official Edulo channel"
-                    : "Edulo rasmiy Telegram kanali"}
-              </h3>
-              <p className="mt-1 text-sm text-slate-400">
-                {lang === "ru"
-                  ? "Обновления платформы, инструкции и важные новости — без спама."
-                  : lang === "en"
-                    ? "Platform updates, guides, and important news — no spam."
-                    : "Platforma yangilanishlari, qo'llanmalar va muhim xabarlar."}
-              </p>
-            </div>
-          </div>
-
-          <a
-            href="https://t.me/sizning_kanal"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-indigo-400/50 hover:bg-indigo-500/20 sm:w-auto"
-          >
-            <Send className="h-4 w-4 text-indigo-400" />
-            <span>
-              {lang === "ru"
-                ? "Перейти в канал"
-                : lang === "en"
-                  ? "Open channel"
-                  : "Kanalga o'tish"}
-            </span>
-          </a>
-        </div>
-      </section>
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#050810]">
