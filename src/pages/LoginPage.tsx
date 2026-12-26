@@ -218,7 +218,7 @@ export function LoginPage() {
               <GraduationCap className="h-6 w-6 text-white" />
             </div>
             <div>
-              <span className="text-xl font-bold tracking-tight">EduCRM</span>
+              <span className="text-xl font-bold tracking-tight">Edulo</span>
               <p className="text-xs text-white/75">{copy.brandSubtitle}</p>
             </div>
           </div>
@@ -264,7 +264,7 @@ export function LoginPage() {
           </div>
 
           <p className="relative z-10 text-xs text-white/65">
-            © 2026 EduCRM Platform
+            © 2026 Edulo Platform
           </p>
         </div>
 
@@ -277,7 +277,7 @@ export function LoginPage() {
               </div>
               <div>
                 <span className="text-lg font-bold tracking-tight text-slate-900">
-                  EduCRM
+                  Edulo
                 </span>
                 <p className="text-xs text-slate-500">{copy.brandSubtitle}</p>
               </div>

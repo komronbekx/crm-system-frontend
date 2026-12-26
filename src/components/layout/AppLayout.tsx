@@ -241,7 +241,7 @@ export function AppLayout() {
     ? t.nav.settings
     : activeItem
       ? t.nav[activeItem.labelKey]
-      : "EduCRM";
+      : "Edulo";
 
   const initials = user.full_name
     .split(" ")
@@ -456,7 +456,7 @@ export function AppLayout() {
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[16px] font-extrabold leading-none tracking-tight text-slate-900">
-                  Edu<span className="text-theme">CRM</span>
+                  <span className="text-theme">Edulo</span>
                 </p>
                 <p className="mt-0.5 truncate text-[10.5px] font-medium text-slate-400">
                   {ui.systemSubtitle}
@@ -494,7 +494,7 @@ export function AppLayout() {
         <div className="border-t border-slate-100/90 px-3.5 py-2.5">
           {!collapsed ? (
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
-              <span>EduCRM Platform</span>
+              <span>Edulo Platform</span>
               <span className="font-mono rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
                 v2.0
               </span>
