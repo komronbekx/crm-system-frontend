@@ -399,7 +399,7 @@ export function StudentProfilePage() {
     if (!id || !canCreateAccount) return;
     try {
       const res = await apiClient.get<TelegramLinkInfo>(
-        `/notifications/students/${id}/telegram-link/`,
+        `/students/${id}/telegram-link/`,
       );
       setTelegramInfo(res.data);
     } catch {
@@ -432,7 +432,7 @@ export function StudentProfilePage() {
     setLoadingTelegram(true);
     try {
       const res = await apiClient.get<TelegramLinkInfo>(
-        `/notifications/students/${id}/telegram-link/`,
+        `/students/${id}/telegram-link/`,
       );
       setTelegramInfo(res.data);
     } catch {
