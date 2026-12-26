@@ -1214,19 +1214,19 @@ export function AttendancePage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {copy.groupLabel}
             </label>
-            <select
+            <Select
               value={lessonGroupId}
-              onChange={(e) => setLessonGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{copy.selectGroup}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={setLessonGroupId}
+              placeholder={copy.selectGroup}
+              className="w-full"
+              options={[
+                { value: "", label: copy.selectGroup },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: g.title,
+                })),
+              ]}
+            />
           </div>
           <Input
             id="lesson-date"
