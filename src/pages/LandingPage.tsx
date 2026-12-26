@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Headphones,
   Layers,
+  Globe,
   Loader2,
   Play,
   ShieldCheck,
