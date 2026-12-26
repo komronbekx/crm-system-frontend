@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
+import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { StaffCreatePayload } from "@/types/academics";
 import type { UserProfile, UserRole } from "@/types/auth";
 
@@ -79,7 +80,8 @@ const COPY: Record<Lang, StaffCopy> = {
     emptySearch: "Qidiruv bo'yicha xodim topilmadi",
     emptyStaff: "Hozircha xodimlar yo'q",
     loadError: "Xodimlar ro'yxatini yuklashda xatolik yuz berdi.",
-    phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
+    phoneFormatError:
+      "Telefon raqami +998 90 123 45 67 formatida bo'lishi kerak.",
     staffCreated: "Yangi xodim qo'shildi!",
     staffCreateError: "Xodim qo'shishda xatolik yuz berdi.",
     colFullName: "F.I.O",
@@ -115,7 +117,7 @@ const COPY: Record<Lang, StaffCopy> = {
     emptySearch: "По вашему запросу сотрудники не найдены",
     emptyStaff: "Пока нет сотрудников",
     loadError: "Ошибка при загрузке списка сотрудников.",
-    phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
+    phoneFormatError: "Номер телефона должен быть в формате +998 90 123 45 67.",
     staffCreated: "Новый сотрудник добавлен!",
     staffCreateError: "Ошибка при добавлении сотрудника.",
     colFullName: "Ф.И.О",
@@ -151,7 +153,7 @@ const COPY: Record<Lang, StaffCopy> = {
     emptySearch: "No staff members match your search",
     emptyStaff: "No staff members yet",
     loadError: "Failed to load staff list.",
-    phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
+    phoneFormatError: "Phone number must match +998 90 123 45 67 format.",
     staffCreated: "New staff member added!",
     staffCreateError: "Failed to add staff member.",
     colFullName: "Full name",
@@ -199,7 +201,7 @@ export function StaffPage() {
   const [modalOpen, setModalOpen] = useState(false);
 
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("+998");
+  const [phone, setPhone] = useState("+998 ");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<StaffCreatePayload["role"]>("TEACHER");
   const [branchId, setBranchId] = useState("");
@@ -223,7 +225,7 @@ export function StaffPage() {
 
   const openCreateModal = () => {
     setFullName("");
-    setPhone("+998");
+    setPhone("+998 ");
     setPassword("");
     setRole("TEACHER");
     setBranchId(activeBranchId ?? user?.branch_id ?? "");
@@ -232,7 +234,7 @@ export function StaffPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\+998\d{9}$/.test(phone)) {
+    if (!isValidUzPhone(phone)) {
       toast.error(c.phoneFormatError);
       return;
     }
@@ -240,7 +242,7 @@ export function StaffPage() {
     try {
       await usersApi.createStaff({
         full_name: fullName.trim(),
-        phone_number: phone,
+        phone_number: normalizeUzPhone(phone),
         password,
         role,
         branch_id: isDirector ? branchId || null : (user?.branch_id ?? null),
@@ -282,6 +284,9 @@ export function StaffPage() {
         (item) =>
           item.full_name.toLowerCase().includes(normalizedQuery) ||
           item.phone_number.toLowerCase().includes(normalizedQuery) ||
+          formatUzPhone(item.phone_number)
+            .toLowerCase()
+            .includes(normalizedQuery) ||
           c.roles[item.role].toLowerCase().includes(normalizedQuery) ||
           (item.branch_name ?? "").toLowerCase().includes(normalizedQuery),
       )
@@ -408,10 +413,10 @@ export function StaffPage() {
                     <td className="px-6 py-4">
                       <a
                         href={`tel:${item.phone_number}`}
-                        className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600"
+                        className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 tabular-nums"
                       >
                         <Phone className="h-3.5 w-3.5 text-slate-400" />
-                        {item.phone_number}
+                        {formatUzPhone(item.phone_number)}
                       </a>
                     </td>
                     <td className="px-6 py-4">
@@ -450,10 +455,14 @@ export function StaffPage() {
           />
           <Input
             id="staff-phone"
+            type="tel"
+            inputMode="numeric"
             label={c.phoneLabel}
-            placeholder="+998901234567"
+            placeholder="+998 90 123 45 67"
+            maxLength={17}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(formatUzPhone(e.target.value))}
+            className="tabular-nums"
             required
           />
           <Input
