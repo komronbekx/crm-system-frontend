@@ -1,18 +1,27 @@
 import { AxiosError } from "axios";
 import {
   Building2,
+  Download,
+  FileSpreadsheet,
   Pencil,
   Phone,
   Plus,
   Search,
+  Upload,
   UserPlus,
   Users,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
-import { academicsApi } from "@/api/academics.api";
+import { academicsApi, type StudentImportResult } from "@/api/academics.api";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -51,6 +60,23 @@ interface StudentsCopy {
   subtitleSuffix: string;
   searchPlaceholder: string;
   addStudentBtn: string;
+  exportBtn: string;
+  importBtn: string;
+  exportError: string;
+  templateError: string;
+  importModalTitle: string;
+  importModalDesc: string;
+  downloadTemplateBtn: string;
+  chooseFileLabel: string;
+  noFileSelected: string;
+  importSubmitBtn: string;
+  importFileRequired: string;
+  importDone: (created: number, skipped: number) => string;
+  importError: string;
+  importCreatedLabel: string;
+  importSkippedLabel: string;
+  importErrorsTitle: string;
+  importRowLabel: (row: number) => string;
   statTotal: string;
   statActiveEnrollments: string;
   statWithoutGroup: string;
@@ -101,6 +127,25 @@ const COPY: Record<Lang, StudentsCopy> = {
     subtitleSuffix: "o'quvchilarni boshqarish va tezkor guruhga yozish",
     searchPlaceholder: "Ism yoki telefon...",
     addStudentBtn: "O'quvchi qo'shish",
+    exportBtn: "Export",
+    importBtn: "Import",
+    exportError: "Excel faylni yuklab olishda xatolik.",
+    templateError: "Namuna faylni yuklab olishda xatolik.",
+    importModalTitle: "O'quvchilarni Excel'dan import qilish",
+    importModalDesc:
+      "Namuna fayl (.xlsx) ustunlari: full_name, phone_number, branch (ixtiyoriy)",
+    downloadTemplateBtn: "Namuna (.xlsx) yuklab olish",
+    chooseFileLabel: "Excel faylni tanlang (.xlsx)",
+    noFileSelected: "Fayl tanlanmagan",
+    importSubmitBtn: "Import qilish",
+    importFileRequired: "Avval .xlsx faylni tanlang.",
+    importDone: (created, skipped) =>
+      `${created} ta qo'shildi, ${skipped} ta dublikat o'tkazib yuborildi.`,
+    importError: "Import qilishda xatolik yuz berdi.",
+    importCreatedLabel: "Qo'shildi",
+    importSkippedLabel: "Dublikat",
+    importErrorsTitle: "Xatoliklar",
+    importRowLabel: (row) => `${row}-qator`,
     statTotal: "Jami o'quvchi",
     statActiveEnrollments: "Faol yozilish",
     statWithoutGroup: "Guruhsiz",
@@ -154,6 +199,25 @@ const COPY: Record<Lang, StudentsCopy> = {
     subtitleSuffix: "управление учениками и быстрая запись в группы",
     searchPlaceholder: "Имя или телефон...",
     addStudentBtn: "Добавить ученика",
+    exportBtn: "Экспорт",
+    importBtn: "Импорт",
+    exportError: "Ошибка при скачивании Excel-файла.",
+    templateError: "Ошибка при скачивании шаблона.",
+    importModalTitle: "Импорт учеников из Excel",
+    importModalDesc:
+      "Колонки шаблона (.xlsx): full_name, phone_number, branch (необязательно)",
+    downloadTemplateBtn: "Скачать шаблон (.xlsx)",
+    chooseFileLabel: "Выберите Excel-файл (.xlsx)",
+    noFileSelected: "Файл не выбран",
+    importSubmitBtn: "Импортировать",
+    importFileRequired: "Сначала выберите .xlsx файл.",
+    importDone: (created, skipped) =>
+      `Добавлено: ${created}, пропущено дубликатов: ${skipped}.`,
+    importError: "Ошибка при импорте.",
+    importCreatedLabel: "Добавлено",
+    importSkippedLabel: "Дубликаты",
+    importErrorsTitle: "Ошибки",
+    importRowLabel: (row) => `Строка ${row}`,
     statTotal: "Всего учеников",
     statActiveEnrollments: "Активные записи",
     statWithoutGroup: "Без группы",
@@ -206,6 +270,25 @@ const COPY: Record<Lang, StudentsCopy> = {
     subtitleSuffix: "manage students and quick group enrollment",
     searchPlaceholder: "Name or phone...",
     addStudentBtn: "Add student",
+    exportBtn: "Export",
+    importBtn: "Import",
+    exportError: "Failed to download Excel file.",
+    templateError: "Failed to download template.",
+    importModalTitle: "Import students from Excel",
+    importModalDesc:
+      "Template (.xlsx) columns: full_name, phone_number, branch (optional)",
+    downloadTemplateBtn: "Download template (.xlsx)",
+    chooseFileLabel: "Choose Excel file (.xlsx)",
+    noFileSelected: "No file selected",
+    importSubmitBtn: "Import",
+    importFileRequired: "Please choose an .xlsx file first.",
+    importDone: (created, skipped) =>
+      `Added ${created}, skipped ${skipped} duplicates.`,
+    importError: "Failed to import students.",
+    importCreatedLabel: "Created",
+    importSkippedLabel: "Duplicates",
+    importErrorsTitle: "Errors",
+    importRowLabel: (row) => `Row ${row}`,
     statTotal: "Total students",
     statActiveEnrollments: "Active enrollments",
     statWithoutGroup: "Unassigned",
@@ -285,6 +368,18 @@ export function StudentsPage() {
   const [branchId, setBranchId] = useState("");
   const [submittingStudent, setSubmittingStudent] = useState(false);
 
+  // Excel import/export state
+  const [exporting, setExporting] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importBranchId, setImportBranchId] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [downloadingTemplate, setDownloadingTemplate] = useState(false);
+  const [importResult, setImportResult] = useState<StudentImportResult | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   // Enroll modal state
   const [enrollStudent, setEnrollStudent] = useState<Student | null>(null);
   const [groupId, setGroupId] = useState("");
@@ -320,6 +415,75 @@ export function StudentsPage() {
     }, 250);
     return () => clearTimeout(timer);
   }, [loadAll]);
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await academicsApi.exportStudents(search, activeBranchId);
+    } catch {
+      toast.error(c.exportError);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const openImportModal = () => {
+    setImportFile(null);
+    setImportResult(null);
+    setImportBranchId(activeBranchId || branches[0]?.id || "");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setImportModalOpen(true);
+  };
+
+  const handleDownloadTemplate = async () => {
+    setDownloadingTemplate(true);
+    try {
+      await academicsApi.downloadStudentsTemplate();
+    } catch {
+      toast.error(c.templateError);
+    } finally {
+      setDownloadingTemplate(false);
+    }
+  };
+
+  const handleImportSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!importFile) {
+      toast.error(c.importFileRequired);
+      return;
+    }
+    setImporting(true);
+    try {
+      const result = await academicsApi.importStudents(
+        importFile,
+        isDirector && importBranchId ? importBranchId : activeBranchId,
+      );
+      setImportResult(result);
+      toast.success(
+        c.importDone(result.created_count, result.skipped_duplicates),
+      );
+      if (result.created_count > 0) {
+        await loadAll();
+      }
+    } catch (err) {
+      const axiosErr = err as AxiosError<{ detail?: string } | string[]>;
+      const data = axiosErr.response?.data;
+      if (Array.isArray(data) && data.length > 0) {
+        toast.error(String(data[0]));
+      } else if (
+        data &&
+        typeof data === "object" &&
+        "detail" in data &&
+        data.detail
+      ) {
+        toast.error(data.detail);
+      } else {
+        toast.error(c.importError);
+      }
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const openCreateStudent = () => {
     setEditingStudent(null);
@@ -459,13 +623,34 @@ export function StudentsPage() {
             />
           </div>
           {canEdit && (
-            <Button
-              onClick={openCreateStudent}
-              className="w-full shrink-0 justify-center sm:w-auto"
-            >
-              <Plus className="h-4 w-4" />
-              {c.addStudentBtn}
-            </Button>
+            <>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+                <Button
+                  variant="secondary"
+                  onClick={() => void handleExport()}
+                  isLoading={exporting}
+                  className="justify-center"
+                >
+                  <Download className="h-4 w-4" />
+                  {c.exportBtn}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={openImportModal}
+                  className="justify-center"
+                >
+                  <Upload className="h-4 w-4" />
+                  {c.importBtn}
+                </Button>
+              </div>
+              <Button
+                onClick={openCreateStudent}
+                className="w-full shrink-0 justify-center sm:w-auto"
+              >
+                <Plus className="h-4 w-4" />
+                {c.addStudentBtn}
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -668,6 +853,132 @@ export function StudentsPage() {
           )}
         </div>
       </Card>
+
+      {/* Excel Import Modal */}
+      <Modal
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        title={c.importModalTitle}
+        description={c.importModalDesc}
+      >
+        <form onSubmit={handleImportSubmit} className="space-y-4">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void handleDownloadTemplate()}
+            isLoading={downloadingTemplate}
+            className="w-full justify-center"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            {c.downloadTemplateBtn}
+          </Button>
+
+          {isDirector && branches.length > 0 && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="import-branch"
+                className="block text-[13px] font-semibold text-slate-700"
+              >
+                {c.branchLabel}
+              </label>
+              <select
+                id="import-branch"
+                value={importBranchId}
+                onChange={(e) => setImportBranchId(e.target.value)}
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
+              >
+                <option value="">{c.selectBranch}</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label
+              htmlFor="students-excel-file"
+              className="block text-[13px] font-semibold text-slate-700"
+            >
+              {c.chooseFileLabel}
+            </label>
+            <input
+              ref={fileInputRef}
+              id="students-excel-file"
+              type="file"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              onChange={(e) => {
+                setImportFile(e.target.files?.[0] ?? null);
+                setImportResult(null);
+              }}
+              className="block w-full cursor-pointer rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-200/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-800 hover:file:bg-slate-300/80"
+            />
+            {!importFile && (
+              <p className="text-xs text-slate-400">{c.noFileSelected}</p>
+            )}
+          </div>
+
+          {importResult && (
+            <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-sm">
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-lg bg-white px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    {c.importCreatedLabel}
+                  </p>
+                  <p className="text-lg font-extrabold tabular-nums text-emerald-600">
+                    {importResult.created_count}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white px-3 py-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    {c.importSkippedLabel}
+                  </p>
+                  <p className="text-lg font-extrabold tabular-nums text-amber-600">
+                    {importResult.skipped_duplicates}
+                  </p>
+                </div>
+              </div>
+
+              {importResult.errors.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold text-rose-600">
+                    {c.importErrorsTitle} ({importResult.errors.length})
+                  </p>
+                  <ul className="max-h-36 space-y-1 overflow-y-auto pr-1 text-xs text-slate-600">
+                    {importResult.errors.map((err, idx) => (
+                      <li
+                        key={idx}
+                        className="rounded-md bg-white px-2.5 py-1.5"
+                      >
+                        <span className="font-semibold text-rose-600">
+                          {c.importRowLabel(err.row)}:
+                        </span>{" "}
+                        {err.error}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setImportModalOpen(false)}
+            >
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" isLoading={importing}>
+              <Upload className="h-4 w-4" />
+              {c.importSubmitBtn}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Create / Edit Student Modal */}
       <Modal

@@ -4,6 +4,7 @@ import {
   Ban,
   Banknote,
   CreditCard,
+  Download,
   Layers,
   Plus,
   Receipt,
@@ -51,6 +52,8 @@ interface FinanceCopy {
   currency: string;
   locale: string;
   loadError: string;
+  exportBtn: string;
+  exportError: string;
   bulkChargeBtn: string;
   createChargeBtn: string;
   acceptPaymentBtn: string;
@@ -131,6 +134,8 @@ const COPY: Record<Lang, FinanceCopy> = {
     currency: "so'm",
     locale: "uz-UZ",
     loadError: "Moliya ma'lumotlarini yuklashda xatolik yuz berdi.",
+    exportBtn: "Export",
+    exportError: "Excel faylni yuklab olishda xatolik.",
     bulkChargeBtn: "Ommaviy hisob",
     createChargeBtn: "Hisob yaratish",
     acceptPaymentBtn: "To'lov qabul qilish",
@@ -224,6 +229,8 @@ const COPY: Record<Lang, FinanceCopy> = {
     currency: "сум",
     locale: "ru-RU",
     loadError: "Ошибка при загрузке финансовых данных.",
+    exportBtn: "Экспорт",
+    exportError: "Ошибка при скачивании Excel-файла.",
     bulkChargeBtn: "Массовое начисление",
     createChargeBtn: "Создать счёт",
     acceptPaymentBtn: "Принять оплату",
@@ -316,6 +323,8 @@ const COPY: Record<Lang, FinanceCopy> = {
     currency: "UZS",
     locale: "en-US",
     loadError: "Failed to load finance data.",
+    exportBtn: "Export",
+    exportError: "Failed to download Excel file.",
     bulkChargeBtn: "Bulk charge",
     createChargeBtn: "Create charge",
     acceptPaymentBtn: "Record payment",
@@ -500,6 +509,19 @@ export function FinancePage() {
   const [bulkGroupId, setBulkGroupId] = useState("");
   const [bulkDescription, setBulkDescription] = useState("");
   const [submittingBulk, setSubmittingBulk] = useState(false);
+
+  const [exportingPayments, setExportingPayments] = useState(false);
+
+  const handleExportPayments = async () => {
+    setExportingPayments(true);
+    try {
+      await financeApi.exportPayments(activeBranchId);
+    } catch {
+      toast.error(c.exportError);
+    } finally {
+      setExportingPayments(false);
+    }
+  };
 
   useEffect(() => {
     setGroupFilter("");
@@ -732,6 +754,14 @@ export function FinancePage() {
 
         {canEdit && (
           <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="secondary"
+              onClick={() => void handleExportPayments()}
+              isLoading={exportingPayments}
+            >
+              <Download className="h-4 w-4" />
+              {c.exportBtn}
+            </Button>
             <Button variant="secondary" onClick={openBulkModal}>
               <Layers className="h-4 w-4" />
               {c.bulkChargeBtn}
