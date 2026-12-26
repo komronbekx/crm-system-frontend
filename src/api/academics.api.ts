@@ -15,6 +15,28 @@ import type { PaginatedResponse } from "@/types/auth";
 import type { StudentProfile } from "@/types/studentProfile";
 import type { GroupDetail } from "@/types/groupDetail";
 
+export interface StudentImportError {
+  row: number;
+  error: string;
+}
+
+export interface StudentImportResult {
+  created_count: number;
+  skipped_duplicates: number;
+  errors: StudentImportError[];
+}
+
+export function triggerBlobDownload(data: Blob, filename: string): void {
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export const academicsApi = {
   async getCourses(
     page = 1,
@@ -93,6 +115,39 @@ export const academicsApi = {
     return res.data;
   },
 
+  async exportStudents(search = "", branchId?: string | null): Promise<void> {
+    const params: Record<string, string> = {};
+    if (search.trim()) params.search = search.trim();
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<Blob>("/students/export/", {
+      params,
+      responseType: "blob",
+    });
+    triggerBlobDownload(res.data, "edulo-students.xlsx");
+  },
+
+  async downloadStudentsTemplate(): Promise<void> {
+    const res = await apiClient.get<Blob>("/students/import/template/", {
+      responseType: "blob",
+    });
+    triggerBlobDownload(res.data, "edulo-students-template.xlsx");
+  },
+
+  async importStudents(
+    file: File,
+    branchId?: string | null,
+  ): Promise<StudentImportResult> {
+    const formData = new FormData();
+    formData.append("file", file);
+    if (branchId) formData.append("branch_id", branchId);
+    const res = await apiClient.post<StudentImportResult>(
+      "/students/import/",
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } },
+    );
+    return res.data;
+  },
+
   async getStudentProfile(studentId: string): Promise<StudentProfile> {
     const res = await apiClient.get<StudentProfile>(
       `/students/${studentId}/profile/`,
@@ -147,6 +202,7 @@ export const academicsApi = {
     );
     return res.data;
   },
+
   async getGroupDetail(groupId: string): Promise<GroupDetail> {
     const res = await apiClient.get<GroupDetail>(`/groups/${groupId}/detail/`);
     return res.data;

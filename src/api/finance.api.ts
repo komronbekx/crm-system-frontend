@@ -1,3 +1,4 @@
+import { triggerBlobDownload } from "@/api/academics.api";
 import { apiClient } from "@/api/client";
 import type { PaginatedResponse } from "@/types/auth";
 import type {
@@ -38,6 +39,16 @@ export const financeApi = {
       params,
     });
     return res.data;
+  },
+
+  async exportPayments(branchId?: string | null): Promise<void> {
+    const params: Record<string, string> = {};
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<Blob>("/payments/export/", {
+      params,
+      responseType: "blob",
+    });
+    triggerBlobDownload(res.data, "edulo-payments.xlsx");
   },
 
   async createPayment(payload: PaymentCreatePayload): Promise<Payment> {
