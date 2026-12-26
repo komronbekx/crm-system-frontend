@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
@@ -106,6 +108,8 @@ export default function App() {
             </Routes>
           </BrowserRouter>
           <Toaster richColors position="top-right" duration={4000} />
+          <Analytics />
+          <SpeedInsights />
         </BranchProvider>
       </AuthProvider>
     </LanguageProvider>
