@@ -20,6 +20,7 @@ import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Lang } from "@/i18n/translations";
+import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { UserRole } from "@/types/auth";
 
 const COPY: Record<
@@ -66,7 +67,7 @@ const COPY: Record<
     welcomeTitle: "Xush kelibsiz",
     welcomeDesc: "Davom etish uchun telefon raqami va parolingizni kiriting",
     phoneLabel: "Telefon raqami",
-    phoneInvalid: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak",
+    phoneInvalid: "Telefon raqami +998 90 123 45 67 formatida bo'lishi kerak",
     passwordLabel: "Parol",
     showPassword: "Parolni ko'rsatish",
     submit: "Tizimga kirish",
@@ -99,7 +100,7 @@ const COPY: Record<
     welcomeTitle: "Добро пожаловать",
     welcomeDesc: "Введите номер телефона и пароль для входа",
     phoneLabel: "Номер телефона",
-    phoneInvalid: "Номер телефона должен быть в формате +998XXXXXXXXX",
+    phoneInvalid: "Номер телефона должен быть в формате +998 90 123 45 67",
     passwordLabel: "Пароль",
     showPassword: "Показать пароль",
     submit: "Войти",
@@ -132,7 +133,7 @@ const COPY: Record<
     welcomeTitle: "Welcome back",
     welcomeDesc: "Enter your phone number and password to continue",
     phoneLabel: "Phone number",
-    phoneInvalid: "Phone number must be in +998XXXXXXXXX format",
+    phoneInvalid: "Phone number must be in +998 90 123 45 67 format",
     passwordLabel: "Password",
     showPassword: "Show password",
     submit: "Sign in",
@@ -158,7 +159,7 @@ export function LoginPage() {
   const copy = COPY[lang];
   const navigate = useNavigate();
 
-  const [phone, setPhone] = useState("+998");
+  const [phone, setPhone] = useState("+998 ");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [phoneError, setPhoneError] = useState("");
@@ -170,7 +171,7 @@ export function LoginPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\+998\d{9}$/.test(phone)) {
+    if (!isValidUzPhone(phone)) {
       setPhoneError(copy.phoneInvalid);
       return;
     }
@@ -178,7 +179,7 @@ export function LoginPage() {
     setSubmitting(true);
 
     try {
-      const profile = await login(phone, password);
+      const profile = await login(normalizeUzPhone(phone), password);
       toast.success(copy.loginSuccess(profile.full_name));
       navigate(getHomePath(profile.role), { replace: true });
     } catch (err) {
@@ -293,10 +294,13 @@ export function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-5">
               <Input
                 id="phone"
+                type="tel"
+                inputMode="numeric"
                 label={copy.phoneLabel}
-                placeholder="+998901234567"
+                placeholder="+998 90 123 45 67"
+                maxLength={17}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(formatUzPhone(e.target.value))}
                 error={phoneError}
                 className="tabular-nums"
               />

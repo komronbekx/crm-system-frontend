@@ -22,6 +22,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
+import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { Course, Group } from "@/types/academics";
 import {
   LEAD_SOURCE_LABELS,
@@ -169,7 +170,8 @@ const COPY: Record<Lang, LeadsCopy> = {
     colStatus: "Bosqich",
     colActions: "Amallar",
     loadError: "Lidlarni yuklashda xatolik yuz berdi.",
-    phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
+    phoneFormatError:
+      "Telefon raqami +998 90 123 45 67 formatida bo'lishi kerak.",
     leadCreated: "Yangi lid qo'shildi!",
     leadCreateError: "Lid yaratishda xatolik yuz berdi.",
     statusUpdated: "Bosqich yangilandi!",
@@ -247,7 +249,7 @@ const COPY: Record<Lang, LeadsCopy> = {
     colStatus: "Этап",
     colActions: "Действия",
     loadError: "Ошибка при загрузке лидов.",
-    phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
+    phoneFormatError: "Номер телефона должен быть в формате +998 90 123 45 67.",
     leadCreated: "Новый лид добавлен!",
     leadCreateError: "Ошибка при создании лида.",
     statusUpdated: "Этап обновлён!",
@@ -325,7 +327,7 @@ const COPY: Record<Lang, LeadsCopy> = {
     colStatus: "Stage",
     colActions: "Actions",
     loadError: "Failed to load leads.",
-    phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
+    phoneFormatError: "Phone number must match +998 90 123 45 67 format.",
     leadCreated: "New lead added!",
     leadCreateError: "Failed to create lead.",
     statusUpdated: "Stage updated!",
@@ -418,7 +420,7 @@ export function LeadsPage() {
   // Create modal
   const [createOpen, setCreateOpen] = useState(false);
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("+998");
+  const [phone, setPhone] = useState("+998 ");
   const [source, setSource] = useState<LeadSource>("instagram");
   const [courseId, setCourseId] = useState("");
   const [branchId, setBranchId] = useState("");
@@ -467,7 +469,7 @@ export function LeadsPage() {
 
   const openCreateModal = () => {
     setFullName("");
-    setPhone("+998");
+    setPhone("+998 ");
     setSource("instagram");
     setCourseId("");
     setBranchId(activeBranchId || branches[0]?.id || "");
@@ -484,7 +486,7 @@ export function LeadsPage() {
 
   const handleCreateLead = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\+998\d{9}$/.test(phone)) {
+    if (!isValidUzPhone(phone)) {
       toast.error(c.phoneFormatError);
       return;
     }
@@ -492,7 +494,7 @@ export function LeadsPage() {
     try {
       await leadsApi.createLead({
         full_name: fullName.trim(),
-        phone_number: phone,
+        phone_number: normalizeUzPhone(phone),
         status: "new",
         source,
         course_id: courseId || null,
@@ -1084,10 +1086,14 @@ export function LeadsPage() {
           />
           <Input
             id="lead-phone"
+            type="tel"
+            inputMode="numeric"
             label={c.phoneLabel}
-            placeholder="+998901234567"
+            placeholder="+998 90 123 45 67"
+            maxLength={17}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(formatUzPhone(e.target.value))}
+            className="tabular-nums"
             required
           />
           <div className="grid grid-cols-2 gap-3">

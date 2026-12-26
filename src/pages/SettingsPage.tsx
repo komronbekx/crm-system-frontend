@@ -25,6 +25,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
+import { formatUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { UserRole } from "@/types/auth";
 
 interface UsageLimit {
@@ -418,7 +419,9 @@ export function SettingsPage() {
       .then((res) => {
         setCenterInfo(res.data);
         setCenterName(res.data.name);
-        setCenterPhone(res.data.phone_number ?? "");
+        setCenterPhone(
+          res.data.phone_number ? formatUzPhone(res.data.phone_number) : "",
+        );
         setCenterAddress(res.data.address ?? "");
       })
       .catch(() => {
@@ -483,7 +486,7 @@ export function SettingsPage() {
     try {
       const res = await apiClient.patch<CenterSettings>("/center/settings/", {
         name: centerName.trim(),
-        phone_number: centerPhone.trim() || null,
+        phone_number: normalizeUzPhone(centerPhone) || null,
         address: centerAddress.trim(),
       });
       setCenterInfo(res.data);
@@ -936,11 +939,16 @@ export function SettingsPage() {
               />
               <Input
                 id="center-phone"
+                type="tel"
+                inputMode="numeric"
                 label={c.centerPhoneLabel}
-                placeholder="+998901234567"
+                placeholder="+998 90 123 45 67"
+                maxLength={17}
                 value={centerPhone}
-                onChange={(e) => setCenterPhone(e.target.value)}
+                onChange={(e) => setCenterPhone(formatUzPhone(e.target.value))}
+                className="tabular-nums"
               />
+
               <div className="sm:col-span-2">
                 <Input
                   id="center-address"

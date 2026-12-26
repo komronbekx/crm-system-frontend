@@ -26,6 +26,7 @@ import {
 
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
+import { formatUzPhone, normalizeUzPhone } from "@/lib/phone";
 
 type Lang = "uz" | "ru" | "en";
 type BillingCycle = "monthly" | "yearly";
@@ -832,8 +833,9 @@ export function LandingPage() {
       await apiClient.post("/public/demo-requests/", {
         name: fullName.trim(),
         center_name: centerName.trim(),
-        phone_number: phone.replace(/\s+/g, ""),
+        phone_number: normalizeUzPhone(phone),
         plan: `${selectedPlan} (${billing})`,
+        comment: comment.trim(),
       });
       setSubmitSuccess(true);
       setCenterName("");
@@ -1666,10 +1668,13 @@ export function LandingPage() {
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      placeholder="+998 90 123 45 67"
+                      maxLength={17}
                       required
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      onChange={(e) => setPhone(formatUzPhone(e.target.value))}
+                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500 tabular-nums"
                     />
                   </div>
                   <div>
