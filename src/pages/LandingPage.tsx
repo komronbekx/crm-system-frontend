@@ -9,7 +9,6 @@ import {
   Clock,
   CreditCard,
   FileSpreadsheet,
-  Globe,
   GraduationCap,
   Headphones,
   Layers,
@@ -23,7 +22,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-
+import { FlagIcon } from "@/components/layout/LanguageSwitcher";
 import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { formatUzPhone, normalizeUzPhone } from "@/lib/phone";
@@ -953,17 +952,17 @@ export function LandingPage() {
                   onClick={() => setLangMenuOpen((prev) => !prev)}
                   className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold uppercase text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
                 >
-                  <Globe className="h-3.5 w-3.5 text-slate-400" />
+                  <FlagIcon lang={lang} />
                   <span>{lang}</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                    className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
                       langMenuOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
                 {langMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-white/10 bg-slate-900/95 p-1 shadow-xl backdrop-blur-xl">
+                  <div className="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-white/10 bg-slate-900/95 p-1 shadow-xl backdrop-blur-xl">
                     {(["uz", "ru", "en"] as Lang[]).map((code) => {
                       const active = lang === code;
                       return (
@@ -974,14 +973,17 @@ export function LandingPage() {
                             setLang(code);
                             setLangMenuOpen(false);
                           }}
-                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
                             active
                               ? "bg-indigo-600 text-white"
                               : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                           }`}
                         >
-                          <span>{langLabels[code]}</span>
-                          {active && <Check className="h-3.5 w-3.5" />}
+                          <span className="flex items-center gap-2">
+                            <FlagIcon lang={code} />
+                            <span>{langLabels[code]}</span>
+                          </span>
+                          {active && <Check className="h-3.5 w-3.5 shrink-0" />}
                         </button>
                       );
                     })}
@@ -1055,13 +1057,14 @@ export function LandingPage() {
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
-                      className={`rounded-lg py-2 uppercase transition ${
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 uppercase transition ${
                         lang === code
                           ? "bg-indigo-600 text-white shadow-sm"
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
-                      {code}
+                      <FlagIcon lang={code} />
+                      <span>{code}</span>
                     </button>
                   ))}
                 </div>
