@@ -430,8 +430,8 @@ export function StudentsPage() {
   ).length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
@@ -447,19 +447,22 @@ export function StudentsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+          <div className="relative w-full sm:flex-1 lg:w-64 lg:flex-none">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
           {canEdit && (
-            <Button onClick={openCreateStudent}>
+            <Button
+              onClick={openCreateStudent}
+              className="w-full shrink-0 justify-center sm:w-auto"
+            >
               <Plus className="h-4 w-4" />
               {c.addStudentBtn}
             </Button>
@@ -468,28 +471,28 @@ export function StudentsPage() {
       </div>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statTotal}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-900">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 sm:text-xl">
             {c.countBadge(students.length)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statActiveEnrollments}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-600 sm:text-xl">
             {c.countBadge(activeEnrollmentsCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statWithoutGroup}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-amber-600">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-amber-600 sm:text-xl">
             {c.countBadge(studentsWithoutGroup)}
           </p>
         </div>
@@ -516,15 +519,25 @@ export function StudentsPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">{c.colFullName}</th>
-                  <th className="px-6 py-3.5">{c.colPhone}</th>
-                  <th className="px-6 py-3.5">{c.colBranch}</th>
-                  <th className="px-6 py-3.5">{c.colGroups}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colFullName}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colPhone}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colBranch}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colGroups}
+                  </th>
                   {canEdit && (
-                    <th className="px-6 py-3.5 text-right">{c.colActions}</th>
+                    <th className="whitespace-nowrap px-6 py-3.5 text-right">
+                      {c.colActions}
+                    </th>
                   )}
                 </tr>
               </thead>
@@ -538,7 +551,7 @@ export function StudentsPage() {
                       key={student.id}
                       className="transition-colors hover:bg-slate-50/70"
                     >
-                      <td className="px-6 py-4">
+                      <td className="whitespace-nowrap px-6 py-4">
                         <Link
                           to={`/students/${student.id}`}
                           className="flex items-center gap-3"
@@ -551,16 +564,16 @@ export function StudentsPage() {
                           </span>
                         </Link>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="whitespace-nowrap px-6 py-4">
                         <a
                           href={`tel:${student.phone_number}`}
-                          className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 tabular-nums"
+                          className="inline-flex items-center gap-1.5 tabular-nums text-slate-600 transition-colors hover:text-blue-600"
                         >
-                          <Phone className="h-3.5 w-3.5 text-slate-400" />
+                          <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                           {formatUzPhone(student.phone_number)}
                         </a>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="whitespace-nowrap px-6 py-4">
                         {student.branch_name ? (
                           <Badge variant="default">
                             <Building2 className="h-3 w-3" />
@@ -572,7 +585,7 @@ export function StudentsPage() {
                       </td>
                       <td className="px-6 py-4">
                         {studentEnrollments.length === 0 ? (
-                          <span className="text-xs font-medium text-slate-400">
+                          <span className="whitespace-nowrap text-xs font-medium text-slate-400">
                             {activeBranch ? c.noGroupBranch : c.noGroup}
                           </span>
                         ) : (
@@ -580,7 +593,7 @@ export function StudentsPage() {
                             {studentEnrollments.map((enr) => (
                               <div
                                 key={enr.id}
-                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-xs"
+                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-xs"
                               >
                                 <span
                                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[enr.status]}`}
@@ -626,7 +639,7 @@ export function StudentsPage() {
                         )}
                       </td>
                       {canEdit && (
-                        <td className="px-6 py-4 text-right">
+                        <td className="whitespace-nowrap px-6 py-4 text-right">
                           <div className="inline-flex items-center gap-1.5">
                             <Button
                               variant="secondary"

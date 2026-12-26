@@ -397,26 +397,13 @@ export function DashboardPage() {
             <Calendar className="h-4 w-4" />
           </div>
           <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
-            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
-              <DatePicker
-                value={startDate}
-                onChange={setStartDate}
-                align="left"
-              />
-              <span className="hidden text-xs text-slate-400 sm:inline">—</span>
-              <DatePicker value={endDate} onChange={setEndDate} align="right" />
-            </div>
-
+            <DatePicker
+              value={startDate}
+              onChange={setStartDate}
+              align="left"
+            />
             <span className="hidden text-xs text-slate-400 sm:inline">—</span>
-            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
-              <DatePicker
-                value={startDate}
-                onChange={setStartDate}
-                align="left"
-              />
-              <span className="hidden text-xs text-slate-400 sm:inline">—</span>
-              <DatePicker value={endDate} onChange={setEndDate} align="right" />
-            </div>
+            <DatePicker value={endDate} onChange={setEndDate} align="right" />
           </div>
           {(startDate || endDate) && (
             <Button

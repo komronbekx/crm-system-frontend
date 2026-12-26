@@ -569,7 +569,8 @@ export function LeadsPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      {/* Header */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
             {c.title}
@@ -580,52 +581,58 @@ export function LeadsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+          <div className="relative w-full sm:flex-1 lg:w-64 lg:flex-none">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 w-56 rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-9 w-full rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
 
-          {/* View Mode Toggle */}
-          <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode("kanban")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
-                viewMode === "kanban"
-                  ? "bg-theme-gradient shadow-theme text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              {c.viewKanban}
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
-                viewMode === "table"
-                  ? "bg-theme-gradient shadow-theme text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <List className="h-3.5 w-3.5" />
-              {c.viewTable}
-            </button>
-          </div>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            {/* View Mode Toggle */}
+            <div className="grid flex-1 grid-cols-2 rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-xs sm:inline-flex sm:flex-none">
+              <button
+                type="button"
+                onClick={() => setViewMode("kanban")}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                  viewMode === "kanban"
+                    ? "bg-theme-gradient shadow-theme text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+                {c.viewKanban}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("table")}
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                  viewMode === "table"
+                    ? "bg-theme-gradient shadow-theme text-white"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <List className="h-3.5 w-3.5 shrink-0" />
+                {c.viewTable}
+              </button>
+            </div>
 
-          {canEdit && (
-            <Button onClick={openCreateModal} size="sm" className="h-9 px-3.5">
-              <Plus className="h-4 w-4" />
-              {c.addLeadBtn}
-            </Button>
-          )}
+            {canEdit && (
+              <Button
+                onClick={openCreateModal}
+                size="sm"
+                className="h-9 shrink-0 justify-center whitespace-nowrap px-3.5"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                {c.addLeadBtn}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 

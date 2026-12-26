@@ -674,7 +674,7 @@ export function AttendancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -693,30 +693,30 @@ export function AttendancePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+        <div className="flex w-full flex-col gap-2.5 lg:w-auto lg:flex-row lg:items-center">
+          <div className="grid w-full grid-cols-2 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:inline-flex lg:w-auto">
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 viewMode === "list"
                   ? "bg-theme-gradient shadow-theme text-white"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <List className="h-3.5 w-3.5" />
+              <List className="h-3.5 w-3.5 shrink-0" />
               {copy.journal}
             </button>
             <button
               type="button"
               onClick={() => setViewMode("week")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
                 viewMode === "week"
                   ? "bg-theme-gradient shadow-theme text-white"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <CalendarDays className="h-3.5 w-3.5" />
+              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
               {copy.weekSchedule}
             </button>
           </div>
@@ -724,7 +724,7 @@ export function AttendancePage() {
           <select
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-600"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-600 lg:w-auto"
           >
             <option value="">{t.common.allGroups}</option>
             {groups.map((g) => (
@@ -735,19 +735,23 @@ export function AttendancePage() {
           </select>
 
           {canEdit && (
-            <>
+            <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center">
               <Button
                 variant="secondary"
+                className="w-full justify-center whitespace-nowrap lg:w-auto"
                 onClick={() => setBulkModalOpen(true)}
               >
-                <Sparkles className="text-theme h-4 w-4" />
+                <Sparkles className="text-theme h-4 w-4 shrink-0" />
                 {copy.autoSchedule}
               </Button>
-              <Button onClick={() => openLessonModal()}>
-                <Plus className="h-4 w-4" />
+              <Button
+                className="w-full justify-center whitespace-nowrap lg:w-auto"
+                onClick={() => openLessonModal()}
+              >
+                <Plus className="h-4 w-4 shrink-0" />
                 {copy.newLesson}
               </Button>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -1111,14 +1115,14 @@ export function AttendancePage() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-3">
-                    <div className="relative">
+                    <div className="relative w-full sm:w-auto">
                       <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                       <input
                         type="text"
                         placeholder={copy.searchStudent}
                         value={studentSearch}
                         onChange={(e) => setStudentSearch(e.target.value)}
-                        className="h-9 w-60 rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm outline-none focus:border-blue-600 focus:bg-white"
+                        className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm outline-none focus:border-blue-600 focus:bg-white sm:w-60"
                       />
                     </div>
                     {canEditSelectedLesson && enrollments.length > 0 && (
@@ -1163,7 +1167,7 @@ export function AttendancePage() {
                             </div>
 
                             {canEditSelectedLesson ? (
-                              <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                              <div className="grid w-full grid-cols-3 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto">
                                 {STATUS_OPTIONS.map((opt) => {
                                   const active = status === opt;
                                   return (
@@ -1173,7 +1177,7 @@ export function AttendancePage() {
                                       onClick={() =>
                                         setStudentStatus(enr.student_id, opt)
                                       }
-                                      className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                                      className={`cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-center text-xs font-semibold transition-all sm:px-3 ${
                                         active
                                           ? STATUS_STYLE[opt].activeClass
                                           : "text-slate-600 hover:text-slate-900"

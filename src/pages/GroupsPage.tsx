@@ -283,8 +283,8 @@ export function GroupsPage() {
     : groups;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
@@ -300,19 +300,22 @@ export function GroupsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
+          <div className="relative w-full sm:flex-1 lg:w-64 lg:flex-none">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
           {canEdit && (
-            <Button onClick={openCreate}>
+            <Button
+              onClick={openCreate}
+              className="w-full shrink-0 justify-center sm:w-auto"
+            >
               <Plus className="h-4 w-4" />
               {c.addGroupBtn}
             </Button>
@@ -344,14 +347,24 @@ export function GroupsPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">{c.colGroupName}</th>
-                  <th className="px-6 py-3.5">{c.colBranch}</th>
-                  <th className="px-6 py-3.5">{c.colCourse}</th>
-                  <th className="px-6 py-3.5">{c.colTeacher}</th>
-                  <th className="px-6 py-3.5 text-right">{c.colAction}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colGroupName}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colBranch}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colCourse}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colTeacher}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5 text-right">
+                    {c.colAction}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -360,7 +373,7 @@ export function GroupsPage() {
                     key={group.id}
                     className="group transition-colors hover:bg-slate-50/70"
                   >
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <Link
                         to={`/groups/${group.id}`}
                         className="flex items-center gap-3"
@@ -373,22 +386,22 @@ export function GroupsPage() {
                         </span>
                       </Link>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       {group.branch_name ? (
                         <span className="inline-flex items-center gap-1.5 text-slate-600">
-                          <Building2 className="h-3.5 w-3.5 text-slate-400" />
+                          <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                           {group.branch_name}
                         </span>
                       ) : (
                         <span className="text-slate-400">—</span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <Badge variant="info" dot>
                         {group.course_title}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <div className="flex items-center gap-2.5">
                         <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
                           {getInitials(group.teacher_name)}
@@ -398,7 +411,7 @@ export function GroupsPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="whitespace-nowrap px-6 py-4 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Link
                           to={`/groups/${group.id}`}
