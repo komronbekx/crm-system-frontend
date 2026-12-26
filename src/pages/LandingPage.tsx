@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -351,6 +351,28 @@ export function LandingPage() {
   const { user, demoLogin, logout } = useAuth();
 
   const [lang, setLang] = useState<Lang>("uz");
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        langMenuRef.current &&
+        !langMenuRef.current.contains(e.target as Node)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const langLabels: Record<Lang, string> = {
+    uz: "O'zbekcha",
+    ru: "Русский",
+    en: "English",
+  };
+
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [demoLoading, setDemoLoading] = useState(false);
@@ -925,21 +947,46 @@ export function LandingPage() {
             </nav>
 
             <div className="flex shrink-0 items-center gap-2">
-              <div className="hidden items-center rounded-lg border border-white/10 bg-white/[0.04] p-0.5 text-xs font-semibold sm:flex">
-                {(["uz", "ru", "en"] as Lang[]).map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLang(code)}
-                    className={`rounded-md px-2 py-1 uppercase transition ${
-                      lang === code
-                        ? "bg-indigo-600 text-white shadow-sm"
-                        : "text-slate-400 hover:text-white"
+              <div className="relative hidden sm:block" ref={langMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setLangMenuOpen((prev) => !prev)}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold uppercase text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+                >
+                  <Globe className="h-3.5 w-3.5 text-slate-400" />
+                  <span>{lang}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-slate-400 transition-transform ${
+                      langMenuOpen ? "rotate-180" : ""
                     }`}
-                  >
-                    {code}
-                  </button>
-                ))}
+                  />
+                </button>
+
+                {langMenuOpen && (
+                  <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-white/10 bg-slate-900/95 p-1 shadow-xl backdrop-blur-xl">
+                    {(["uz", "ru", "en"] as Lang[]).map((code) => {
+                      const active = lang === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => {
+                            setLang(code);
+                            setLangMenuOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                            active
+                              ? "bg-indigo-600 text-white"
+                              : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                          }`}
+                        >
+                          <span>{langLabels[code]}</span>
+                          {active && <Check className="h-3.5 w-3.5" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <span className="hidden h-5 w-px bg-white/15 sm:block" />
