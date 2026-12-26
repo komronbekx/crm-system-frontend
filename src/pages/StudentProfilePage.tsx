@@ -4,9 +4,13 @@ import {
   Banknote,
   Building2,
   CalendarCheck,
+  Check,
+  Copy,
   CreditCard,
+  ExternalLink,
   GraduationCap,
   KeyRound,
+  MessageCircle,
   Phone,
   Receipt,
   Send,
@@ -17,6 +21,7 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import { apiClient } from "@/api/client";
 import { SendNotificationModal } from "@/components/layout/SendNotificationModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -31,6 +36,12 @@ import type { AttendanceStatus } from "@/types/attendance";
 import type { StudentProfile } from "@/types/studentProfile";
 
 type ProfileTab = "groups" | "payments" | "charges" | "attendance";
+
+interface TelegramLinkInfo {
+  connected: boolean;
+  connect_url: string | null;
+  bot_username: string;
+}
 
 const ENROLLMENT_BADGE: Record<
   EnrollmentStatus,
@@ -60,6 +71,16 @@ interface StudentProfileCopy {
   notFound: string;
   backToStudents: string;
   accountActiveBadge: string;
+  telegramConnectedBadge: string;
+  telegramConnectBtn: string;
+  telegramModalTitle: string;
+  telegramModalDesc: string;
+  telegramConnectedDesc: string;
+  telegramNotConfigured: string;
+  telegramCopyBtn: string;
+  telegramCopied: string;
+  telegramOpenBtn: string;
+  telegramLinkError: string;
   createAccountBtn: string;
   sendMessageBtn: string;
   noAccountHint: string;
@@ -113,6 +134,19 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     notFound: "O'quvchi topilmadi.",
     backToStudents: "O'quvchilarga qaytish",
     accountActiveBadge: "Kabinet faol",
+    telegramConnectedBadge: "Telegram ulangan",
+    telegramConnectBtn: "Telegram ulash",
+    telegramModalTitle: "Ota-ona Telegramini ulash",
+    telegramModalDesc:
+      "Ushbu havolani ota-onaga yuboring. Botga kirib Start tugmasini bosishi bilan davomat, chek va to'lov eslatmalari avtomatik boradi.",
+    telegramConnectedDesc:
+      "Telegram allaqachon ulangan. Boshqa akkauntga ulash uchun havolani qayta yuborishingiz mumkin.",
+    telegramNotConfigured:
+      "Serverda TELEGRAM_PARENT_BOT_USERNAME hali sozlanmagan.",
+    telegramCopyBtn: "Nusxalash",
+    telegramCopied: "Havola nusxalandi!",
+    telegramOpenBtn: "Telegramda ochish",
+    telegramLinkError: "Telegram havolasini olishda xatolik.",
     createAccountBtn: "Kabinet yaratish",
     sendMessageBtn: "Xabar yuborish",
     noAccountHint: "Xabar yuborish uchun avval o'quvchi kabinetini yarating.",
@@ -174,6 +208,19 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     notFound: "Ученик не найден.",
     backToStudents: "Назад к ученикам",
     accountActiveBadge: "Кабинет активен",
+    telegramConnectedBadge: "Telegram подключён",
+    telegramConnectBtn: "Подключить Telegram",
+    telegramModalTitle: "Подключить Telegram родителя",
+    telegramModalDesc:
+      "Отправьте эту ссылку родителю. После нажатия Start уведомления о пропусках, чеки и напоминания об оплате будут приходить автоматически.",
+    telegramConnectedDesc:
+      "Telegram уже подключён. Чтобы привязать другой аккаунт, отправьте ссылку заново.",
+    telegramNotConfigured:
+      "На сервере ещё не настроен TELEGRAM_PARENT_BOT_USERNAME.",
+    telegramCopyBtn: "Копировать",
+    telegramCopied: "Ссылка скопирована!",
+    telegramOpenBtn: "Открыть в Telegram",
+    telegramLinkError: "Не удалось получить ссылку Telegram.",
     createAccountBtn: "Создать кабинет",
     sendMessageBtn: "Отправить сообщение",
     noAccountHint:
@@ -236,6 +283,19 @@ const COPY: Record<Lang, StudentProfileCopy> = {
     notFound: "Student not found.",
     backToStudents: "Back to students",
     accountActiveBadge: "Portal active",
+    telegramConnectedBadge: "Telegram linked",
+    telegramConnectBtn: "Link Telegram",
+    telegramModalTitle: "Link parent Telegram",
+    telegramModalDesc:
+      "Send this link to the parent. Once they tap Start, absence alerts, payment receipts, and debt reminders will be sent automatically.",
+    telegramConnectedDesc:
+      "Telegram is already linked. Share this link again to switch to a different account.",
+    telegramNotConfigured:
+      "TELEGRAM_PARENT_BOT_USERNAME is not configured on the server yet.",
+    telegramCopyBtn: "Copy link",
+    telegramCopied: "Link copied!",
+    telegramOpenBtn: "Open in Telegram",
+    telegramLinkError: "Failed to load Telegram link.",
     createAccountBtn: "Create account",
     sendMessageBtn: "Send message",
     noAccountHint: "Create a student portal account first to send a message.",
@@ -320,6 +380,13 @@ export function StudentProfilePage() {
   const [password, setPassword] = useState("");
   const [creatingAccount, setCreatingAccount] = useState(false);
 
+  const [telegramInfo, setTelegramInfo] = useState<TelegramLinkInfo | null>(
+    null,
+  );
+  const [telegramModalOpen, setTelegramModalOpen] = useState(false);
+  const [loadingTelegram, setLoadingTelegram] = useState(false);
+  const [copiedTelegram, setCopiedTelegram] = useState(false);
+
   const formatMoney = useCallback(
     (value: string | number): string => {
       const num = Number(value || 0);
@@ -327,6 +394,18 @@ export function StudentProfilePage() {
     },
     [c.currency, c.locale],
   );
+
+  const loadTelegramInfo = useCallback(async () => {
+    if (!id || !canCreateAccount) return;
+    try {
+      const res = await apiClient.get<TelegramLinkInfo>(
+        `/notifications/students/${id}/telegram-link/`,
+      );
+      setTelegramInfo(res.data);
+    } catch {
+      // silent if backend endpoint isn't deployed yet
+    }
+  }, [id, canCreateAccount]);
 
   const loadProfile = useCallback(async () => {
     if (!id) return;
@@ -343,7 +422,37 @@ export function StudentProfilePage() {
 
   useEffect(() => {
     void loadProfile();
-  }, [loadProfile]);
+    void loadTelegramInfo();
+  }, [loadProfile, loadTelegramInfo]);
+
+  const handleOpenTelegramModal = async () => {
+    setTelegramModalOpen(true);
+    setCopiedTelegram(false);
+    if (!id) return;
+    setLoadingTelegram(true);
+    try {
+      const res = await apiClient.get<TelegramLinkInfo>(
+        `/notifications/students/${id}/telegram-link/`,
+      );
+      setTelegramInfo(res.data);
+    } catch {
+      toast.error(c.telegramLinkError);
+    } finally {
+      setLoadingTelegram(false);
+    }
+  };
+
+  const handleCopyTelegramLink = async () => {
+    if (!telegramInfo?.connect_url) return;
+    try {
+      await navigator.clipboard.writeText(telegramInfo.connect_url);
+      setCopiedTelegram(true);
+      toast.success(c.telegramCopied);
+      setTimeout(() => setCopiedTelegram(false), 2000);
+    } catch {
+      toast.error(c.telegramLinkError);
+    }
+  };
 
   const handleCreateAccount = async (e: FormEvent) => {
     e.preventDefault();
@@ -455,10 +564,15 @@ export function StudentProfilePage() {
                     {c.accountActiveBadge}
                   </Badge>
                 )}
+                {telegramInfo?.connected && (
+                  <Badge variant="info" dot>
+                    {c.telegramConnectedBadge}
+                  </Badge>
+                )}
               </div>
               <a
                 href={`tel:${student.phone_number}`}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-blue-600 tabular-nums"
+                className="mt-1.5 inline-flex items-center gap-1.5 tabular-nums text-sm font-medium text-slate-500 transition-colors hover:text-blue-600"
               >
                 <Phone className="h-3.5 w-3.5" />
                 {formatUzPhone(student.phone_number)}
@@ -467,6 +581,15 @@ export function StudentProfilePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {canCreateAccount && (
+              <Button
+                variant="secondary"
+                onClick={() => void handleOpenTelegramModal()}
+              >
+                <MessageCircle className="h-4 w-4 text-blue-600" />
+                {c.telegramConnectBtn}
+              </Button>
+            )}
             {canSendMessage && (
               <Button
                 variant={
@@ -817,6 +940,68 @@ export function StudentProfilePage() {
             ))}
         </div>
       </Card>
+
+      {/* Telegram Link Modal */}
+      <Modal
+        open={telegramModalOpen}
+        onClose={() => setTelegramModalOpen(false)}
+        title={c.telegramModalTitle}
+        description={
+          telegramInfo?.connected
+            ? c.telegramConnectedDesc
+            : c.telegramModalDesc
+        }
+      >
+        {loadingTelegram ? (
+          <div className="h-12 animate-pulse rounded-xl bg-slate-100" />
+        ) : telegramInfo?.connect_url ? (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2">
+              <input
+                type="text"
+                readOnly
+                value={telegramInfo.connect_url}
+                className="min-w-0 flex-1 bg-transparent px-2 text-xs font-medium text-slate-700 outline-none"
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => void handleCopyTelegramLink()}
+              >
+                {copiedTelegram ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {c.telegramCopyBtn}
+              </Button>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setTelegramModalOpen(false)}
+              >
+                {t.common.cancel}
+              </Button>
+              <a
+                href={telegramInfo.connect_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-theme-gradient shadow-theme inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition hover:brightness-110"
+              >
+                <ExternalLink className="h-4 w-4" />
+                {c.telegramOpenBtn}
+              </a>
+            </div>
+          </div>
+        ) : (
+          <p className="rounded-xl border border-amber-200/70 bg-amber-50 p-4 text-xs font-medium text-amber-800">
+            {c.telegramNotConfigured}
+          </p>
+        )}
+      </Modal>
 
       {/* Create Student Account Modal */}
       <Modal
