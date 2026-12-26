@@ -30,6 +30,7 @@ import {
   type LeadSource,
   type LeadStatus,
 } from "@/types/leads";
+import { Select } from "@/components/ui/Select";
 
 type ViewMode = "kanban" | "table";
 
@@ -803,25 +804,21 @@ export function LeadsPage() {
                                 </Link>
                               ) : (
                                 <>
-                                  <select
+                                  <Select
                                     value={lead.status}
-                                    onChange={(e) =>
+                                    onChange={(val) =>
                                       handleStatusChange(
                                         lead.id,
-                                        e.target.value as LeadStatus,
+                                        val as LeadStatus,
                                       )
                                     }
-                                    className="h-7 min-w-0 flex-1 rounded-lg border border-slate-200/90 bg-slate-50 px-1.5 text-[11px] font-semibold text-slate-700 outline-none transition-colors focus:border-blue-500"
-                                  >
-                                    {COLUMNS.map((colItem) => (
-                                      <option
-                                        key={colItem.status}
-                                        value={colItem.status}
-                                      >
-                                        {c.statuses[colItem.status]}
-                                      </option>
-                                    ))}
-                                  </select>
+                                    className="min-w-0 flex-1"
+                                    options={COLUMNS.map((colItem) => ({
+                                      value: colItem.status,
+                                      label: c.statuses[colItem.status],
+                                    }))}
+                                  />
+
                                   <button
                                     type="button"
                                     onClick={() => setAiLead(lead)}
@@ -991,25 +988,17 @@ export function LeadsPage() {
                           )}
                           <td className="px-4 py-2.5">
                             {canEdit && !lead.converted_student_id ? (
-                              <select
+                              <Select
                                 value={lead.status}
-                                onChange={(e) =>
-                                  handleStatusChange(
-                                    lead.id,
-                                    e.target.value as LeadStatus,
-                                  )
+                                onChange={(val) =>
+                                  handleStatusChange(lead.id, val as LeadStatus)
                                 }
-                                className="h-7 rounded-lg border border-slate-200/90 bg-slate-50 px-2 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500"
-                              >
-                                {COLUMNS.map((colItem) => (
-                                  <option
-                                    key={colItem.status}
-                                    value={colItem.status}
-                                  >
-                                    {c.statuses[colItem.status]}
-                                  </option>
-                                ))}
-                              </select>
+                                className="w-36"
+                                options={COLUMNS.map((colItem) => ({
+                                  value: colItem.status,
+                                  label: c.statuses[colItem.status],
+                                }))}
+                              />
                             ) : (
                               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                                 <span
@@ -1108,36 +1097,35 @@ export function LeadsPage() {
               <label className="block text-[13px] font-semibold text-slate-700">
                 {c.sourceLabel}
               </label>
-              <select
+              <Select
                 value={source}
-                onChange={(e) => setSource(e.target.value as LeadSource)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm outline-none focus:border-blue-500"
-              >
-                {(Object.keys(LEAD_SOURCE_LABELS) as LeadSource[]).map(
-                  (val) => (
-                    <option key={val} value={val}>
-                      {getSourceLabel(val)}
-                    </option>
-                  ),
+                onChange={(val) => setSource(val as LeadSource)}
+                className="w-full"
+                options={(Object.keys(LEAD_SOURCE_LABELS) as LeadSource[]).map(
+                  (val) => ({
+                    value: val,
+                    label: getSourceLabel(val),
+                  }),
                 )}
-              </select>
+              />
             </div>
             <div className="space-y-1.5">
               <label className="block text-[13px] font-semibold text-slate-700">
                 {c.courseLabel}
               </label>
-              <select
+              <Select
                 value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm outline-none focus:border-blue-500"
-              >
-                <option value="">{c.courseNotSelected}</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.title}
-                  </option>
-                ))}
-              </select>
+                onChange={setCourseId}
+                placeholder={c.courseNotSelected}
+                className="w-full"
+                options={[
+                  { value: "", label: c.courseNotSelected },
+                  ...courses.map((course) => ({
+                    value: course.id,
+                    label: course.title,
+                  })),
+                ]}
+              />
             </div>
           </div>
           {isDirector && branches.length > 0 && (
@@ -1145,19 +1133,19 @@ export function LeadsPage() {
               <label className="block text-[13px] font-semibold text-slate-700">
                 {c.branchLabel}
               </label>
-              <select
+              <Select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm outline-none focus:border-blue-500"
-                required
-              >
-                <option value="">{c.selectBranch}</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranchId}
+                placeholder={c.selectBranch}
+                className="w-full"
+                options={[
+                  { value: "", label: c.selectBranch },
+                  ...branches.map((b) => ({
+                    value: b.id,
+                    label: b.name,
+                  })),
+                ]}
+              />
             </div>
           )}
           <div className="space-y-1.5">
@@ -1203,18 +1191,19 @@ export function LeadsPage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.attachGroupLabel}
             </label>
-            <select
+            <Select
               value={convertGroupId}
-              onChange={(e) => setConvertGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm outline-none focus:border-blue-500"
-            >
-              <option value="">{c.leaveWithoutGroup}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={setConvertGroupId}
+              placeholder={c.leaveWithoutGroup}
+              className="w-full"
+              options={[
+                { value: "", label: c.leaveWithoutGroup },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: g.title,
+                })),
+              ]}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Input

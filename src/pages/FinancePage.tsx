@@ -44,6 +44,7 @@ import {
   type Payment,
   type PaymentMethod,
 } from "@/types/finance";
+import { Select } from "@/components/ui/Select";
 
 type FinanceTab = "debtors" | "payments" | "charges" | "expenses";
 
@@ -960,18 +961,15 @@ export function FinancePage() {
 
         {activeTab === "debtors" && (
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
-            <select
+            <Select
               value={groupFilter}
-              onChange={(e) => setGroupFilter(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500 sm:w-auto"
-            >
-              <option value="">{c.allGroups}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={setGroupFilter}
+              className="w-full sm:w-48"
+              options={[
+                { value: "", label: c.allGroups },
+                ...groups.map((g) => ({ value: g.id, label: g.title })),
+              ]}
+            />
 
             <div className="relative w-full sm:w-56">
               <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -1002,36 +1000,35 @@ export function FinancePage() {
               />
             </div>
 
-            <select
+            <Select
               value={payMethodFilter}
-              onChange={(e) => {
-                setPayMethodFilter(e.target.value as "" | PaymentMethod);
+              onChange={(val) => {
+                setPayMethodFilter(val as "" | PaymentMethod);
                 setPaymentsPage(1);
               }}
-              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
-            >
-              <option value="">{c.allMethods}</option>
-              {paymentMethodOptions.map((method) => (
-                <option key={method} value={method}>
-                  {getMethodLabel(method)}
-                </option>
-              ))}
-            </select>
+              className="w-full sm:w-44"
+              options={[
+                { value: "", label: c.allMethods },
+                ...paymentMethodOptions.map((method) => ({
+                  value: method,
+                  label: getMethodLabel(method),
+                })),
+              ]}
+            />
 
-            <select
+            <Select
               value={payStatusFilter}
-              onChange={(e) => {
-                setPayStatusFilter(
-                  e.target.value as "" | "active" | "cancelled",
-                );
+              onChange={(val) => {
+                setPayStatusFilter(val as "" | "active" | "cancelled");
                 setPaymentsPage(1);
               }}
-              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
-            >
-              <option value="">{c.allStatuses}</option>
-              <option value="active">{c.statusConfirmed}</option>
-              <option value="cancelled">{c.statusCancelled}</option>
-            </select>
+              className="w-full sm:w-44"
+              options={[
+                { value: "", label: c.allStatuses },
+                { value: "active", label: c.statusConfirmed },
+                { value: "cancelled", label: c.statusCancelled },
+              ]}
+            />
 
             <input
               type="date"
@@ -1387,19 +1384,19 @@ export function FinancePage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.studentByGroupLabel}
             </label>
-            <select
+            <Select
               value={payEnrollmentId}
-              onChange={(e) => setPayEnrollmentId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{c.selectEnrollment}</option>
-              {enrollments.map((enr) => (
-                <option key={enr.id} value={enr.id}>
-                  {enr.student_name} — {enr.group_title}
-                </option>
-              ))}
-            </select>
+              onChange={setPayEnrollmentId}
+              placeholder={c.selectEnrollment}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectEnrollment },
+                ...enrollments.map((enr) => ({
+                  value: enr.id,
+                  label: `${enr.student_name} — ${enr.group_title}`,
+                })),
+              ]}
+            />
           </div>
 
           <Input
@@ -1418,17 +1415,15 @@ export function FinancePage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.methodLabel}
             </label>
-            <select
+            <Select
               value={payMethod}
-              onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-            >
-              {paymentMethodOptions.map((method) => (
-                <option key={method} value={method}>
-                  {getMethodLabel(method)}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setPayMethod(val as PaymentMethod)}
+              className="w-full"
+              options={paymentMethodOptions.map((method) => ({
+                value: method,
+                label: getMethodLabel(method),
+              }))}
+            />
           </div>
 
           <Input
@@ -1467,19 +1462,19 @@ export function FinancePage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.studentByGroupLabel}
             </label>
-            <select
+            <Select
               value={chargeEnrollmentId}
-              onChange={(e) => setChargeEnrollmentId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{c.selectEnrollment}</option>
-              {enrollments.map((enr) => (
-                <option key={enr.id} value={enr.id}>
-                  {enr.student_name} — {enr.group_title}
-                </option>
-              ))}
-            </select>
+              onChange={setChargeEnrollmentId}
+              placeholder={c.selectEnrollment}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectEnrollment },
+                ...enrollments.map((enr) => ({
+                  value: enr.id,
+                  label: `${enr.student_name} — ${enr.group_title}`,
+                })),
+              ]}
+            />
           </div>
 
           <Input

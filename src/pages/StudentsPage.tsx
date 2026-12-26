@@ -20,6 +20,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+import { Select } from "@/components/ui/Select";
 
 import { academicsApi, type StudentImportResult } from "@/api/academics.api";
 import { Badge } from "@/components/ui/Badge";
@@ -808,26 +809,27 @@ export function StudentsPage() {
                                     : ""}
                                 </Link>
                                 {canEdit ? (
-                                  <select
+                                  <Select
                                     value={enr.status}
-                                    onChange={(e) =>
+                                    onChange={(val) =>
                                       handleStatusChange(
                                         enr.id,
-                                        e.target.value as EnrollmentStatus,
+                                        val as EnrollmentStatus,
                                       )
                                     }
-                                    className="cursor-pointer bg-transparent text-[11px] font-bold text-blue-600 outline-none"
-                                  >
-                                    <option value="active">
-                                      {c.statuses.active}
-                                    </option>
-                                    <option value="frozen">
-                                      {c.statuses.frozen}
-                                    </option>
-                                    <option value="left">
-                                      {c.statuses.left}
-                                    </option>
-                                  </select>
+                                    className="w-28"
+                                    options={[
+                                      {
+                                        value: "active",
+                                        label: c.statuses.active,
+                                      },
+                                      {
+                                        value: "frozen",
+                                        label: c.statuses.frozen,
+                                      },
+                                      { value: "left", label: c.statuses.left },
+                                    ]}
+                                  />
                                 ) : (
                                   <Badge variant={STATUS_BADGE[enr.status]}>
                                     {c.statuses[enr.status]}
@@ -906,19 +908,19 @@ export function StudentsPage() {
               >
                 {c.branchLabel}
               </label>
-              <select
-                id="import-branch"
+              <Select
                 value={importBranchId}
-                onChange={(e) => setImportBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              >
-                <option value="">{c.selectBranch}</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setImportBranchId}
+                placeholder={c.selectBranch}
+                className="w-full"
+                options={[
+                  { value: "", label: c.selectBranch },
+                  ...branches.map((b) => ({
+                    value: b.id,
+                    label: b.name,
+                  })),
+                ]}
+              />
             </div>
           )}
 
@@ -1041,20 +1043,19 @@ export function StudentsPage() {
               >
                 {c.branchLabel}
               </label>
-              <select
-                id="student-branch"
+              <Select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-                required
-              >
-                <option value="">{c.selectBranch}</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranchId}
+                placeholder={c.selectBranch}
+                className="w-full"
+                options={[
+                  { value: "", label: c.selectBranch },
+                  ...branches.map((b) => ({
+                    value: b.id,
+                    label: b.name,
+                  })),
+                ]}
+              />
             </div>
           )}
           <div className="flex justify-end gap-2 pt-2">
@@ -1086,22 +1087,23 @@ export function StudentsPage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.groupLabel}
             </label>
-            <select
+            <Select
               value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{c.selectGroup}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title} ({g.course_title})
-                  {!activeBranchId && g.branch_name
-                    ? ` — ${g.branch_name}`
-                    : ""}
-                </option>
-              ))}
-            </select>
+              onChange={setGroupId}
+              placeholder={c.selectGroup}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectGroup },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: `${g.title} (${g.course_title})${
+                    !activeBranchId && g.branch_name
+                      ? ` — ${g.branch_name}`
+                      : ""
+                  }`,
+                })),
+              ]}
+            />
           </div>
 
           <Input

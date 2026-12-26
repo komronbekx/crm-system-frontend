@@ -24,7 +24,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-
+import { Select } from "@/components/ui/Select";
 import { academicsApi } from "@/api/academics.api";
 import { attendanceApi } from "@/api/attendance.api";
 import { BulkLessonModal } from "@/components/attendance/BulkLessonModal";
@@ -721,18 +721,15 @@ export function AttendancePage() {
             </button>
           </div>
 
-          <select
+          <Select
             value={groupFilter}
-            onChange={(e) => setGroupFilter(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition-colors focus:border-blue-600 lg:w-auto"
-          >
-            <option value="">{t.common.allGroups}</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.title}
-              </option>
-            ))}
-          </select>
+            onChange={setGroupFilter}
+            className="w-full lg:w-52"
+            options={[
+              { value: "", label: t.common.allGroups },
+              ...groups.map((g) => ({ value: g.id, label: g.title })),
+            ]}
+          />
 
           {canEdit && (
             <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center">

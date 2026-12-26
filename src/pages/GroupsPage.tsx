@@ -22,6 +22,7 @@ import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Course, Group } from "@/types/academics";
 import type { UserProfile } from "@/types/auth";
+import { Select } from "@/components/ui/Select";
 
 interface GroupsCopy {
   title: string;
@@ -460,56 +461,57 @@ export function GroupsPage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.branchLabel}
             </label>
-            <select
+            <Select
               value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-            >
-              <option value="">{c.selectBranch}</option>
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
+              onChange={setBranchId}
+              placeholder={c.selectBranch}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectBranch },
+                ...branches.map((b) => ({
+                  value: b.id,
+                  label: b.name,
+                })),
+              ]}
+            />
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.courseLabel}
             </label>
-            <select
+            <Select
               value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{c.selectCourse}</option>
-              {courses.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.title}
-                </option>
-              ))}
-            </select>
+              onChange={setCourseId}
+              placeholder={c.selectCourse}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectCourse },
+                ...courses.map((course) => ({
+                  value: course.id,
+                  label: course.title,
+                })),
+              ]}
+            />
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.teacherLabel}
             </label>
-            <select
+            <Select
               value={teacherId}
-              onChange={(e) => setTeacherId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              required
-            >
-              <option value="">{c.selectTeacher}</option>
-              {teachers.map((teacher) => (
-                <option key={teacher.id} value={teacher.id}>
-                  {teacher.full_name}
-                </option>
-              ))}
-            </select>
+              onChange={setTeacherId}
+              placeholder={c.selectTeacher}
+              className="w-full"
+              options={[
+                { value: "", label: c.selectTeacher },
+                ...teachers.map((teacher) => ({
+                  value: teacher.id,
+                  label: teacher.full_name,
+                })),
+              ]}
+            />
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

@@ -1,6 +1,7 @@
 import { BookOpen, Building2, Pencil, Plus } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { Select } from "@/components/ui/Select";
 
 import { academicsApi } from "@/api/academics.api";
 import { Badge } from "@/components/ui/Badge";
@@ -371,20 +372,16 @@ export function CoursesPage() {
               >
                 {copy.branchLabel}
               </label>
-              <select
-                id="course-branch"
+              <Select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-                required
-              >
-                <option value="">{copy.selectBranch}</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranchId}
+                placeholder={copy.selectBranch}
+                className="w-full"
+                options={[
+                  { value: "", label: copy.selectBranch },
+                  ...branches.map((b) => ({ value: b.id, label: b.name })),
+                ]}
+              />
             </div>
           )}
           <div className="space-y-1.5">

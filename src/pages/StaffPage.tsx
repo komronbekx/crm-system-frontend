@@ -15,6 +15,7 @@ import { useLanguage, type Lang } from "@/context/LanguageContext";
 import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { StaffCreatePayload } from "@/types/academics";
 import type { UserProfile, UserRole } from "@/types/auth";
+import { Select } from "@/components/ui/Select";
 
 const ROLE_BADGE_VARIANT: Record<
   UserRole,
@@ -485,19 +486,12 @@ export function StaffPage() {
             <label className="block text-[13px] font-semibold text-slate-700">
               {c.roleLabel}
             </label>
-            <select
+            <Select
               value={role}
-              onChange={(e) =>
-                setRole(e.target.value as StaffCreatePayload["role"])
-              }
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-            >
-              {roleOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setRole(val as StaffCreatePayload["role"])}
+              className="w-full"
+              options={roleOptions}
+            />
           </div>
 
           {isDirector && (
@@ -505,18 +499,19 @@ export function StaffPage() {
               <label className="block text-[13px] font-semibold text-slate-700">
                 {c.branchLabel}
               </label>
-              <select
+              <Select
                 value={branchId}
-                onChange={(e) => setBranchId(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-              >
-                <option value="">{c.allBranches}</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranchId}
+                placeholder={c.allBranches}
+                className="w-full"
+                options={[
+                  { value: "", label: c.allBranches },
+                  ...branches.map((b) => ({
+                    value: b.id,
+                    label: b.name,
+                  })),
+                ]}
+              />
             </div>
           )}
 
