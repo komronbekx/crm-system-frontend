@@ -33,6 +33,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Lang, TranslationSchema } from "@/i18n/translations";
+import { formatUzPhone } from "@/lib/phone";
 import type { UserRole } from "@/types/auth";
 
 interface NavItem {
@@ -437,13 +438,12 @@ export function AppLayout() {
 
   return (
     <div className="app-canvas flex min-h-screen gap-3 p-3 text-slate-900">
-      {/* Desktop Sidebar — Floating / Ajratilgan karta */}
+      {/* Desktop Sidebar */}
       <aside
         className={`sticky top-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-lg shadow-slate-900/5 transition-all duration-200 md:flex ${
           collapsed ? "w-[68px]" : "w-[252px]"
         }`}
       >
-        {/* Brand & Collapse Toggle */}
         <div
           className={`flex h-[64px] items-center border-b border-slate-100/90 ${
             collapsed ? "justify-center px-2" : "justify-between px-4"
@@ -480,17 +480,14 @@ export function AppLayout() {
           </button>
         </div>
 
-        {/* Branch Switcher / Assigned Branch Card */}
         {showBranchBar && (
           <div className="border-b border-slate-100/90 px-3 py-2.5">
             {renderBranchSection(collapsed)}
           </div>
         )}
 
-        {/* Navigation Groups */}
         {renderNavGroups(collapsed)}
 
-        {/* Minimal Footer */}
         <div className="border-t border-slate-100/90 px-3.5 py-2.5">
           {!collapsed ? (
             <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
@@ -525,7 +522,7 @@ export function AppLayout() {
                   <GraduationCap className="h-[18px] w-[18px]" />
                 </div>
                 <span className="text-[16px] font-extrabold tracking-tight text-slate-900">
-                  Edu<span className="text-theme">CRM</span>
+                  <span className="text-theme">Edulo</span>
                 </span>
               </div>
               <button
@@ -561,28 +558,29 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <header className="sticky top-3 z-30 flex h-[64px] items-center justify-between rounded-2xl border border-slate-200/80 bg-white/85 px-4 shadow-sm shadow-slate-900/5 backdrop-blur-xl md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-3 z-30 flex h-[64px] items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-2.5 shadow-sm shadow-slate-900/5 backdrop-blur-xl sm:px-4 md:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl p-2 text-slate-600 transition-colors hover:bg-slate-100 md:hidden"
+              aria-label={ui.openMenu}
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2.5">
-              <h1 className="truncate text-[18px] font-bold tracking-tight text-slate-900">
+              <h1 className="hidden truncate text-[18px] font-bold tracking-tight text-slate-900 sm:block">
                 {currentTitle}
               </h1>
               {displayBranchName && (
-                <Badge variant="info" dot className="hidden sm:inline-flex">
+                <Badge variant="info" dot className="hidden lg:inline-flex">
                   {displayBranchName}
                 </Badge>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <GlobalSearch />
             <NotificationBell />
             <LanguageSwitcher />
@@ -591,11 +589,11 @@ export function AppLayout() {
             <div className="hidden h-6 w-px bg-slate-200/80 sm:block" />
 
             {/* Profile Dropdown */}
-            <div className="relative" ref={profileMenuRef}>
+            <div className="relative shrink-0" ref={profileMenuRef}>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-2xl p-1.5 pr-2 transition-all duration-150 hover:bg-slate-100/90 ${
+                className={`flex cursor-pointer items-center gap-2 rounded-2xl p-1 pr-1.5 transition-all duration-150 hover:bg-slate-100/90 sm:p-1.5 sm:pr-2 ${
                   profileMenuOpen ? "bg-slate-100/90" : ""
                 }`}
               >
@@ -623,8 +621,8 @@ export function AppLayout() {
                     <p className="truncate text-sm font-semibold text-slate-900">
                       {user.full_name}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {user.phone_number}
+                    <p className="mt-0.5 truncate text-xs text-slate-500 tabular-nums">
+                      {formatUzPhone(user.phone_number)}
                     </p>
                     {displayBranchName && (
                       <p className="text-theme mt-1.5 flex items-center gap-1.5 truncate text-[11px] font-semibold">
@@ -666,7 +664,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-1 pb-6 pt-2 md:px-2">
+        <main className="flex-1 px-1 pb-24 pt-2 md:px-2 md:pb-6">
           <div
             key={location.pathname}
             className="page-fade-in mx-auto max-w-7xl"

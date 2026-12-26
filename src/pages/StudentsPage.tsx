@@ -21,6 +21,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
+import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type {
   Enrollment,
   EnrollmentStatus,
@@ -105,7 +106,8 @@ const COPY: Record<Lang, StudentsCopy> = {
     statWithoutGroup: "Guruhsiz",
     emptyStudents: "O'quvchilar topilmadi",
     loadError: "O'quvchilar ma'lumotini yuklashda xatolik yuz berdi.",
-    phoneFormatError: "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak.",
+    phoneFormatError:
+      "Telefon raqami +998 90 123 45 67 formatida bo'lishi kerak.",
     studentUpdated: "O'quvchi ma'lumotlari yangilandi!",
     studentCreated: "Yangi o'quvchi qo'shildi!",
     studentSaveError: "O'quvchini saqlashda xatolik yuz berdi.",
@@ -157,7 +159,7 @@ const COPY: Record<Lang, StudentsCopy> = {
     statWithoutGroup: "Без группы",
     emptyStudents: "Ученики не найдены",
     loadError: "Ошибка при загрузке списка учеников.",
-    phoneFormatError: "Номер телефона должен быть в формате +998XXXXXXXXX.",
+    phoneFormatError: "Номер телефона должен быть в формате +998 90 123 45 67.",
     studentUpdated: "Данные ученика обновлены!",
     studentCreated: "Новый ученик добавлен!",
     studentSaveError: "Ошибка при сохранении ученика.",
@@ -209,7 +211,7 @@ const COPY: Record<Lang, StudentsCopy> = {
     statWithoutGroup: "Unassigned",
     emptyStudents: "No students found",
     loadError: "Failed to load students.",
-    phoneFormatError: "Phone number must match +998XXXXXXXXX format.",
+    phoneFormatError: "Phone number must match +998 90 123 45 67 format.",
     studentUpdated: "Student details updated!",
     studentCreated: "New student added!",
     studentSaveError: "Failed to save student.",
@@ -279,7 +281,7 @@ export function StudentsPage() {
   const [studentModalOpen, setStudentModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("+998");
+  const [phone, setPhone] = useState("+998 ");
   const [branchId, setBranchId] = useState("");
   const [submittingStudent, setSubmittingStudent] = useState(false);
 
@@ -322,7 +324,7 @@ export function StudentsPage() {
   const openCreateStudent = () => {
     setEditingStudent(null);
     setFullName("");
-    setPhone("+998");
+    setPhone("+998 ");
     setBranchId(activeBranchId || branches[0]?.id || "");
     setStudentModalOpen(true);
   };
@@ -330,14 +332,14 @@ export function StudentsPage() {
   const openEditStudent = (student: Student) => {
     setEditingStudent(student);
     setFullName(student.full_name);
-    setPhone(student.phone_number);
+    setPhone(formatUzPhone(student.phone_number));
     setBranchId(student.branch_id || activeBranchId || "");
     setStudentModalOpen(true);
   };
 
   const handleSaveStudent = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^\+998\d{9}$/.test(phone)) {
+    if (!isValidUzPhone(phone)) {
       toast.error(c.phoneFormatError);
       return;
     }
@@ -345,7 +347,7 @@ export function StudentsPage() {
     try {
       const payload = {
         full_name: fullName.trim(),
-        phone_number: phone,
+        phone_number: normalizeUzPhone(phone),
         ...(isDirector && branchId ? { branch_id: branchId } : {}),
       };
       if (editingStudent) {
@@ -552,10 +554,10 @@ export function StudentsPage() {
                       <td className="px-6 py-4">
                         <a
                           href={`tel:${student.phone_number}`}
-                          className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600"
+                          className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 tabular-nums"
                         >
                           <Phone className="h-3.5 w-3.5 text-slate-400" />
-                          {student.phone_number}
+                          {formatUzPhone(student.phone_number)}
                         </a>
                       </td>
                       <td className="px-6 py-4">
@@ -672,10 +674,14 @@ export function StudentsPage() {
           />
           <Input
             id="student-phone"
+            type="tel"
+            inputMode="numeric"
             label={c.phoneLabel}
-            placeholder="+998901234567"
+            placeholder="+998 90 123 45 67"
+            maxLength={17}
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(formatUzPhone(e.target.value))}
+            className="tabular-nums"
             required
           />
           {isDirector && branches.length > 0 && (

@@ -391,27 +391,30 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xs">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 text-slate-400">
+        <div className="flex w-full flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:w-auto sm:flex-row sm:items-center sm:p-1.5">
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-400 sm:flex">
             <Calendar className="h-4 w-4" />
           </div>
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="font-num h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
-          />
-          <span className="text-xs text-slate-400">—</span>
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="font-num h-8 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500"
-          />
+          <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+              className="font-num h-9 w-full min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500 sm:h-8 sm:w-auto"
+            />
+            <span className="hidden text-xs text-slate-400 sm:inline">—</span>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              className="font-num h-9 w-full min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500 sm:h-8 sm:w-auto"
+            />
+          </div>
           {(startDate || endDate) && (
             <Button
               variant="ghost"
               size="sm"
+              className="w-full justify-center sm:w-auto"
               onClick={() => {
                 setStartDate("");
                 setEndDate("");

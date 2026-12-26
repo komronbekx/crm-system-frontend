@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
+import { formatUzPhone } from "@/lib/phone";
 import type { EnrollmentStatus } from "@/types/academics";
 import type { AttendanceStatus } from "@/types/attendance";
 import type { StudentProfile } from "@/types/studentProfile";
@@ -457,10 +458,10 @@ export function StudentProfilePage() {
               </div>
               <a
                 href={`tel:${student.phone_number}`}
-                className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-blue-600"
+                className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition-colors hover:text-blue-600 tabular-nums"
               >
                 <Phone className="h-3.5 w-3.5" />
-                {student.phone_number}
+                {formatUzPhone(student.phone_number)}
               </a>
             </div>
           </div>
@@ -822,7 +823,7 @@ export function StudentProfilePage() {
         open={accountModalOpen}
         onClose={() => setAccountModalOpen(false)}
         title={c.accountModalTitle}
-        description={c.accountModalDesc(student.phone_number)}
+        description={c.accountModalDesc(formatUzPhone(student.phone_number))}
       >
         <form onSubmit={handleCreateAccount} className="space-y-4">
           <Input
