@@ -808,8 +808,8 @@ export function FinancePage() {
       </div>
 
       {/* Tabs & Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-xs">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xs sm:inline-flex sm:w-auto sm:p-1">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -817,7 +817,7 @@ export function FinancePage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all duration-150 ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-150 sm:gap-2 sm:px-4 ${
                   active
                     ? "bg-theme-gradient text-white shadow-theme"
                     : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
@@ -841,11 +841,11 @@ export function FinancePage() {
         </div>
 
         {activeTab === "debtors" && (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
             <select
               value={groupFilter}
               onChange={(e) => setGroupFilter(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs outline-none focus:border-blue-500 sm:w-auto"
             >
               <option value="">{c.allGroups}</option>
               {groups.map((g) => (
@@ -855,14 +855,14 @@ export function FinancePage() {
               ))}
             </select>
 
-            <div className="relative">
+            <div className="relative w-full sm:w-56">
               <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder={c.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-10 w-56 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+                className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
               />
             </div>
           </div>

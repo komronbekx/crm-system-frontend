@@ -41,6 +41,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import type { Lang } from "@/i18n/translations";
 import type { DashboardAnalytics } from "@/types/dashboardAnalytics";
 import type { DashboardReport, GroupReportItem } from "@/types/reports";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { formatUZS } from "@/utils/format";
 
 const REVENUE_COLORS = ["#2563eb", "#06b6d4"];
@@ -396,19 +397,26 @@ export function DashboardPage() {
             <Calendar className="h-4 w-4" />
           </div>
           <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="font-num h-9 w-full min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500 sm:h-8 sm:w-auto"
-            />
+            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
+              <DatePicker
+                value={startDate}
+                onChange={setStartDate}
+                align="left"
+              />
+              <span className="hidden text-xs text-slate-400 sm:inline">—</span>
+              <DatePicker value={endDate} onChange={setEndDate} align="right" />
+            </div>
+
             <span className="hidden text-xs text-slate-400 sm:inline">—</span>
-            <input
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-              className="font-num h-9 w-full min-w-0 rounded-xl border border-slate-200/80 bg-slate-50/50 px-2.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-blue-500 sm:h-8 sm:w-auto"
-            />
+            <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
+              <DatePicker
+                value={startDate}
+                onChange={setStartDate}
+                align="left"
+              />
+              <span className="hidden text-xs text-slate-400 sm:inline">—</span>
+              <DatePicker value={endDate} onChange={setEndDate} align="right" />
+            </div>
           </div>
           {(startDate || endDate) && (
             <Button

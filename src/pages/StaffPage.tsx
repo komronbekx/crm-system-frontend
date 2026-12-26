@@ -316,18 +316,18 @@ export function StaffPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:w-60">
             <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-60 rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
             />
           </div>
-          <Button onClick={openCreateModal}>
+          <Button onClick={openCreateModal} className="w-full sm:w-auto">
             <Plus className="h-4 w-4" />
             {c.addStaffBtn}
           </Button>
@@ -335,28 +335,28 @@ export function StaffPage() {
       </div>
 
       {/* Role Summary Strip */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statTeachers}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-600">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-600 sm:text-xl">
             {c.countBadge(teacherCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statManagement}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-blue-600">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-blue-600 sm:text-xl">
             {c.countBadge(adminCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="min-w-0 rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
             {c.statAccountants}
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-violet-600">
+          <p className="mt-1 text-lg font-extrabold tabular-nums text-violet-600 sm:text-xl">
             {c.countBadge(accountantCount)}
           </p>
         </div>
@@ -383,13 +383,19 @@ export function StaffPage() {
               </p>
             </div>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">{c.colFullName}</th>
-                  <th className="px-6 py-3.5">{c.colPhone}</th>
-                  <th className="px-6 py-3.5">{c.colBranch}</th>
-                  <th className="px-6 py-3.5">{c.colRole}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colFullName}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colPhone}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colBranch}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">{c.colRole}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -398,7 +404,7 @@ export function StaffPage() {
                     key={item.id}
                     className="transition-colors hover:bg-slate-50/70"
                   >
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ring-1 ring-inset ${ROLE_AVATAR_CLASS[item.role]}`}
@@ -410,22 +416,22 @@ export function StaffPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <a
                         href={`tel:${item.phone_number}`}
-                        className="inline-flex items-center gap-1.5 text-slate-600 transition-colors hover:text-blue-600 tabular-nums"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap text-slate-600 transition-colors hover:text-blue-600 tabular-nums"
                       >
-                        <Phone className="h-3.5 w-3.5 text-slate-400" />
+                        <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         {formatUzPhone(item.phone_number)}
                       </a>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <span className="inline-flex items-center gap-1.5 text-slate-600">
-                        <Building2 className="h-3.5 w-3.5 text-slate-400" />
+                        <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                         {item.branch_name ?? c.allBranches}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <Badge variant={ROLE_BADGE_VARIANT[item.role]} dot>
                         {c.roles[item.role]}
                       </Badge>

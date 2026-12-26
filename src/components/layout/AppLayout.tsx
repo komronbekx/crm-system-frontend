@@ -540,6 +540,11 @@ export function AppLayout() {
               </div>
             )}
 
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
+              <LanguageSwitcher />
+              <ThemeSwitcher />
+            </div>
+
             {renderNavGroups(false, () => setMobileOpen(false))}
 
             <div className="border-t border-slate-100 p-3">
@@ -558,8 +563,8 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <header className="sticky top-3 z-30 flex h-[64px] items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-2.5 shadow-sm shadow-slate-900/5 backdrop-blur-xl sm:px-4 md:px-6">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <header className="sticky top-3 z-30 flex h-[64px] items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/85 px-3 shadow-sm shadow-slate-900/5 backdrop-blur-xl sm:px-4 md:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -569,6 +574,9 @@ export function AppLayout() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-2.5">
+              <span className="truncate text-[17px] font-extrabold tracking-tight text-slate-900 sm:hidden">
+                <span className="text-theme">Edulo</span>
+              </span>
               <h1 className="hidden truncate text-[18px] font-bold tracking-tight text-slate-900 sm:block">
                 {currentTitle}
               </h1>
@@ -580,11 +588,13 @@ export function AppLayout() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <GlobalSearch />
             <NotificationBell />
-            <LanguageSwitcher />
-            <ThemeSwitcher />
+            <div className="hidden items-center gap-2 sm:flex">
+              <LanguageSwitcher />
+              <ThemeSwitcher />
+            </div>
 
             <div className="hidden h-6 w-px bg-slate-200/80 sm:block" />
 
@@ -593,7 +603,7 @@ export function AppLayout() {
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
-                className={`flex cursor-pointer items-center gap-2 rounded-2xl p-1 pr-1.5 transition-all duration-150 hover:bg-slate-100/90 sm:p-1.5 sm:pr-2 ${
+                className={`flex cursor-pointer items-center gap-2 rounded-2xl p-1 transition-all duration-150 hover:bg-slate-100/90 sm:p-1.5 sm:pr-2 ${
                   profileMenuOpen ? "bg-slate-100/90" : ""
                 }`}
               >
