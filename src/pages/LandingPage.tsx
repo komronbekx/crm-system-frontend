@@ -906,7 +906,7 @@ export function LandingPage() {
                 <GraduationCap className="h-5 w-5 text-white" />
               </div>
               <div className="leading-tight">
-                <div className="font-['Sora'] text-base font-bold tracking-tight text-white">
+                <div className="font-['Onest'] text-base font-bold tracking-tight text-white">
                   <span className="text-indigo-400">Edulo</span>
                 </div>
                 <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
@@ -1096,7 +1096,7 @@ export function LandingPage() {
             <span>{t.badge}</span>
           </div>
 
-          <h1 className="mx-auto mt-6 max-w-4xl font-['Sora'] text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-4xl font-['Onest'] text-4xl font-bold leading-[1.12] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">
             {t.heroTitle1}{" "}
             <span className="bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
               {t.heroTitle2}
@@ -1198,7 +1198,7 @@ export function LandingPage() {
                   className="rounded-2xl border border-white/[0.08] bg-[#0c1222]/85 px-5 py-4 text-left backdrop-blur"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-['Sora'] text-2xl font-bold text-white tabular-nums sm:text-3xl">
+                    <span className="font-['Onest'] text-2xl font-bold text-white tabular-nums sm:text-3xl">
                       {m.value}
                     </span>
                     <Icon className={`h-5 w-5 ${m.color}`} />
@@ -1221,7 +1221,7 @@ export function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
               {t.compareKicker}
             </p>
-            <h2 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.compareTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
@@ -1293,7 +1293,7 @@ export function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
               {t.featuresKicker}
             </p>
-            <h2 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.featuresTitle}
             </h2>
           </div>
@@ -1311,7 +1311,7 @@ export function LandingPage() {
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 font-['Sora'] text-lg font-semibold text-white">
+                  <h3 className="mt-4 font-['Onest'] text-lg font-semibold text-white">
                     {card.title[lang]}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-400">
@@ -1332,7 +1332,7 @@ export function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
               {t.howKicker}
             </p>
-            <h2 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.howTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
@@ -1363,7 +1363,7 @@ export function LandingPage() {
 
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="font-['Sora'] text-lg font-semibold text-white">
+                        <h3 className="font-['Onest'] text-lg font-semibold text-white">
                           {step.title[lang]}
                         </h3>
                         <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-cyan-300">
@@ -1390,7 +1390,7 @@ export function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
               {t.pricingKicker}
             </p>
-            <h2 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.pricingTitle}
             </h2>
             <p className="mt-3 text-sm text-slate-400 sm:text-base">
@@ -1446,7 +1446,7 @@ export function LandingPage() {
                     </span>
                   )}
 
-                  <h3 className="font-['Sora'] text-xl font-bold text-white">
+                  <h3 className="font-['Onest'] text-xl font-bold text-white">
                     {plan.name[lang]}
                   </h3>
                   <p className="mt-1 text-sm text-slate-400">
@@ -1460,7 +1460,7 @@ export function LandingPage() {
                           {formatUzs(plan.monthly)} {t.perMonth}
                         </div>
                         <div className="mt-0.5 flex items-baseline gap-1.5">
-                          <span className="font-['Sora'] text-4xl font-bold tracking-tight text-white tabular-nums">
+                          <span className="font-['Onest'] text-4xl font-bold tracking-tight text-white tabular-nums">
                             {formatUzs(displayPrice)}
                           </span>
                           <span className="text-sm text-slate-400">
@@ -1485,7 +1485,7 @@ export function LandingPage() {
                     ) : (
                       <>
                         <div className="flex items-baseline gap-1.5 pt-2">
-                          <span className="font-['Sora'] text-4xl font-bold tracking-tight text-white tabular-nums">
+                          <span className="font-['Onest'] text-4xl font-bold tracking-tight text-white tabular-nums">
                             {formatUzs(displayPrice)}
                           </span>
                           <span className="text-sm text-slate-400">
@@ -1542,7 +1542,7 @@ export function LandingPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
               {t.faqKicker}
             </p>
-            <h2 className="mt-2 font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.faqTitle}
             </h2>
           </div>
@@ -1581,7 +1581,7 @@ export function LandingPage() {
         {/* Final CTA */}
         <section className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-[#0d1428] to-cyan-500/15 px-6 py-12 text-center sm:px-12 sm:py-16">
-            <h2 className="mx-auto max-w-2xl font-['Sora'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mx-auto max-w-2xl font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.ctaTitle}
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -1623,7 +1623,7 @@ export function LandingPage() {
                 <GraduationCap className="h-4 w-4 text-white" />
               </div>
               <div className="leading-tight">
-                <div className="font-['Sora'] text-sm font-bold text-white">
+                <div className="font-['Onest'] text-sm font-bold text-white">
                   Edulo
                 </div>
                 <div className="text-[11px] text-slate-500">{t.footerCopy}</div>
@@ -1691,7 +1691,7 @@ export function LandingPage() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-['Sora'] text-xl font-bold text-white">
+                <h3 className="font-['Onest'] text-xl font-bold text-white">
                   {t.modalTitle}
                 </h3>
                 <p className="mt-1 text-xs text-slate-400 sm:text-sm">
@@ -1712,7 +1712,7 @@ export function LandingPage() {
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
                   <Check className="h-6 w-6" />
                 </div>
-                <h4 className="mt-3 font-['Sora'] text-lg font-bold text-white">
+                <h4 className="mt-3 font-['Onest'] text-lg font-bold text-white">
                   {t.sentTitle}
                 </h4>
                 <p className="mt-1 text-sm text-emerald-100/80">{t.sentDesc}</p>
