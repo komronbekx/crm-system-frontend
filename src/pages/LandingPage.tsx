@@ -22,6 +22,8 @@ import {
   Menu,
   X,
   Zap,
+  Phone,
+  Send,
 } from "lucide-react";
 import { FlagIcon } from "@/components/layout/LanguageSwitcher";
 import { apiClient } from "@/api/client";
@@ -1614,26 +1616,65 @@ export function LandingPage() {
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/[0.06] bg-[#050810]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-slate-400 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400">
-              <GraduationCap className="h-4 w-4 text-white" />
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400">
+                <GraduationCap className="h-4 w-4 text-white" />
+              </div>
+              <div className="leading-tight">
+                <div className="font-['Sora'] text-sm font-bold text-white">
+                  Edulo
+                </div>
+                <div className="text-[11px] text-slate-500">{t.footerCopy}</div>
+              </div>
             </div>
-            <span>{t.footerCopy}</span>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+              <a
+                href="https://t.me/edulo_uz"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-slate-300 transition hover:text-indigo-400"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>@edulo_uz</span>
+              </a>
+              <a
+                href="tel:+998901234567"
+                className="inline-flex items-center gap-1.5 tabular-nums text-slate-300 transition hover:text-indigo-400"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                <span>+998 99 935 77 79</span>
+              </a>
+              <span className="inline-flex items-center gap-1.5 text-slate-400">
+                <Clock className="h-3.5 w-3.5" />
+                <span>Du–Ju, 09:00–18:00</span>
+              </span>
+            </div>
           </div>
-          <div className="flex items-center gap-5">
-            <a href="#compare" className="hover:text-white">
-              {t.navCompare}
-            </a>
-            <a href="#pricing" className="hover:text-white">
-              {t.navPricing}
-            </a>
-            <Link
-              to={user ? "/dashboard" : "/login"}
-              className="hover:text-white"
-            >
-              {user ? t.cabinet : t.login}
-            </Link>
+
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-5 sm:flex-row">
+            <div className="flex items-center gap-5">
+              <a href="#compare" className="transition hover:text-white">
+                {t.navCompare}
+              </a>
+              <a href="#features" className="transition hover:text-white">
+                {t.navFeatures}
+              </a>
+              <a href="#pricing" className="transition hover:text-white">
+                {t.navPricing}
+              </a>
+              <Link
+                to={user ? "/dashboard" : "/login"}
+                className="transition hover:text-white"
+              >
+                {user ? t.cabinet : t.login}
+              </Link>
+            </div>
+            <span className="text-[11px] text-slate-500">
+              Toshkent, O'zbekiston
+            </span>
           </div>
         </div>
       </footer>
