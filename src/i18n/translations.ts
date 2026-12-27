@@ -35,6 +35,7 @@ export interface TranslationDict {
     courses: string;
     attendance: string;
     finance: string;
+    salaries: string;
     announcements: string;
     staff: string;
     branches: string;
@@ -98,6 +99,7 @@ export const translations: Record<Lang, TranslationDict> = {
       courses: "Kurslar",
       attendance: "Davomat",
       finance: "Moliya",
+      salaries: "Maoshlar",
       announcements: "Xabarnomalar",
       staff: "Xodimlar",
       branches: "Filiallar",
@@ -157,6 +159,7 @@ export const translations: Record<Lang, TranslationDict> = {
       courses: "Курсы",
       attendance: "Посещаемость",
       finance: "Финансы",
+      salaries: "Зарплаты",
       announcements: "Рассылки",
       staff: "Сотрудники",
       branches: "Филиалы",
@@ -216,6 +219,7 @@ export const translations: Record<Lang, TranslationDict> = {
       courses: "Courses",
       attendance: "Attendance",
       finance: "Finance",
+      salaries: "Salaries",
       announcements: "Announcements",
       staff: "Staff",
       branches: "Branches",
