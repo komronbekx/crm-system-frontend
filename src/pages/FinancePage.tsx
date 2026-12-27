@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { MonthPicker } from "@/components/ui/MonthPicker";
 import { Pagination } from "@/components/ui/Pagination";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
@@ -1477,14 +1478,16 @@ export function FinancePage() {
             />
           </div>
 
-          <Input
-            id="charge-month"
-            label={c.monthLabel}
-            type="month"
-            value={chargeMonth}
-            onChange={(e) => setChargeMonth(e.target.value)}
-            required
-          />
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-semibold text-slate-700">
+              {c.monthLabel}
+            </label>
+            <MonthPicker
+              value={chargeMonth}
+              onChange={setChargeMonth}
+              className="w-full"
+            />
+          </div>
 
           <Input
             id="charge-amount"
@@ -1528,14 +1531,16 @@ export function FinancePage() {
         description={c.bulkModalDesc}
       >
         <form onSubmit={handleBulkCreateCharges} className="space-y-4">
-          <Input
-            id="bulk-month"
-            label={c.monthLabel}
-            type="month"
-            value={bulkMonth}
-            onChange={(e) => setBulkMonth(e.target.value)}
-            required
-          />
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-semibold text-slate-700">
+              {c.monthLabel}
+            </label>
+            <MonthPicker
+              value={bulkMonth}
+              onChange={setBulkMonth}
+              className="w-full"
+            />
+          </div>
 
           <div className="space-y-1.5">
             <label className="block text-[13px] font-semibold text-slate-700">
