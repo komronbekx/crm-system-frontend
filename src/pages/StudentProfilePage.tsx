@@ -19,6 +19,8 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { Sparkles } from "lucide-react";
+import { ParentMonthlyReportModal } from "@/components/ai/ParentMonthlyReportModal";
 
 import { academicsApi } from "@/api/academics.api";
 import { apiClient } from "@/api/client";
@@ -379,6 +381,7 @@ export function StudentProfilePage() {
   const [notifyModalOpen, setNotifyModalOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [creatingAccount, setCreatingAccount] = useState(false);
+  const [aiReportOpen, setAiReportOpen] = useState(false);
 
   const [telegramInfo, setTelegramInfo] = useState<TelegramLinkInfo | null>(
     null,
@@ -591,6 +594,12 @@ export function StudentProfilePage() {
               </Button>
             )}
             {canSendMessage && (
+              <Button variant="secondary" onClick={() => setAiReportOpen(true)}>
+                <Sparkles className="text-theme h-4 w-4" />
+                AI Xulosa
+              </Button>
+            )}
+            {canSendMessage && (
               <Button
                 variant={
                   canCreateAccount && !profile.has_account
@@ -720,7 +729,7 @@ export function StudentProfilePage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     active
-                      ? "bg-theme-gradient text-white shadow-theme"
+                      ? "bg-theme-gradient shadow-theme text-white"
                       : "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
@@ -1040,6 +1049,14 @@ export function StudentProfilePage() {
         onClose={() => setNotifyModalOpen(false)}
         defaultTarget="student"
         defaultStudentId={student.id}
+      />
+
+      <ParentMonthlyReportModal
+        open={aiReportOpen}
+        onClose={() => setAiReportOpen(false)}
+        studentId={student.id}
+        studentName={student.full_name}
+        isTelegramConnected={Boolean(telegramInfo?.connected)}
       />
     </div>
   );
