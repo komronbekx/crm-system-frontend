@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BookOpen,
   Building2,
   CalendarCheck,
@@ -99,6 +100,13 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: "finance",
     icon: Wallet,
     roles: ["director", "admin", "accountant"],
+    section: "manage",
+  },
+  {
+    to: "/salaries",
+    labelKey: "salaries",
+    icon: Banknote,
+    roles: ["director", "accountant", "teacher"],
     section: "manage",
   },
   {

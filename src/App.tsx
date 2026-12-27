@@ -19,6 +19,7 @@ import { GroupsPage } from "@/pages/GroupsPage";
 import { LandingPage } from "@/pages/LandingPage";
 import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { SalariesPage } from "@/pages/SalariesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { StaffPage } from "@/pages/StaffPage";
 import { StudentPortalPage } from "@/pages/StudentPortalPage";
@@ -52,6 +53,16 @@ export default function App() {
                   >
                     <Route path="/dashboard" element={<DashboardPage />} />
                     <Route path="/finance" element={<FinancePage />} />
+                  </Route>
+
+                  <Route
+                    element={
+                      <ProtectedRoute
+                        allowedRoles={["director", "accountant", "teacher"]}
+                      />
+                    }
+                  >
+                    <Route path="/salaries" element={<SalariesPage />} />
                   </Route>
 
                   <Route
