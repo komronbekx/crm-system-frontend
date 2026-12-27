@@ -1427,14 +1427,16 @@ export function FinancePage() {
             />
           </div>
 
-          <Input
-            id="pay-date"
-            label={c.dateLabel}
-            type="date"
-            value={payDate}
-            onChange={(e) => setPayDate(e.target.value)}
-            required
-          />
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-semibold text-slate-700">
+              {c.dateLabel}
+            </label>
+            <DatePicker
+              value={payDate}
+              onChange={setPayDate}
+              className="w-full"
+            />
+          </div>
 
           <div className="flex justify-end gap-2.5 pt-2">
             <Button
