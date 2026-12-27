@@ -6,6 +6,7 @@ import {
   GraduationCap,
   Phone,
   Send,
+  Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
@@ -14,6 +15,8 @@ import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import { AwardPointsModal } from "@/components/gamification/AwardPointsModal";
+import { LeaderboardCard } from "@/components/gamification/LeaderboardCard";
 import { SendNotificationModal } from "@/components/layout/SendNotificationModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -58,6 +61,8 @@ interface GroupDetailCopy {
   colStatus: string;
   colPaid: string;
   colDebt: string;
+  colPoints: string;
+  awardBtn: string;
   colDate: string;
   colTime: string;
   colPresent: string;
@@ -91,6 +96,8 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     colStatus: "Holat",
     colPaid: "To'langan",
     colDebt: "Qarz",
+    colPoints: "Ball",
+    awardBtn: "Ball",
     colDate: "Sana",
     colTime: "Vaqt",
     colPresent: "Kelganlar",
@@ -126,6 +133,8 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     colStatus: "Статус",
     colPaid: "Оплачено",
     colDebt: "Долг",
+    colPoints: "Баллы",
+    awardBtn: "Балл",
     colDate: "Дата",
     colTime: "Время",
     colPresent: "Присутствовали",
@@ -161,6 +170,8 @@ const COPY: Record<Lang, GroupDetailCopy> = {
     colStatus: "Status",
     colPaid: "Paid",
     colDebt: "Debt",
+    colPoints: "Points",
+    awardBtn: "Points",
     colDate: "Date",
     colTime: "Time",
     colPresent: "Present",
@@ -195,10 +206,20 @@ export function GroupDetailPage() {
     user?.role === "accountant" ||
     user?.role === "teacher";
 
+  const canAwardPoints =
+    user?.role === "director" ||
+    user?.role === "admin" ||
+    user?.role === "teacher";
+
   const [detail, setDetail] = useState<GroupDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<GroupTab>("students");
   const [notifyModalOpen, setNotifyModalOpen] = useState(false);
+  const [pointsRefreshKey, setPointsRefreshKey] = useState(0);
+  const [awardTarget, setAwardTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   const formatMoney = useCallback(
     (value: string | number): string => {
@@ -421,6 +442,9 @@ export function GroupDetailPage() {
         </Card>
       </div>
 
+      {/* Top-3 Leaderboard */}
+      <LeaderboardCard groupId={group.id} refreshKey={pointsRefreshKey} />
+
       {/* Tabs & Tables */}
       <Card className="overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
@@ -471,6 +495,9 @@ export function GroupDetailPage() {
                     <th className="px-6 py-3.5">{c.colStatus}</th>
                     <th className="px-6 py-3.5">{c.colPaid}</th>
                     <th className="px-6 py-3.5 text-right">{c.colDebt}</th>
+                    {canAwardPoints && (
+                      <th className="px-6 py-3.5 text-right">{c.colPoints}</th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -518,6 +545,24 @@ export function GroupDetailPage() {
                         >
                           {formatMoney(st.debt)}
                         </td>
+                        {canAwardPoints && (
+                          <td className="px-6 py-3.5 text-right">
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              onClick={() =>
+                                setAwardTarget({
+                                  id: st.student_id,
+                                  name: st.student_name,
+                                })
+                              }
+                            >
+                              <Sparkles className="text-theme h-3.5 w-3.5 shrink-0" />
+                              {c.awardBtn}
+                            </Button>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -602,6 +647,17 @@ export function GroupDetailPage() {
         defaultTarget="group"
         defaultGroupId={group.id}
       />
+
+      {awardTarget && (
+        <AwardPointsModal
+          open={true}
+          onClose={() => setAwardTarget(null)}
+          studentId={awardTarget.id}
+          studentName={awardTarget.name}
+          groupId={group.id}
+          onSuccess={() => setPointsRefreshKey((k) => k + 1)}
+        />
+      )}
     </div>
   );
 }
