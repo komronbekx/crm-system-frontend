@@ -6,12 +6,18 @@ import {
   GraduationCap,
   Phone,
   Receipt,
+  Sparkles,
+  Trophy,
   Wallet,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { academicsApi } from "@/api/academics.api";
+import {
+  gamificationApi,
+  type MyGamificationStatsResponse,
+} from "@/api/gamification.api";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
@@ -19,7 +25,7 @@ import type { EnrollmentStatus } from "@/types/academics";
 import type { AttendanceStatus } from "@/types/attendance";
 import type { StudentProfile } from "@/types/studentProfile";
 
-type PortalTab = "groups" | "payments" | "charges" | "attendance";
+type PortalTab = "groups" | "payments" | "charges" | "attendance" | "points";
 
 const ENROLLMENT_BADGE: Record<
   EnrollmentStatus,
@@ -54,11 +60,17 @@ interface StudentPortalCopy {
     excused: number,
     unexcused: number,
   ) => string;
+  pointsMonthLabel: string;
+  pointsAllLabel: string;
+  rankMonthLabel: string;
+  rankAllLabel: string;
+  pointsUnit: string;
   tabs: Record<PortalTab, string>;
   emptyGroups: string;
   emptyPayments: string;
   emptyCharges: string;
   emptyAttendance: string;
+  emptyPoints: string;
   colGroup: string;
   colCourse: string;
   colTeacher: string;
@@ -70,6 +82,8 @@ interface StudentPortalCopy {
   colMonth: string;
   colDescription: string;
   colTime: string;
+  colReason: string;
+  colPoints: string;
   paymentCash: string;
   paymentCard: string;
   paymentActive: string;
@@ -91,16 +105,23 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     kpiAttendance: "Davomat",
     attendanceBreakdown: (present, excused, unexcused) =>
       `${present} keldi · ${excused} sababli · ${unexcused} sababsiz`,
+    pointsMonthLabel: "Shu oydagi ball",
+    pointsAllLabel: "Umumiy ball",
+    rankMonthLabel: "Oylik o'rin",
+    rankAllLabel: "Umumiy o'rin",
+    pointsUnit: "ball",
     tabs: {
       groups: "Guruhlarim",
       payments: "To'lovlarim",
       charges: "Hisoblar",
       attendance: "Davomatim",
+      points: "Ballarim",
     },
     emptyGroups: "Hozircha guruhlarga yozilmagansiz.",
     emptyPayments: "To'lovlar tarixi bo'sh.",
     emptyCharges: "Hisoblar mavjud emas.",
     emptyAttendance: "Davomat yozuvlari mavjud emas.",
+    emptyPoints: "Hozircha ballar tarixi bo'sh.",
     colGroup: "Guruh",
     colCourse: "Kurs",
     colTeacher: "O'qituvchi",
@@ -112,6 +133,8 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     colMonth: "Oy",
     colDescription: "Izoh",
     colTime: "Vaqt",
+    colReason: "Sabab",
+    colPoints: "Ball",
     paymentCash: "Naqd",
     paymentCard: "Karta",
     paymentActive: "Faol",
@@ -139,16 +162,23 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     kpiAttendance: "Посещаемость",
     attendanceBreakdown: (present, excused, unexcused) =>
       `${present} был · ${excused} уваж. · ${unexcused} неуваж.`,
+    pointsMonthLabel: "Баллы за месяц",
+    pointsAllLabel: "Всего баллов",
+    rankMonthLabel: "Место за месяц",
+    rankAllLabel: "Общее место",
+    pointsUnit: "баллов",
     tabs: {
       groups: "Мои группы",
       payments: "Мои платежи",
       charges: "Счета",
       attendance: "Моя посещаемость",
+      points: "Мои баллы",
     },
     emptyGroups: "Вы пока не записаны в группы.",
     emptyPayments: "История платежей пуста.",
     emptyCharges: "Счета отсутствуют.",
     emptyAttendance: "Записи посещаемости отсутствуют.",
+    emptyPoints: "История баллов пока пуста.",
     colGroup: "Группа",
     colCourse: "Курс",
     colTeacher: "Преподаватель",
@@ -160,6 +190,8 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     colMonth: "Месяц",
     colDescription: "Примечание",
     colTime: "Время",
+    colReason: "Причина",
+    colPoints: "Баллы",
     paymentCash: "Наличные",
     paymentCard: "Карта",
     paymentActive: "Активен",
@@ -187,16 +219,23 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     kpiAttendance: "Attendance",
     attendanceBreakdown: (present, excused, unexcused) =>
       `${present} present · ${excused} excused · ${unexcused} absent`,
+    pointsMonthLabel: "This month",
+    pointsAllLabel: "Total points",
+    rankMonthLabel: "Monthly rank",
+    rankAllLabel: "Overall rank",
+    pointsUnit: "pts",
     tabs: {
       groups: "My groups",
       payments: "My payments",
       charges: "Charges",
       attendance: "My attendance",
+      points: "My points",
     },
     emptyGroups: "You are not enrolled in any groups yet.",
     emptyPayments: "Payment history is empty.",
     emptyCharges: "No charges found.",
     emptyAttendance: "No attendance records found.",
+    emptyPoints: "No point history yet.",
     colGroup: "Group",
     colCourse: "Course",
     colTeacher: "Teacher",
@@ -208,6 +247,8 @@ const COPY: Record<Lang, StudentPortalCopy> = {
     colMonth: "Month",
     colDescription: "Note",
     colTime: "Time",
+    colReason: "Reason",
+    colPoints: "Points",
     paymentCash: "Cash",
     paymentCard: "Card",
     paymentActive: "Active",
@@ -239,6 +280,8 @@ export function StudentPortalPage() {
   const c = COPY[lang];
 
   const [profile, setProfile] = useState<StudentProfile | null>(null);
+  const [pointStats, setPointStats] =
+    useState<MyGamificationStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<PortalTab>("groups");
 
@@ -253,10 +296,15 @@ export function StudentPortalPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    academicsApi
-      .getMyStudentProfile()
-      .then((data) => {
-        if (!cancelled) setProfile(data);
+    Promise.all([
+      academicsApi.getMyStudentProfile(),
+      gamificationApi.getMyStats().catch(() => null),
+    ])
+      .then(([profileData, statsData]) => {
+        if (!cancelled) {
+          setProfile(profileData);
+          setPointStats(statsData);
+        }
       })
       .catch(() => {
         if (!cancelled) toast.error(c.loadError);
@@ -297,6 +345,7 @@ export function StudentPortalPage() {
   const { student, enrollments, finance, attendance } = profile;
   const debtValue = Number.parseFloat(finance.debt);
   const attendanceNum = Number(attendance.attendance_rate) || 0;
+  const recentPoints = pointStats?.recent_transactions ?? [];
 
   const tabs: { key: PortalTab; label: string; count: number }[] = [
     { key: "groups", label: c.tabs.groups, count: enrollments.length },
@@ -307,6 +356,7 @@ export function StudentPortalPage() {
       label: c.tabs.attendance,
       count: attendance.total_lessons,
     },
+    { key: "points", label: c.tabs.points, count: recentPoints.length },
   ];
 
   return (
@@ -340,6 +390,39 @@ export function StudentPortalPage() {
               </a>
             </div>
           </div>
+
+          {pointStats && (
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-4 py-2.5">
+                <Trophy className="h-5 w-5 text-amber-500" />
+                <div>
+                  <p className="text-[11px] font-semibold text-amber-700">
+                    {c.pointsMonthLabel}
+                  </p>
+                  <p className="font-num text-sm font-extrabold text-slate-900">
+                    {pointStats.month_total} {c.pointsUnit}
+                    {pointStats.month_rank
+                      ? ` · #${pointStats.month_rank}`
+                      : ""}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-slate-50 px-4 py-2.5">
+                <Sparkles className="text-theme h-5 w-5" />
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-500">
+                    {c.pointsAllLabel}
+                  </p>
+                  <p className="font-num text-sm font-extrabold text-slate-900">
+                    {pointStats.all_time_total} {c.pointsUnit}
+                    {pointStats.all_time_rank
+                      ? ` · #${pointStats.all_time_rank}`
+                      : ""}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </Card>
 
@@ -448,7 +531,7 @@ export function StudentPortalPage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     active
-                      ? "bg-theme-gradient text-white shadow-theme"
+                      ? "bg-theme-gradient shadow-theme text-white"
                       : "text-slate-500 hover:bg-slate-100/80 hover:text-slate-900"
                   }`}
                 >
@@ -654,6 +737,56 @@ export function StudentPortalPage() {
                         <Badge variant={ATTENDANCE_VARIANT[rec.status]} dot>
                           {c.attendanceStatuses[rec.status]}
                         </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+
+          {activeTab === "points" &&
+            (recentPoints.length === 0 ? (
+              <p className="py-14 text-center text-sm text-slate-500">
+                {c.emptyPoints}
+              </p>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="px-6 py-3.5">{c.colDate}</th>
+                    <th className="px-6 py-3.5">{c.colReason}</th>
+                    <th className="px-6 py-3.5">{c.colGroup}</th>
+                    <th className="px-6 py-3.5">{c.colDescription}</th>
+                    <th className="px-6 py-3.5 text-right">{c.colPoints}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {recentPoints.map((tx) => (
+                    <tr
+                      key={tx.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-3.5 tabular-nums text-slate-600">
+                        {tx.created_at.slice(0, 10)}
+                      </td>
+                      <td className="px-6 py-3.5">
+                        <Badge variant={tx.points >= 0 ? "success" : "danger"}>
+                          {tx.reason_label}
+                        </Badge>
+                      </td>
+                      <td className="px-6 py-3.5 font-medium text-slate-800">
+                        {tx.group_title || "—"}
+                      </td>
+                      <td className="px-6 py-3.5 text-slate-500">
+                        {tx.note || "—"}
+                      </td>
+                      <td
+                        className={`px-6 py-3.5 text-right font-bold tabular-nums ${
+                          tx.points >= 0 ? "text-emerald-600" : "text-rose-600"
+                        }`}
+                      >
+                        {tx.points > 0 ? `+${tx.points}` : tx.points}{" "}
+                        {c.pointsUnit}
                       </td>
                     </tr>
                   ))}
