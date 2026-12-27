@@ -19,6 +19,7 @@ import { GroupsPage } from "@/pages/GroupsPage";
 import { LandingPage } from "@/pages/LandingPage";
 import { LeadsPage } from "@/pages/LeadsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { PublicApplyPage } from "@/pages/PublicApplyPage";
 import { SalariesPage } from "@/pages/SalariesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { StaffPage } from "@/pages/StaffPage";
@@ -39,6 +40,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/apply/:apiKey" element={<PublicApplyPage />} />
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppLayout />}>

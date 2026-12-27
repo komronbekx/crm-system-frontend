@@ -4,6 +4,7 @@ import {
   Phone,
   Plus,
   Search,
+  QrCode,
   Sparkles,
   Trash2,
   UserCheck,
@@ -11,6 +12,9 @@ import {
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
+// lucide-react importiga QrCode qo'shing
+import { DatePicker } from "@/components/ui/DatePicker";
+import { PublicApplyLinkModal } from "@/components/leads/PublicApplyLinkModal";
 
 import { academicsApi } from "@/api/academics.api";
 import { leadsApi } from "@/api/leads.api";
@@ -427,6 +431,7 @@ export function LeadsPage() {
   const [branchId, setBranchId] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
 
   // Convert modal
   const [convertingLead, setConvertingLead] = useState<Lead | null>(null);
@@ -570,7 +575,6 @@ export function LeadsPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      {/* Header */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
@@ -594,7 +598,7 @@ export function LeadsPage() {
             />
           </div>
 
-          <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             {/* View Mode Toggle */}
             <div className="grid flex-1 grid-cols-2 rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-xs sm:inline-flex sm:flex-none">
               <button
@@ -624,14 +628,25 @@ export function LeadsPage() {
             </div>
 
             {canEdit && (
-              <Button
-                onClick={openCreateModal}
-                size="sm"
-                className="h-9 shrink-0 justify-center whitespace-nowrap px-3.5"
-              >
-                <Plus className="h-4 w-4 shrink-0" />
-                {c.addLeadBtn}
-              </Button>
+              <>
+                <Button
+                  variant="secondary"
+                  onClick={() => setQrModalOpen(true)}
+                  size="sm"
+                  className="h-9 shrink-0 justify-center whitespace-nowrap px-3"
+                >
+                  <QrCode className="text-theme h-4 w-4 shrink-0" />
+                  Ariza havolasi
+                </Button>
+                <Button
+                  onClick={openCreateModal}
+                  size="sm"
+                  className="h-9 shrink-0 justify-center whitespace-nowrap px-3.5"
+                >
+                  <Plus className="h-4 w-4 shrink-0" />
+                  {c.addLeadBtn}
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -1214,13 +1229,17 @@ export function LeadsPage() {
               value={convertDiscount}
               onChange={(e) => setConvertDiscount(e.target.value)}
             />
-            <Input
-              id="convert-start-date"
-              type="date"
-              label={c.startDateLabel}
-              value={convertStartDate}
-              onChange={(e) => setConvertStartDate(e.target.value)}
-            />
+            <div className="space-y-1.5">
+              <label className="block text-[13px] font-semibold text-slate-700">
+                {c.startDateLabel}
+              </label>
+              <DatePicker
+                value={convertStartDate}
+                onChange={setConvertStartDate}
+                align="right"
+                className="w-full"
+              />
+            </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button
@@ -1251,6 +1270,12 @@ export function LeadsPage() {
           )}
         />
       )}
+
+      {/* Public Lead Form & QR Modal */}
+      <PublicApplyLinkModal
+        open={qrModalOpen}
+        onClose={() => setQrModalOpen(false)}
+      />
     </div>
   );
 }
