@@ -58,6 +58,8 @@ interface SalariesCopy {
   statusDraft: string;
   statusPaid: string;
   payBtn: string;
+  payModalTitle: string;
+  payConfirmBtn: string;
   payConfirm: string;
   editRateBtn: string;
   notConfigured: string;
@@ -101,6 +103,8 @@ const COPY: Record<Lang, SalariesCopy> = {
     statusDraft: "Kutilmoqda",
     statusPaid: "To'langan",
     payBtn: "To'landi",
+    payModalTitle: "To'lovni tasdiqlash",
+    payConfirmBtn: "Tasdiqlash",
     payConfirm:
       "Maosh to'langan deb belgilansinmi? Xarajatlar bo'limiga avtomatik yoziladi.",
     editRateBtn: "Stavka",
@@ -152,6 +156,8 @@ const COPY: Record<Lang, SalariesCopy> = {
     statusDraft: "Ожидает",
     statusPaid: "Выплачено",
     payBtn: "Выплачено",
+    payModalTitle: "Подтвердить выплату",
+    payConfirmBtn: "Подтвердить",
     payConfirm:
       "Отметить как выплаченное? Сумма автоматически добавится в расходы.",
     editRateBtn: "Ставка",
@@ -203,6 +209,8 @@ const COPY: Record<Lang, SalariesCopy> = {
     statusDraft: "Pending",
     statusPaid: "Paid",
     payBtn: "Mark paid",
+    payModalTitle: "Confirm payout",
+    payConfirmBtn: "Confirm",
     payConfirm: "Mark this salary as paid? It will be logged under Expenses.",
     editRateBtn: "Set rate",
     notConfigured: "Not set",
@@ -266,6 +274,10 @@ export function SalariesPage() {
   const [rate, setRate] = useState("40");
   const [savingRate, setSavingRate] = useState(false);
 
+  // Pay confirmation modal
+  const [payTarget, setPayTarget] = useState<TeacherPayroll | null>(null);
+  const [paying, setPaying] = useState(false);
+
   const formatMoney = useCallback(
     (value: string | number): string =>
       `${Number(value || 0).toLocaleString(c.locale)} ${c.currency}`,
@@ -320,14 +332,18 @@ export function SalariesPage() {
     }
   };
 
-  const handlePay = async (payrollId: string) => {
-    if (!window.confirm(c.payConfirm)) return;
+  const handleConfirmPay = async () => {
+    if (!payTarget) return;
+    setPaying(true);
     try {
-      await salaryApi.markPaid(payrollId);
+      await salaryApi.markPaid(payTarget.id);
       toast.success(c.paySuccess);
+      setPayTarget(null);
       await loadAll();
     } catch (err) {
       toast.error(extractErr(err, c.payError));
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -518,7 +534,7 @@ export function SalariesPage() {
                             <Button
                               size="sm"
                               variant="secondary"
-                              onClick={() => void handlePay(p.id)}
+                              onClick={() => setPayTarget(p)}
                             >
                               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                               {c.payBtn}
@@ -634,6 +650,52 @@ export function SalariesPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Pay Confirmation Modal */}
+      <Modal
+        open={payTarget !== null}
+        onClose={() => {
+          if (!paying) setPayTarget(null);
+        }}
+        title={c.payModalTitle}
+        description={payTarget ? c.modalDesc(payTarget.teacher_name) : ""}
+      >
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              {payTarget && (
+                <p className="text-lg font-extrabold tabular-nums text-slate-900">
+                  {formatMoney(payTarget.amount)}
+                </p>
+              )}
+              <p className="text-sm leading-relaxed text-slate-600">
+                {c.payConfirm}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={paying}
+              onClick={() => setPayTarget(null)}
+            >
+              {t.common.cancel}
+            </Button>
+            <Button
+              type="button"
+              isLoading={paying}
+              onClick={() => void handleConfirmPay()}
+            >
+              {c.payConfirmBtn}
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
