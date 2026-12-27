@@ -38,6 +38,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Enrollment, Group } from "@/types/academics";
+import { DatePicker } from "@/components/ui/DatePicker";
 import {
   PAYMENT_METHOD_LABELS,
   type Charge,
@@ -1031,23 +1032,22 @@ export function FinancePage() {
               ]}
             />
 
-            <input
-              type="date"
+            <DatePicker
               value={payDateFrom}
-              onChange={(e) => {
-                setPayDateFrom(e.target.value);
+              onChange={(val) => {
+                setPayDateFrom(val);
                 setPaymentsPage(1);
               }}
-              className="h-10 rounded-xl border border-slate-200/90 bg-white px-2.5 text-sm text-slate-700 shadow-xs outline-none focus:border-blue-500"
+              className="w-full sm:w-auto"
             />
-            <input
-              type="date"
+            <DatePicker
               value={payDateTo}
-              onChange={(e) => {
-                setPayDateTo(e.target.value);
+              onChange={(val) => {
+                setPayDateTo(val);
                 setPaymentsPage(1);
               }}
-              className="h-10 rounded-xl border border-slate-200/90 bg-white px-2.5 text-sm text-slate-700 shadow-xs outline-none focus:border-blue-500"
+              align="right"
+              className="w-full sm:w-auto"
             />
 
             {hasPayFilters && (

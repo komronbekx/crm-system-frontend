@@ -6,8 +6,10 @@ import { apiClient } from "@/api/client";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
@@ -47,6 +49,8 @@ interface ExpensesCopy {
   fillRequiredError: string;
   createdSuccess: string;
   saveError: string;
+  deleteModalTitle: string;
+  deleteConfirmBtn: string;
   deleteConfirm: string;
   deletedSuccess: string;
   deleteError: string;
@@ -86,6 +90,8 @@ const COPY: Record<Lang, ExpensesCopy> = {
     fillRequiredError: "Barcha majburiy maydonlarni to'ldiring.",
     createdSuccess: "Xarajat qo'shildi!",
     saveError: "Xarajatni saqlashda xatolik yuz berdi.",
+    deleteModalTitle: "Xarajatni o'chirish",
+    deleteConfirmBtn: "O'chirish",
     deleteConfirm: "Ushbu xarajatni o'chirmoqchimisiz?",
     deletedSuccess: "Xarajat o'chirildi!",
     deleteError: "Xarajatni o'chirishda xatolik.",
@@ -129,6 +135,8 @@ const COPY: Record<Lang, ExpensesCopy> = {
     fillRequiredError: "Заполните все обязательные поля.",
     createdSuccess: "Расход добавлен!",
     saveError: "Ошибка при сохранении расхода.",
+    deleteModalTitle: "Удаление расхода",
+    deleteConfirmBtn: "Удалить",
     deleteConfirm: "Вы хотите удалить этот расход?",
     deletedSuccess: "Расход удалён!",
     deleteError: "Ошибка при удалении расхода.",
@@ -172,6 +180,8 @@ const COPY: Record<Lang, ExpensesCopy> = {
     fillRequiredError: "Please fill in all required fields.",
     createdSuccess: "Expense added!",
     saveError: "Failed to save expense.",
+    deleteModalTitle: "Delete expense",
+    deleteConfirmBtn: "Delete",
     deleteConfirm: "Are you sure you want to delete this expense?",
     deletedSuccess: "Expense deleted!",
     deleteError: "Failed to delete expense.",
@@ -242,6 +252,9 @@ export function ExpensesTab() {
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const [deleteTarget, setDeleteTarget] = useState<ExpenseItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const formatMoney = useCallback(
     (value: string | number): string => {
       const num = Number(value || 0);
@@ -311,14 +324,18 @@ export function ExpensesTab() {
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm(c.deleteConfirm)) return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await apiClient.delete(`/expenses/${id}/`);
+      await apiClient.delete(`/expenses/${deleteTarget.id}/`);
       toast.success(c.deletedSuccess);
+      setDeleteTarget(null);
       await loadData();
     } catch {
       toast.error(c.deleteError);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -478,7 +495,7 @@ export function ExpensesTab() {
                     <td className="px-6 py-4 text-right">
                       <button
                         type="button"
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => setDeleteTarget(item)}
                         className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                         title={c.deleteTitle}
                       >
@@ -509,22 +526,20 @@ export function ExpensesTab() {
             required
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-slate-700">
                 {c.categoryLabel}
               </label>
-              <select
+              <Select
                 value={category}
-                onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600"
-              >
-                {CATEGORY_KEYS.map((key) => (
-                  <option key={key} value={key}>
-                    {c.categories[key]}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setCategory(val as ExpenseCategory)}
+                className="w-full"
+                options={CATEGORY_KEYS.map((key) => ({
+                  value: key,
+                  label: c.categories[key],
+                }))}
+              />
             </div>
 
             <Input
@@ -540,33 +555,35 @@ export function ExpensesTab() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              id="expense-date"
-              label={c.dateLabel}
-              type="date"
-              value={expenseDate}
-              onChange={(e) => setExpenseDate(e.target.value)}
-              required
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-slate-700">
+                {c.dateLabel}
+              </label>
+              <DatePicker
+                value={expenseDate}
+                onChange={setExpenseDate}
+                className="w-full"
+              />
+            </div>
 
             {isDirector && (
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-slate-700">
                   {c.branchLabel}
                 </label>
-                <select
+                <Select
                   value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-600"
-                >
-                  <option value="">{c.generalAllBranches}</option>
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setBranchId}
+                  className="w-full"
+                  options={[
+                    { value: "", label: c.generalAllBranches },
+                    ...branches.map((b) => ({
+                      value: b.id,
+                      label: b.name,
+                    })),
+                  ]}
+                />
               </div>
             )}
           </div>
@@ -592,6 +609,52 @@ export function ExpensesTab() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}
+        title={c.deleteModalTitle}
+        description={deleteTarget?.title ?? ""}
+      >
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              {deleteTarget && (
+                <p className="text-lg font-extrabold tabular-nums text-rose-600">
+                  {formatMoney(deleteTarget.amount)}
+                </p>
+              )}
+              <p className="text-sm leading-relaxed text-slate-600">
+                {c.deleteConfirm}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              {t.common.cancel}
+            </Button>
+            <Button
+              type="button"
+              isLoading={deleting}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {c.deleteConfirmBtn}
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
