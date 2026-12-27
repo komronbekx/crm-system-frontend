@@ -7,6 +7,7 @@ import { notificationsApi } from "@/api/notifications.api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type {
   NotificationTarget,
@@ -328,52 +329,43 @@ export function SendNotificationModal({
 
         {target === "student" && (
           <div className="space-y-1.5">
-            <label
-              htmlFor="notif-student"
-              className="block text-sm font-medium text-slate-700"
-            >
+            <label className="block text-sm font-medium text-slate-700">
               {c.studentLabel}
             </label>
-            <select
-              id="notif-student"
+            <Select
               value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
-              required
-            >
-              <option value="">{c.studentPlaceholder}</option>
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.full_name}
-                  {s.phone_number ? ` (${s.phone_number})` : ""}
-                </option>
-              ))}
-            </select>
+              onChange={setStudentId}
+              placeholder={c.studentPlaceholder}
+              className="w-full"
+              options={[
+                { value: "", label: c.studentPlaceholder },
+                ...students.map((s) => ({
+                  value: s.id,
+                  label: `${s.full_name}${s.phone_number ? ` (${s.phone_number})` : ""}`,
+                })),
+              ]}
+            />
           </div>
         )}
 
         {target === "group" && (
           <div className="space-y-1.5">
-            <label
-              htmlFor="notif-group"
-              className="block text-sm font-medium text-slate-700"
-            >
+            <label className="block text-sm font-medium text-slate-700">
               {c.groupLabel}
             </label>
-            <select
-              id="notif-group"
+            <Select
               value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-blue-600"
-              required
-            >
-              <option value="">{c.groupPlaceholder}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={setGroupId}
+              placeholder={c.groupPlaceholder}
+              className="w-full"
+              options={[
+                { value: "", label: c.groupPlaceholder },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: g.title,
+                })),
+              ]}
+            />
           </div>
         )}
 

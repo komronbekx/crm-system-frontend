@@ -31,12 +31,13 @@ import { BulkLessonModal } from "@/components/attendance/BulkLessonModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Lang } from "@/i18n/translations";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { TimePicker } from "@/components/ui/TimePicker";
 import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
 
@@ -1228,32 +1229,40 @@ export function AttendancePage() {
               ]}
             />
           </div>
-          <Input
-            id="lesson-date"
-            label={copy.dateLabel}
-            type="date"
-            value={lessonDate}
-            onChange={(e) => setLessonDate(e.target.value)}
-            required
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              id="lesson-start"
-              label={copy.startTimeLabel}
-              type="time"
-              value={startTime}
-              onChange={(e) => setStartTime(e.target.value)}
-              required
-            />
-            <Input
-              id="lesson-end"
-              label={copy.endTimeLabel}
-              type="time"
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              required
+          <div className="space-y-1.5">
+            <label className="block text-[13px] font-semibold text-slate-700">
+              {copy.dateLabel}
+            </label>
+            <DatePicker
+              value={lessonDate}
+              onChange={setLessonDate}
+              className="w-full"
             />
           </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="block text-[13px] font-semibold text-slate-700">
+                {copy.startTimeLabel}
+              </label>
+              <TimePicker
+                value={startTime}
+                onChange={setStartTime}
+                className="w-full"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] font-semibold text-slate-700">
+                {copy.endTimeLabel}
+              </label>
+              <TimePicker
+                value={endTime}
+                onChange={setEndTime}
+                align="right"
+                className="w-full"
+              />
+            </div>
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"

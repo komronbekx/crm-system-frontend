@@ -5,8 +5,10 @@ import { toast } from "sonner";
 
 import { apiClient } from "@/api/client";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
+import { TimePicker } from "@/components/ui/TimePicker";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Group } from "@/types/academics";
 
@@ -207,47 +209,46 @@ export function BulkLessonModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label
-            htmlFor="bulk-group"
-            className="block text-sm font-medium text-slate-700"
-          >
+          <label className="block text-sm font-medium text-slate-700">
             {c.groupLabel}
           </label>
-          <select
-            id="bulk-group"
+          <Select
             value={groupId}
-            onChange={(e) => setGroupId(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600"
-            required
-          >
-            <option value="">{c.selectGroup}</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.title} ({g.course_title})
-              </option>
-            ))}
-          </select>
+            onChange={setGroupId}
+            placeholder={c.selectGroup}
+            className="w-full"
+            options={[
+              { value: "", label: c.selectGroup },
+              ...groups.map((g) => ({
+                value: g.id,
+                label: `${g.title} (${g.course_title})`,
+              })),
+            ]}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Input
-            id="bulk-start-date"
-            label={c.startDateLabel}
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="font-num"
-            required
-          />
-          <Input
-            id="bulk-end-date"
-            label={c.endDateLabel}
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="font-num"
-            required
-          />
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              {c.startDateLabel}
+            </label>
+            <DatePicker
+              value={startDate}
+              onChange={setStartDate}
+              className="w-full"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              {c.endDateLabel}
+            </label>
+            <DatePicker
+              value={endDate}
+              onChange={setEndDate}
+              align="right"
+              className="w-full"
+            />
+          </div>
         </div>
 
         <div className="space-y-2.5">
@@ -291,7 +292,7 @@ export function BulkLessonModal({
                   onClick={() => toggleDay(value)}
                   className={`h-9 rounded-xl border text-xs font-semibold transition-all ${
                     active
-                      ? "border-transparent bg-theme-gradient text-white shadow-theme"
+                      ? "bg-theme-gradient shadow-theme border-transparent text-white"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -303,24 +304,27 @@ export function BulkLessonModal({
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Input
-            id="bulk-start-time"
-            label={c.startTimeLabel}
-            type="time"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-            className="font-num"
-            required
-          />
-          <Input
-            id="bulk-end-time"
-            label={c.endTimeLabel}
-            type="time"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-            className="font-num"
-            required
-          />
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              {c.startTimeLabel}
+            </label>
+            <TimePicker
+              value={startTime}
+              onChange={setStartTime}
+              className="w-full"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-slate-700">
+              {c.endTimeLabel}
+            </label>
+            <TimePicker
+              value={endTime}
+              onChange={setEndTime}
+              align="right"
+              className="w-full"
+            />
+          </div>
         </div>
 
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
