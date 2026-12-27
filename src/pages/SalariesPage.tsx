@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { MonthPicker } from "@/components/ui/MonthPicker";
 import { Select } from "@/components/ui/Select";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
@@ -366,17 +367,17 @@ export function SalariesPage() {
           <p className="mt-1 text-sm text-slate-500">{c.subtitle}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <input
-            type="month"
+        <div className="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:items-center">
+          <MonthPicker
             value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="h-10 rounded-xl border border-slate-200/90 bg-white px-3 text-sm text-slate-900 shadow-xs outline-none focus:border-blue-500"
+            onChange={setMonth}
+            className="w-full sm:w-48"
           />
           {canManage && (
             <Button
               onClick={() => void handleCalculate()}
               isLoading={calculating}
+              className="w-full justify-center sm:w-auto"
             >
               <Calculator className="h-4 w-4" />
               {c.calculateBtn}
@@ -411,30 +412,30 @@ export function SalariesPage() {
 
       {/* Tabs */}
       {canManage && (
-        <div className="inline-flex rounded-2xl border border-slate-200/80 bg-white p-1 shadow-xs">
+        <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-xs sm:inline-flex sm:w-auto">
           <button
             type="button"
             onClick={() => setTab("payrolls")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
               tab === "payrolls"
                 ? "bg-theme-gradient text-white shadow-theme"
                 : "text-slate-600 hover:bg-slate-100/80"
             }`}
           >
-            <Wallet className="h-4 w-4" />
-            {c.tabPayrolls}
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="truncate">{c.tabPayrolls}</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
               tab === "settings"
                 ? "bg-theme-gradient text-white shadow-theme"
                 : "text-slate-600 hover:bg-slate-100/80"
             }`}
           >
-            <SlidersHorizontal className="h-4 w-4" />
-            {c.tabSettings}
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
+            <span className="truncate">{c.tabSettings}</span>
           </button>
         </div>
       )}
@@ -459,37 +460,51 @@ export function SalariesPage() {
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">{c.colTeacher}</th>
-                    <th className="px-6 py-3.5">{c.colType}</th>
-                    <th className="px-6 py-3.5">{c.colLessons}</th>
-                    <th className="px-6 py-3.5">{c.colPayments}</th>
-                    <th className="px-6 py-3.5">{c.colAmount}</th>
-                    <th className="px-6 py-3.5">{c.colStatus}</th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colTeacher}
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colType}
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colLessons}
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colPayments}
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colAmount}
+                    </th>
+                    <th className="whitespace-nowrap px-6 py-3.5">
+                      {c.colStatus}
+                    </th>
                     {canManage && (
-                      <th className="px-6 py-3.5 text-right">{c.colAction}</th>
+                      <th className="whitespace-nowrap px-6 py-3.5 text-right">
+                        {c.colAction}
+                      </th>
                     )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {payrolls.map((p) => (
                     <tr key={p.id} className="hover:bg-slate-50/70">
-                      <td className="px-6 py-4 font-semibold text-slate-900">
+                      <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
                         {p.teacher_name}
                       </td>
-                      <td className="px-6 py-4 text-slate-600">
+                      <td className="whitespace-nowrap px-6 py-4 text-slate-600">
                         {c.types[p.salary_type]} (
                         {formatRate(p.salary_type, p.rate)})
                       </td>
-                      <td className="px-6 py-4 tabular-nums text-slate-700">
+                      <td className="whitespace-nowrap px-6 py-4 tabular-nums text-slate-700">
                         {p.lessons_count}
                       </td>
-                      <td className="px-6 py-4 tabular-nums text-slate-700">
+                      <td className="whitespace-nowrap px-6 py-4 tabular-nums text-slate-700">
                         {formatMoney(p.payments_sum)}
                       </td>
-                      <td className="px-6 py-4 font-bold tabular-nums text-slate-900">
+                      <td className="whitespace-nowrap px-6 py-4 font-bold tabular-nums text-slate-900">
                         {formatMoney(p.amount)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="whitespace-nowrap px-6 py-4">
                         <Badge
                           variant={p.status === "paid" ? "success" : "warning"}
                           dot
@@ -498,7 +513,7 @@ export function SalariesPage() {
                         </Badge>
                       </td>
                       {canManage && (
-                        <td className="px-6 py-4 text-right">
+                        <td className="whitespace-nowrap px-6 py-4 text-right">
                           {p.status === "draft" && (
                             <Button
                               size="sm"
@@ -524,29 +539,33 @@ export function SalariesPage() {
             <table className="w-full min-w-[600px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-6 py-3.5">{c.colTeacher}</th>
-                  <th className="px-6 py-3.5">{c.colType}</th>
-                  <th className="px-6 py-3.5">{c.colRate}</th>
-                  <th className="px-6 py-3.5 text-right">{c.colAction}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5">
+                    {c.colTeacher}
+                  </th>
+                  <th className="whitespace-nowrap px-6 py-3.5">{c.colType}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5">{c.colRate}</th>
+                  <th className="whitespace-nowrap px-6 py-3.5 text-right">
+                    {c.colAction}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {settings.map((item) => (
                   <tr key={item.teacher_id} className="hover:bg-slate-50/70">
-                    <td className="px-6 py-4 font-semibold text-slate-900">
+                    <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
                       {item.teacher_name}
                     </td>
-                    <td className="px-6 py-4 text-slate-600">
+                    <td className="whitespace-nowrap px-6 py-4 text-slate-600">
                       {item.salary_type
                         ? c.types[item.salary_type]
                         : c.notConfigured}
                     </td>
-                    <td className="px-6 py-4 font-semibold tabular-nums text-slate-900">
+                    <td className="whitespace-nowrap px-6 py-4 font-semibold tabular-nums text-slate-900">
                       {item.salary_type && item.rate
                         ? formatRate(item.salary_type, item.rate)
                         : "—"}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="whitespace-nowrap px-6 py-4 text-right">
                       <Button
                         size="sm"
                         variant="secondary"
