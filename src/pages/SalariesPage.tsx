@@ -78,11 +78,11 @@ const COPY: Record<Lang, SalariesCopy> = {
   uz: {
     title: "O'qituvchilar maoshi",
     subtitle:
-      "oylik vedomost, stavkalar va xarajatlar bilan avtomatik bog'lash",
+      "Oylik vedomost, stavkalar va xarajatlar bilan avtomatik bog'lash",
     currency: "so'm",
     locale: "uz-UZ",
     calculateBtn: "Maosh hisoblash",
-    tabPayrolls: "Vedomost",
+    tabPayrolls: "Oylik Vedomost",
     tabSettings: "Stavkalar",
     statTotal: "Jami maosh",
     statPaid: "To'langan",
@@ -122,14 +122,14 @@ const COPY: Record<Lang, SalariesCopy> = {
     saveSuccess: "Stavka saqlandi!",
     saveError: "Stavkani saqlashda xatolik.",
     types: {
-      percentage: "Foizli (%)",
+      percentage: "Foizli",
       per_lesson: "Dars boshiga",
       fixed: "Qat'iy oylik",
     },
   },
   ru: {
     title: "Зарплата преподавателей",
-    subtitle: "ежемесячная ведомость, ставки и автозапись в расходы",
+    subtitle: "Ежемесячная ведомость, ставки и автозапись в расходы",
     currency: "сум",
     locale: "ru-RU",
     calculateBtn: "Рассчитать",
@@ -173,14 +173,14 @@ const COPY: Record<Lang, SalariesCopy> = {
     saveSuccess: "Ставка сохранена!",
     saveError: "Ошибка при сохранении ставки.",
     types: {
-      percentage: "Процент (%)",
+      percentage: "Процент",
       per_lesson: "За урок",
       fixed: "Фиксированная",
     },
   },
   en: {
     title: "Teacher salaries",
-    subtitle: "monthly payroll, rates, and automatic expense logging",
+    subtitle: "Monthly payroll, rates, and automatic expense logging",
     currency: "UZS",
     locale: "en-US",
     calculateBtn: "Calculate",
@@ -223,7 +223,7 @@ const COPY: Record<Lang, SalariesCopy> = {
     saveSuccess: "Rate saved!",
     saveError: "Failed to save rate.",
     types: {
-      percentage: "Percentage (%)",
+      percentage: "Percentage",
       per_lesson: "Per lesson",
       fixed: "Fixed monthly",
     },
