@@ -12,19 +12,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    "bg-theme-gradient text-white shadow-theme hover:brightness-110 focus-visible:ring-theme",
+    "bg-neutral-950 text-white shadow-[0_6px_18px_-6px_rgba(13,15,20,0.5)] hover:bg-neutral-800 focus-visible:ring-neutral-950/20 dark:bg-white dark:text-neutral-950 dark:shadow-[0_6px_18px_-6px_rgba(255,255,255,0.28)] dark:hover:bg-slate-100",
   secondary:
-    "border border-slate-200/90 bg-white text-slate-700 shadow-xs hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:ring-slate-400/30",
+    "border border-white/85 bg-white/75 text-slate-800 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md hover:bg-white hover:text-slate-950 focus-visible:ring-slate-400/25 dark:border-white/12 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:bg-white/[0.12]",
   ghost:
-    "text-slate-600 hover:bg-slate-100/90 hover:text-slate-900 focus-visible:ring-slate-400/30",
+    "text-slate-600 hover:bg-white/70 hover:text-slate-950 focus-visible:ring-slate-400/20 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white",
   danger:
-    "bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-sm shadow-rose-600/20 hover:from-rose-700 hover:to-red-700 hover:shadow-md hover:shadow-rose-600/25 focus-visible:ring-rose-500/40",
+    "bg-rose-600 text-white shadow-[0_6px_16px_-6px_rgba(225,29,72,0.45)] hover:bg-rose-700 focus-visible:ring-rose-500/35",
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 text-[13.5px]",
-  lg: "h-11 px-5 text-sm",
+  sm: "h-8 px-3.5 text-xs",
+  md: "h-10 px-4.5 text-[13.5px]",
+  lg: "h-11 px-6 text-sm",
 };
 
 export function Button({
@@ -39,7 +39,7 @@ export function Button({
   return (
     <button
       disabled={disabled || isLoading}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-4 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}

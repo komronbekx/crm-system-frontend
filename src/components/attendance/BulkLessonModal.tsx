@@ -209,7 +209,7 @@ export function BulkLessonModal({
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.groupLabel}
           </label>
           <Select
@@ -229,7 +229,7 @@ export function BulkLessonModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.startDateLabel}
             </label>
             <DatePicker
@@ -239,7 +239,7 @@ export function BulkLessonModal({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.endDateLabel}
             </label>
             <DatePicker
@@ -253,17 +253,17 @@ export function BulkLessonModal({
 
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.weekdaysLabel}
             </label>
             <div className="flex gap-1.5">
               <button
                 type="button"
                 onClick={() => setWeekdays([0, 2, 4])}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-all duration-150 ${
                   isOddPreset
-                    ? "bg-theme-soft text-theme"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
+                    : "bg-slate-900/[0.06] text-slate-600 hover:bg-slate-900/[0.11] dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
                 }`}
               >
                 {c.oddPreset}
@@ -271,10 +271,10 @@ export function BulkLessonModal({
               <button
                 type="button"
                 onClick={() => setWeekdays([1, 3, 5])}
-                className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                className={`cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-all duration-150 ${
                   isEvenPreset
-                    ? "bg-theme-soft text-theme"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
+                    : "bg-slate-900/[0.06] text-slate-600 hover:bg-slate-900/[0.11] dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
                 }`}
               >
                 {c.evenPreset}
@@ -290,10 +290,10 @@ export function BulkLessonModal({
                   key={value}
                   type="button"
                   onClick={() => toggleDay(value)}
-                  className={`h-9 rounded-xl border text-xs font-semibold transition-all ${
+                  className={`h-9 cursor-pointer rounded-full text-xs font-semibold transition-all duration-150 ${
                     active
-                      ? "bg-theme-gradient shadow-theme border-transparent text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                      ? "bg-slate-900 text-white shadow-[0_6px_14px_-4px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                      : "bg-slate-900/[0.05] text-slate-600 ring-1 ring-inset ring-slate-900/[0.06] hover:bg-slate-900/[0.1] dark:bg-white/[0.06] dark:text-slate-300 dark:ring-white/10 dark:hover:bg-white/[0.12]"
                   }`}
                 >
                   {label}
@@ -305,7 +305,7 @@ export function BulkLessonModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.startTimeLabel}
             </label>
             <TimePicker
@@ -315,7 +315,7 @@ export function BulkLessonModal({
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.endTimeLabel}
             </label>
             <TimePicker
@@ -327,7 +327,7 @@ export function BulkLessonModal({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
           <Button type="button" variant="secondary" onClick={onClose}>
             {t.common.cancel}
           </Button>

@@ -102,61 +102,65 @@ export function PublicApplyPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md space-y-5">
+    <div className="app-canvas relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+      {/* Subtle ambient glows */}
+      <div className="bg-theme-gradient pointer-events-none fixed -left-32 -top-32 h-96 w-96 rounded-full opacity-12 blur-[110px]" />
+      <div className="bg-theme-gradient pointer-events-none fixed -bottom-32 -right-32 h-96 w-96 rounded-full opacity-12 blur-[110px]" />
+
+      <div className="page-fade-in relative z-10 w-full max-w-md space-y-5">
         {loading ? (
-          <Card className="space-y-4 p-6">
-            <div className="mx-auto h-12 w-12 animate-pulse rounded-2xl bg-slate-100" />
-            <div className="mx-auto h-6 w-48 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-10 animate-pulse rounded-xl bg-slate-100" />
-            <div className="h-10 animate-pulse rounded-xl bg-slate-100" />
+          <Card className="glass-card space-y-4 rounded-[28px] p-6 sm:p-7">
+            <div className="mx-auto h-14 w-14 animate-pulse rounded-full bg-slate-200/80 dark:bg-white/[0.08]" />
+            <div className="mx-auto h-6 w-48 animate-pulse rounded-full bg-slate-200/80 dark:bg-white/[0.08]" />
+            <div className="h-11 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]" />
+            <div className="h-11 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]" />
           </Card>
         ) : notFound || !info ? (
-          <Card className="p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600">
+          <Card className="glass-card rounded-[28px] p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-500/12 text-rose-600 ring-1 ring-rose-500/20 dark:bg-rose-500/20 dark:text-rose-400">
               <GraduationCap className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-xl font-extrabold text-slate-900">
+            <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Havola topilmadi
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
               Ushbu ro'yxatdan o'tish havolasi eskirgan yoki o'quv markazi
               vaqtincha nofaol.
             </p>
           </Card>
         ) : submitted ? (
-          <Card className="p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+          <Card className="glass-card rounded-[28px] p-8 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h1 className="mt-4 text-xl font-extrabold text-slate-900">
+            <h1 className="mt-4 text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Arizangiz qabul qilindi!
             </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              <b>{info.center_name}</b> administratorlari tez orada siz bilan
-              bog'lanishadi.
+            <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+              <b className="font-semibold text-slate-800 dark:text-slate-200">
+                {info.center_name}
+              </b>{" "}
+              administratorlari tez orada siz bilan bog'lanishadi.
             </p>
             <Button
               type="button"
               variant="secondary"
-              className="mt-6 w-full justify-center"
+              className="mt-6 w-full justify-center rounded-full"
               onClick={resetForm}
             >
               Yana ariza qoldirish
             </Button>
           </Card>
         ) : (
-          <Card className="relative overflow-hidden p-6 sm:p-7">
-            <div className="bg-theme-gradient absolute inset-x-0 top-0 h-[3px]" />
-
+          <Card className="glass-card rounded-[28px] p-6 sm:p-8">
             <div className="mb-6 text-center">
-              <div className="bg-theme-gradient-br shadow-theme mx-auto flex h-12 w-12 items-center justify-center rounded-2xl text-white">
-                <GraduationCap className="h-6 w-6" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg shadow-slate-900/15 dark:bg-white dark:text-slate-950 dark:shadow-black/30">
+                <GraduationCap className="h-6.5 w-6.5" />
               </div>
-              <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
+              <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                 {info.center_name}
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                 Kursga yozilish uchun ma'lumotlaringizni qoldiring
               </p>
             </div>
@@ -178,12 +182,13 @@ export function PublicApplyPage() {
                 placeholder="+998 90 123 45 67"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                className="tabular-nums"
                 required
               />
 
               {info.branches.length > 1 && (
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-semibold text-slate-700">
+                  <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                     Filial
                   </label>
                   <Select
@@ -204,7 +209,7 @@ export function PublicApplyPage() {
 
               {info.courses.length > 0 && (
                 <div className="space-y-1.5">
-                  <label className="block text-[13px] font-semibold text-slate-700">
+                  <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                     Qiziqqan kurs
                   </label>
                   <Select
@@ -226,7 +231,7 @@ export function PublicApplyPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="apply-note"
-                  className="block text-[13px] font-semibold text-slate-700"
+                  className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300"
                 >
                   Izoh (ixtiyoriy)
                 </label>
@@ -236,14 +241,14 @@ export function PublicApplyPage() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Masalan: Kechki guruhda o'qimoqchiman"
-                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
+                  className="w-full resize-none rounded-2xl border border-slate-200/80 bg-white/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-900/10 dark:border-white/[0.1] dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/25 dark:focus:ring-white/10"
                 />
               </div>
 
               <Button
                 type="submit"
                 isLoading={submitting}
-                className="w-full justify-center"
+                className="mt-1 w-full justify-center rounded-full"
               >
                 <Send className="h-4 w-4" />
                 Ariza qoldirish
@@ -252,7 +257,7 @@ export function PublicApplyPage() {
           </Card>
         )}
 
-        <p className="text-center text-xs font-medium text-slate-400">
+        <p className="text-center text-xs font-medium text-slate-400 dark:text-slate-500">
           Powered by Edulo
         </p>
       </div>

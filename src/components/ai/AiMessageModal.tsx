@@ -139,17 +139,19 @@ export function AiMessageModal({
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-slate-600">{copy.toneLabel}</p>
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+          <p className="text-[13px] font-semibold text-slate-700 dark:text-slate-200">
+            {copy.toneLabel}
+          </p>
+          <div className="grid grid-cols-3 gap-1 rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
             {TONE_KEYS.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setTone(key)}
-                className={`cursor-pointer rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                className={`cursor-pointer rounded-full py-1.5 text-xs font-semibold transition-all duration-150 ${
                   tone === key
-                    ? "text-theme bg-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-slate-900 text-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 {copy.tones[key]}
@@ -168,12 +170,12 @@ export function AiMessageModal({
         </Button>
 
         {text && (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={5}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 p-3.5 text-sm leading-relaxed text-slate-800 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-100 dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
             />
             <div className="flex justify-end gap-2">
               <Button variant="secondary" size="sm" onClick={onClose}>

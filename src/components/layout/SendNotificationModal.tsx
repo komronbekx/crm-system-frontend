@@ -306,19 +306,19 @@ export function SendNotificationModal({
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.targetLabel}
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1 rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
             {targets.map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => setTarget(item.key)}
-                className={`h-9 cursor-pointer rounded-xl border text-xs font-semibold transition-all ${
+                className={`h-8.5 cursor-pointer rounded-full text-xs font-semibold transition-all duration-150 ${
                   target === item.key
-                    ? "bg-theme-gradient shadow-theme border-transparent text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "bg-slate-900 text-white shadow-[0_4px_14px_-4px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 {item.label}
@@ -329,7 +329,7 @@ export function SendNotificationModal({
 
         {target === "student" && (
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.studentLabel}
             </label>
             <Select
@@ -350,7 +350,7 @@ export function SendNotificationModal({
 
         {target === "group" && (
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.groupLabel}
             </label>
             <Select
@@ -370,7 +370,7 @@ export function SendNotificationModal({
         )}
 
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
             {c.templatesLabel}
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -383,7 +383,7 @@ export function SendNotificationModal({
                   c.tplAttendanceMsg,
                 )
               }
-              className="cursor-pointer rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+              className="cursor-pointer rounded-full bg-slate-900/[0.06] px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-900/[0.06] transition-colors hover:bg-slate-900/[0.11] dark:bg-white/[0.07] dark:text-slate-200 dark:ring-white/10 dark:hover:bg-white/[0.12]"
             >
               {c.tplAttendance}
             </button>
@@ -392,7 +392,7 @@ export function SendNotificationModal({
               onClick={() =>
                 applyTemplate("debt", c.tplDebtTitle, c.tplDebtMsg)
               }
-              className="cursor-pointer rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+              className="cursor-pointer rounded-full bg-rose-500/12 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-500/20 transition-colors hover:bg-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25 dark:hover:bg-rose-400/25"
             >
               {c.tplDebt}
             </button>
@@ -401,7 +401,7 @@ export function SendNotificationModal({
               onClick={() =>
                 applyTemplate("enrollment", c.tplPraiseTitle, c.tplPraiseMsg)
               }
-              className="cursor-pointer rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+              className="cursor-pointer rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-500/20 transition-colors hover:bg-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25 dark:hover:bg-emerald-400/25"
             >
               {c.tplPraise}
             </button>
@@ -410,7 +410,7 @@ export function SendNotificationModal({
               onClick={() =>
                 applyTemplate("system", c.tplNoticeTitle, c.tplNoticeMsg)
               }
-              className="cursor-pointer rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+              className="cursor-pointer rounded-full bg-sky-500/12 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-500/20 transition-colors hover:bg-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25 dark:hover:bg-sky-400/25"
             >
               {c.tplNotice}
             </button>
@@ -430,7 +430,7 @@ export function SendNotificationModal({
         <div className="space-y-1.5">
           <label
             htmlFor="notif-message"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200"
           >
             {c.messageLabel}
           </label>
@@ -441,12 +441,12 @@ export function SendNotificationModal({
             placeholder={c.messagePlaceholder}
             rows={4}
             maxLength={2000}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-blue-600"
+            className="w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 px-3.5 py-2.5 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 placeholder:text-slate-400 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-slate-500 dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
             required
           />
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+        <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
           <Button type="button" variant="secondary" onClick={onClose}>
             {t.common.cancel}
           </Button>

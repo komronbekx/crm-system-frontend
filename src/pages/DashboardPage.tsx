@@ -4,7 +4,6 @@ import {
   Banknote,
   BarChart3,
   Calendar,
-  Clock,
   CreditCard,
   GraduationCap,
   RotateCcw,
@@ -30,6 +29,7 @@ import {
   YAxis,
 } from "recharts";
 import { toast } from "sonner";
+import { LeaderboardCard } from "@/components/gamification/LeaderboardCard";
 
 import { reportsApi } from "@/api/reports.api";
 import { AiInsightsCard } from "@/components/ai/AiInsightsCard";
@@ -43,8 +43,6 @@ import type { DashboardAnalytics } from "@/types/dashboardAnalytics";
 import type { DashboardReport, GroupReportItem } from "@/types/reports";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { formatUZS } from "@/utils/format";
-
-const REVENUE_COLORS = ["#2563eb", "#06b6d4"];
 
 type FunnelKey = "new" | "contacted" | "trial" | "enrolled" | "lost";
 
@@ -116,7 +114,7 @@ const COPY: Record<
     cardShort: "Karta",
     totalShort: "Jami",
     totalDebt: "Jami qarzdorlik",
-    debtorEnrollments: (n) => `${n} ta qarzdor yozilish`,
+    debtorEnrollments: (n) => `${n} ta qarzdor`,
     activeStudents: "Faol o'quvchilar",
     totalRegistered: (n) => `Jami ro'yxatda: ${n} ta`,
     groupsCount: "Guruhlar soni",
@@ -259,9 +257,9 @@ function RevenueTooltip({ active, label, payload }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="min-w-[175px] rounded-xl border border-slate-200/90 bg-white/95 p-3 shadow-xl shadow-slate-900/10 backdrop-blur-md">
+    <div className="min-w-[180px] rounded-2xl border border-white/10 bg-slate-900/95 p-3.5 text-white shadow-[0_18px_42px_-12px_rgba(15,23,42,0.55)] backdrop-blur-xl dark:border-slate-900/10 dark:bg-white/95 dark:text-slate-950 dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.6)]">
       {label && (
-        <p className="mb-2 border-b border-slate-100 pb-1.5 text-xs font-bold text-slate-900">
+        <p className="mb-2 border-b border-white/10 pb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-white/60 dark:border-slate-900/10 dark:text-slate-500">
           {label}
         </p>
       )}
@@ -271,14 +269,14 @@ function RevenueTooltip({ active, label, payload }: CustomTooltipProps) {
             key={`${entry.name ?? "item"}-${idx}`}
             className="flex items-center justify-between gap-4 text-xs"
           >
-            <span className="flex items-center gap-1.5 text-slate-500">
+            <span className="flex items-center gap-2 text-white/75 dark:text-slate-600">
               <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color ?? "#2563eb" }}
+                className="h-2 w-2 rounded-full ring-2 ring-white/20 dark:ring-slate-900/15"
+                style={{ backgroundColor: entry.color ?? "#ffffff" }}
               />
               {entry.name}
             </span>
-            <span className="font-num font-semibold text-slate-900">
+            <span className="font-num font-bold text-white dark:text-slate-950">
               {formatUZS(Number(entry.value ?? 0))}
             </span>
           </div>
@@ -381,10 +379,10 @@ export function DashboardPage() {
       {/* Header & Date Filter */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
             {copy.pageTitle}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch
               ? `${activeBranch.name} — `
               : `${t.common.allBranches} — `}
@@ -392,8 +390,8 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-2 rounded-2xl border border-slate-200/80 bg-white p-2 shadow-xs sm:w-auto sm:flex-row sm:items-center sm:p-1.5">
-          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-400 sm:flex">
+        <div className="flex w-full flex-col gap-2 rounded-3xl border border-white/80 bg-white/70 p-2 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl sm:w-auto sm:flex-row sm:items-center sm:rounded-full sm:p-1.5 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none">
+          <div className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-500 sm:flex dark:bg-white/[0.08] dark:text-slate-400">
             <Calendar className="h-4 w-4" />
           </div>
           <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
@@ -422,232 +420,377 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {loading || !dashboard ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="overflow-hidden p-5">
-              <div className="h-3.5 w-24 animate-pulse rounded-md bg-slate-200" />
-              <div className="mt-4 h-7 w-36 animate-pulse rounded-md bg-slate-200" />
-              <div className="mt-3 h-3 w-28 animate-pulse rounded-md bg-slate-100" />
-            </Card>
-          ))
-        ) : (
-          <>
-            <Card className="relative overflow-hidden p-5">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-slate-500">
-                  {copy.totalRevenue}
+      {/* Top Bento Row: Hero Revenue + 2x2 Compact KPIs + Top Students Leaderboard */}
+      {loading || !dashboard ? (
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-72 animate-pulse rounded-[26px] bg-slate-900/[0.05] lg:col-span-5 dark:bg-white/[0.05]" />
+          <div className="grid grid-cols-2 gap-4 lg:col-span-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-[136px] animate-pulse rounded-[24px] bg-slate-900/[0.05] dark:bg-white/[0.05]"
+              />
+            ))}
+          </div>
+          <div className="h-72 animate-pulse rounded-[26px] bg-slate-900/[0.05] lg:col-span-3 dark:bg-white/[0.05]" />
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-12">
+          {/* Hero Revenue + Breakdown Donut Card */}
+          <Card className="flex flex-col justify-between p-6 lg:col-span-5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2 text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
+                  <Wallet className="h-3.5 w-3.5" />
                 </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
-                  <Wallet className="h-4 w-4" />
-                </div>
+                {copy.totalRevenue}
               </div>
-              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {formatUZS(dashboard.total_revenue)}
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                {copy.cashShort}: {formatUZS(dashboard.cash_revenue)}
-              </p>
-            </Card>
-
-            <Card className="relative overflow-hidden p-5">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-400" />
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-slate-500">
-                  {copy.totalDebt}
-                </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70">
-                  <AlertCircle className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {formatUZS(dashboard.total_debt)}
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                {copy.debtorEnrollments(dashboard.debtors_count)}
-              </p>
-            </Card>
-
-            <Card className="relative overflow-hidden p-5">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-slate-500">
-                  {copy.activeStudents}
-                </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/70">
-                  <Users className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {dashboard.active_enrollments} {t.common.pcs}
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
-                {copy.totalRegistered(dashboard.total_students)}
-              </p>
-            </Card>
-
-            <Card className="relative overflow-hidden p-5">
-              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-semibold text-slate-500">
-                  {copy.groupsCount}
-                </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/70">
-                  <GraduationCap className="h-4 w-4" />
-                </div>
-              </div>
-              <p className="font-num mt-3 text-[24px] font-extrabold tracking-tight text-slate-900">
-                {dashboard.total_groups} {t.common.pcs}
-              </p>
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
-                {copy.avgAttendance(avgAttendance)}
-              </p>
-            </Card>
-          </>
-        )}
-      </div>
-
-      {/* AI Business Analyst */}
-      <AiInsightsCard branchId={activeBranchId} />
-
-      {/* Revenue Dynamics + Breakdown Donut */}
-      <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="p-6 lg:col-span-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-base font-bold tracking-tight text-slate-900">
-                {copy.revenueDynamics}
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                {copy.last6Months}
-              </p>
+              <span className="delta-pill-up inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold">
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {copy.cashCardRatio}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex items-center rounded-xl border border-slate-200/80 bg-slate-50 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setChartType("bar")}
-                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                    chartType === "bar"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-700"
-                  }`}
-                >
-                  <BarChart3 className="h-3.5 w-3.5" />
-                  {copy.bar}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChartType("area")}
-                  className={`flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                    chartType === "area"
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-500 hover:text-slate-700"
-                  }`}
-                >
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  {copy.area}
-                </button>
+            <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="font-num text-3xl font-bold tracking-tight text-slate-900 sm:text-[34px] dark:text-white">
+                  {formatUZS(dashboard.total_revenue)}
+                </p>
+
+                <div className="mt-4 space-y-2.5">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                        <Banknote className="h-3.5 w-3.5 text-slate-900 dark:text-white" />
+                        {copy.cashPayment}
+                      </span>
+                      <span className="font-num font-bold text-slate-900 dark:text-white">
+                        {formatUZS(dashboard.cash_revenue)}{" "}
+                        <span className="font-medium text-slate-400">
+                          ({cashPct}%)
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[0.07] dark:bg-white/[0.08]">
+                      <div
+                        className="h-full rounded-full bg-slate-900 transition-all duration-500 dark:bg-white"
+                        style={{ width: `${cashPct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                        <CreditCard className="h-3.5 w-3.5 text-slate-400" />
+                        {copy.cardPayment}
+                      </span>
+                      <span className="font-num font-bold text-slate-900 dark:text-white">
+                        {formatUZS(dashboard.card_revenue)}{" "}
+                        <span className="font-medium text-slate-400">
+                          ({cardPct}%)
+                        </span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[0.07] dark:bg-white/[0.08]">
+                      <div
+                        className="h-full rounded-full bg-slate-400 transition-all duration-500 dark:bg-slate-500"
+                        style={{ width: `${cardPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
+
+              {totalRev > 0 ? (
+                <div className="relative mx-auto h-32 w-32 shrink-0 sm:mx-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={revenuePieData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={42}
+                        outerRadius={58}
+                        paddingAngle={5}
+                        cornerRadius={6}
+                        stroke="none"
+                      >
+                        {revenuePieData.map((entry, idx) => (
+                          <Cell
+                            key={entry.name}
+                            fill={idx === 0 ? "var(--obsidian)" : "#94a3b8"}
+                            stroke="none"
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip content={<RevenueTooltip />} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-[9.5px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                      {copy.totalShort}
+                    </span>
+                    <span className="font-num text-xs font-extrabold text-slate-900 dark:text-white">
+                      {totalRev >= 1_000_000
+                        ? `${(totalRev / 1_000_000).toFixed(1)}M`
+                        : formatUZS(totalRev)}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-900/10 bg-white/40 px-2 text-center text-[11px] font-medium text-slate-400 sm:mx-0 dark:border-white/10 dark:bg-white/[0.03]">
+                  {copy.noPayments}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex items-center justify-between border-t border-slate-900/[0.06] pt-3 text-xs dark:border-white/[0.08]">
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                {copy.revenueBreakdown}
+              </span>
               <Link
                 to="/finance"
-                className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
+                className="inline-flex items-center gap-1 font-semibold text-slate-800 transition-opacity hover:opacity-70 dark:text-slate-200"
               >
                 {copy.financeLink}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
+          </Card>
+
+          {/* Middle 2x2 Compact KPI Bento */}
+          <div className="grid grid-cols-2 gap-4 lg:col-span-4">
+            <Card className="flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
+                  {copy.totalDebt}
+                </span>
+                <span className="delta-pill-down flex h-7 w-7 shrink-0 items-center justify-center">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-3">
+                <p className="font-num truncate text-[19px] font-bold tracking-tight text-slate-900 dark:text-white">
+                  {formatUZS(dashboard.total_debt)}
+                </p>
+                <p className="mt-1 truncate text-[11px] font-medium text-rose-600 dark:text-rose-300">
+                  {copy.debtorEnrollments(dashboard.debtors_count)}
+                </p>
+              </div>
+            </Card>
+
+            <Card className="flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
+                  {copy.activeStudents}
+                </span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950">
+                  <Users className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-3">
+                <p className="font-num text-[24px] font-bold leading-none tracking-tight text-slate-900 dark:text-white">
+                  {dashboard.active_enrollments}{" "}
+                  <span className="text-xs font-semibold text-slate-400">
+                    {t.common.pcs}
+                  </span>
+                </p>
+                <p className="mt-1.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {copy.totalRegistered(dashboard.total_students)}
+                </p>
+              </div>
+            </Card>
+
+            <Card className="flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
+                  {copy.groupsCount}
+                </span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-500/12 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-3">
+                <p className="font-num text-[24px] font-bold leading-none tracking-tight text-slate-900 dark:text-white">
+                  {dashboard.total_groups}{" "}
+                  <span className="text-xs font-semibold text-slate-400">
+                    {t.common.pcs}
+                  </span>
+                </p>
+                <div className="mt-2 space-y-1">
+                  <span className="block truncate text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
+                    {copy.avgAttendance(avgAttendance)}
+                  </span>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-900/[0.07] dark:bg-white/[0.08]">
+                    <div
+                      className="h-full rounded-full bg-slate-900 transition-all duration-500 dark:bg-white"
+                      style={{ width: `${avgAttendance}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className="flex flex-col justify-between p-4 transition-transform duration-200 hover:-translate-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
+                  {copy.leadsFunnel}
+                </span>
+                <span className="delta-pill-up flex h-7 w-7 shrink-0 items-center justify-center">
+                  <UserPlus className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-3">
+                <p className="font-num text-[24px] font-bold leading-none tracking-tight text-slate-900 dark:text-white">
+                  {funnel?.conversion_rate ?? 0}%
+                </p>
+                <p className="mt-1.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {copy.totalLabel}:{" "}
+                  <span className="font-num font-bold text-slate-800 dark:text-slate-200">
+                    {funnel?.total ?? 0} {t.common.pcs}
+                  </span>
+                </p>
+              </div>
+            </Card>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
+          {/* Right Slot: Top Students Leaderboard */}
+          <div className="lg:col-span-3">
+            <LeaderboardCard />
+          </div>
+        </div>
+      )}
+
+      {/* AI Business Analyst */}
+      <AiInsightsCard branchId={activeBranchId} />
+
+      {/* Bottom Bento Row: Revenue Chart + Leads Funnel + Top 5 Debtors */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Revenue Dynamics Chart */}
+        <Card className="p-6 lg:col-span-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                {copy.revenueDynamics}
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {copy.last6Months}
+              </p>
+            </div>
+
+            <div className="flex items-center rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => setChartType("bar")}
+                className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-150 ${
+                  chartType === "bar"
+                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                {copy.bar}
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartType("area")}
+                className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-150 ${
+                  chartType === "area"
+                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                <TrendingUp className="h-3.5 w-3.5" />
+                {copy.area}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
               {copy.totalShort}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+              <span className="h-2 w-2 rounded-full bg-slate-900 dark:bg-white" />
               {copy.cashShort}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-cyan-500" />
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
               {copy.cardShort}
             </span>
           </div>
 
           {hasTrendData ? (
-            <div className="mt-3 h-64 w-full">
+            <div className="mt-4 h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 {chartType === "bar" ? (
                   <BarChart
                     data={trendData}
-                    margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
-                    barGap={4}
+                    margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
+                    barGap={6}
                   >
                     <defs>
                       <linearGradient id="barCash" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#3b82f6" />
-                        <stop offset="100%" stopColor="#2563eb" />
+                        <stop offset="0%" stopColor="#1e293b" />
+                        <stop offset="100%" stopColor="#0f172a" />
                       </linearGradient>
                       <linearGradient id="barCard" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22d3ee" />
-                        <stop offset="100%" stopColor="#0891b2" />
+                        <stop offset="0%" stopColor="#cbd5e1" />
+                        <stop offset="100%" stopColor="#94a3b8" />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
                       strokeDasharray="4 4"
                       vertical={false}
-                      stroke="#e2e8f0"
+                      stroke="rgba(148, 163, 184, 0.2)"
                     />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v) => formatAxisValue(Number(v))}
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={false}
                       tickLine={false}
-                      width={46}
+                      width={44}
                     />
                     <Tooltip
                       content={<RevenueTooltip />}
-                      cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}
+                      cursor={{ fill: "rgba(15, 23, 42, 0.04)" }}
                     />
                     <Bar
                       dataKey="naqd"
                       name={copy.cashShort}
                       fill="url(#barCash)"
-                      radius={[8, 8, 0, 0]}
-                      maxBarSize={28}
+                      radius={[10, 10, 4, 4]}
+                      maxBarSize={24}
                     />
                     <Bar
                       dataKey="karta"
                       name={copy.cardShort}
                       fill="url(#barCard)"
-                      radius={[8, 8, 0, 0]}
-                      maxBarSize={28}
+                      radius={[10, 10, 4, 4]}
+                      maxBarSize={24}
                     />
                   </BarChart>
                 ) : (
                   <AreaChart
                     data={trendData}
-                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                    margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                   >
                     <defs>
                       <linearGradient id="revTotal" x1="0" y1="0" x2="0" y2="1">
                         <stop
                           offset="5%"
                           stopColor="#10b981"
-                          stopOpacity={0.28}
+                          stopOpacity={0.22}
                         />
                         <stop
                           offset="95%"
@@ -658,12 +801,12 @@ export function DashboardPage() {
                       <linearGradient id="revCash" x1="0" y1="0" x2="0" y2="1">
                         <stop
                           offset="5%"
-                          stopColor="#2563eb"
-                          stopOpacity={0.2}
+                          stopColor="#0f172a"
+                          stopOpacity={0.14}
                         />
                         <stop
                           offset="95%"
-                          stopColor="#2563eb"
+                          stopColor="#0f172a"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -671,20 +814,20 @@ export function DashboardPage() {
                     <CartesianGrid
                       strokeDasharray="4 4"
                       vertical={false}
-                      stroke="#e2e8f0"
+                      stroke="rgba(148, 163, 184, 0.2)"
                     />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <YAxis
                       tickFormatter={(v) => formatAxisValue(Number(v))}
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      tick={{ fontSize: 11.5, fill: "#64748b" }}
                       axisLine={false}
                       tickLine={false}
-                      width={46}
+                      width={44}
                     />
                     <Tooltip content={<RevenueTooltip />} />
                     <Area
@@ -702,9 +845,9 @@ export function DashboardPage() {
                       type="monotone"
                       dataKey="naqd"
                       name={copy.cashShort}
-                      stroke="#2563eb"
+                      stroke="#0f172a"
                       strokeWidth={2}
-                      dot={{ r: 2.5, fill: "#2563eb", strokeWidth: 0 }}
+                      dot={{ r: 2.5, fill: "#0f172a", strokeWidth: 0 }}
                       activeDot={{ r: 4.5 }}
                       fillOpacity={1}
                       fill="url(#revCash)"
@@ -713,9 +856,9 @@ export function DashboardPage() {
                       type="monotone"
                       dataKey="karta"
                       name={copy.cardShort}
-                      stroke="#06b6d4"
+                      stroke="#94a3b8"
                       strokeWidth={2}
-                      dot={{ r: 2.5, fill: "#06b6d4", strokeWidth: 0 }}
+                      dot={{ r: 2.5, fill: "#94a3b8", strokeWidth: 0 }}
                       activeDot={{ r: 4.5 }}
                       fillOpacity={0}
                     />
@@ -724,150 +867,36 @@ export function DashboardPage() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="mt-4 flex h-64 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">
+            <div className="mt-4 flex h-60 items-center justify-center rounded-[22px] border border-dashed border-slate-900/10 bg-white/40 text-sm font-medium text-slate-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-400">
               {copy.noPayments6m}
             </div>
           )}
         </Card>
 
-        <Card className="flex flex-col p-6 lg:col-span-2">
-          <div>
-            <h3 className="text-base font-bold tracking-tight text-slate-900">
-              {copy.revenueBreakdown}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {copy.cashCardRatio}
-            </p>
-          </div>
-
-          {totalRev > 0 ? (
-            <div className="relative mt-4 h-52 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={revenuePieData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={62}
-                    outerRadius={86}
-                    paddingAngle={5}
-                    cornerRadius={8}
-                    stroke="none"
-                  >
-                    {revenuePieData.map((entry, idx) => (
-                      <Cell
-                        key={entry.name}
-                        fill={REVENUE_COLORS[idx % REVENUE_COLORS.length]}
-                        stroke="none"
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<RevenueTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  {copy.totalShort}
-                </span>
-                <span className="font-num mt-0.5 text-lg font-extrabold text-slate-900">
-                  {totalRev >= 1_000_000
-                    ? `${(totalRev / 1_000_000).toFixed(1)}M`
-                    : formatUZS(totalRev)}
-                </span>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 flex h-52 items-center justify-center rounded-xl bg-slate-50 text-sm text-slate-500">
-              {copy.noPayments}
-            </div>
-          )}
-
-          <div className="mt-auto space-y-3.5 border-t border-slate-100 pt-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-semibold text-slate-700">
-                  <Banknote className="h-4 w-4 text-blue-600" />
-                  {copy.cashPayment}
-                </span>
-                <span className="font-num font-bold text-slate-900">
-                  {dashboard
-                    ? formatUZS(dashboard.cash_revenue)
-                    : `0 ${t.common.currency}`}{" "}
-                  <span className="font-medium text-slate-500">
-                    ({cashPct}%)
-                  </span>
-                </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-blue-600 transition-all duration-500"
-                  style={{ width: `${cashPct}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="flex items-center gap-2 font-semibold text-slate-700">
-                  <CreditCard className="h-4 w-4 text-cyan-500" />
-                  {copy.cardPayment}
-                </span>
-                <span className="font-num font-bold text-slate-900">
-                  {dashboard
-                    ? formatUZS(dashboard.card_revenue)
-                    : `0 ${t.common.currency}`}{" "}
-                  <span className="font-medium text-slate-500">
-                    ({cardPct}%)
-                  </span>
-                </span>
-              </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full bg-cyan-500 transition-all duration-500"
-                  style={{ width: `${cardPct}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* Leads Funnel + Today's Lessons + Top 5 Debtors */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Leads Funnel */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <UserPlus className="h-4 w-4" />
-              </div>
-              <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
+        {/* Leads Funnel (Pipeline style) */}
+        <Card className="flex flex-col p-6 lg:col-span-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 {copy.leadsFunnel}
               </h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {copy.totalLabel}:{" "}
+                <span className="font-num font-bold text-slate-900 dark:text-white">
+                  {funnel?.total ?? 0} {t.common.pcs}
+                </span>
+              </p>
             </div>
             <Link
               to="/leads"
-              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-slate-700 transition-opacity hover:opacity-70 dark:text-slate-200"
             >
               {copy.allLink}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs">
-            <span className="text-slate-500">
-              {copy.totalLabel}:{" "}
-              <span className="font-num font-bold text-slate-900">
-                {funnel?.total ?? 0} {t.common.pcs}
-              </span>
-            </span>
-            <Badge variant="success" dot>
-              {copy.conversion(funnel?.conversion_rate ?? 0)}
-            </Badge>
-          </div>
 
-          <div className="mt-4 space-y-3">
+          <div className="mt-5 flex-1 space-y-3.5">
             {FUNNEL_KEYS.map((key) => {
               const count = funnel ? funnel[key] : 0;
               const pct =
@@ -877,17 +906,17 @@ export function DashboardPage() {
               return (
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">
                       {copy.funnelLabels[key]}
                     </span>
-                    <span className="font-num font-bold text-slate-900">
+                    <span className="font-num font-bold text-slate-900 dark:text-white">
                       {count}{" "}
-                      <span className="font-medium text-slate-500">
+                      <span className="font-medium text-slate-400">
                         ({pct}%)
                       </span>
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08]">
                     <div
                       className={`h-full rounded-full ${FUNNEL_COLORS[key]} transition-all duration-500`}
                       style={{ width: `${pct}%` }}
@@ -897,119 +926,88 @@ export function DashboardPage() {
               );
             })}
           </div>
-        </Card>
 
-        {/* Today's Lessons */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
-                <Clock className="h-4 w-4" />
-              </div>
-              <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
-                {copy.todayLessons}
-              </h3>
-            </div>
-            <Link
-              to="/attendance"
-              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
-            >
-              {copy.attendanceLink}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <p className="mt-2 text-xs text-slate-500">{copy.todayLessonsDesc}</p>
-
-          <div className="mt-4 space-y-2.5">
-            {!analytics || analytics.today_lessons.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center gap-2 rounded-xl bg-slate-50 text-sm text-slate-500">
-                <Clock className="h-6 w-6 text-slate-400" />
-                {copy.noLessonsToday}
-              </div>
-            ) : (
-              analytics.today_lessons.map((lesson) => (
-                <div
-                  key={lesson.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 transition-colors hover:border-slate-200"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="h-8 w-1 shrink-0 rounded-full bg-violet-500" />
-                    <div className="min-w-0">
-                      <Link
-                        to={`/groups/${lesson.group_id}`}
-                        className="hover:text-theme block truncate text-sm font-semibold text-slate-900"
-                      >
-                        {lesson.group_title}
-                      </Link>
-                      <p className="truncate text-xs text-slate-500">
-                        {lesson.course_title} • {lesson.teacher_name}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant="info" dot>
-                    <span className="font-num">
-                      {lesson.start_time}–{lesson.end_time}
-                    </span>
-                  </Badge>
-                </div>
-              ))
-            )}
+          <div className="mt-5 flex items-center justify-between rounded-2xl border border-slate-900/[0.05] bg-white/55 px-3.5 py-2.5 text-xs dark:border-white/[0.07] dark:bg-white/[0.04]">
+            <span className="font-medium text-slate-500 dark:text-slate-400">
+              {copy.leadsFunnel}
+            </span>
+            <Badge variant="success" dot>
+              {copy.conversion(funnel?.conversion_rate ?? 0)}
+            </Badge>
           </div>
         </Card>
 
-        {/* Top 5 Debtors */}
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
-                <AlertCircle className="h-4 w-4" />
-              </div>
-              <h3 className="text-[15px] font-bold tracking-tight text-slate-900">
+        {/* Top 5 Debtors (Leaderboard style) */}
+        <Card className="flex flex-col p-6 lg:col-span-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white">
                 {copy.topDebtors}
               </h3>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {copy.topDebtorsDesc}
+              </p>
             </div>
             <Link
               to="/finance"
-              className="text-theme flex items-center gap-1 text-xs font-semibold hover:underline"
+              className="flex items-center gap-1 text-xs font-semibold text-slate-700 transition-opacity hover:opacity-70 dark:text-slate-200"
             >
               {copy.financeLink}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <p className="mt-2 text-xs text-slate-500">{copy.topDebtorsDesc}</p>
 
-          <div className="mt-4 space-y-2.5">
+          <div className="mt-4 flex-1 space-y-2">
             {!analytics || analytics.top_debtors.length === 0 ? (
-              <div className="flex h-44 items-center justify-center rounded-xl bg-emerald-50/90 text-sm font-semibold text-emerald-700">
+              <div className="flex h-44 items-center justify-center rounded-[22px] bg-emerald-500/10 text-sm font-semibold text-emerald-700 dark:bg-emerald-400/12 dark:text-emerald-300">
                 {copy.noDebtors}
               </div>
             ) : (
-              analytics.top_debtors.map((d, idx) => (
-                <div
-                  key={d.enrollment_id}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition-colors hover:border-slate-200"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-[11px] font-bold text-rose-600">
-                      {getInitials(d.student_name)}
-                      <span className="absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white">
+              analytics.top_debtors.map((d, idx) => {
+                const isTop = idx === 0;
+                return (
+                  <div
+                    key={d.enrollment_id}
+                    className={`flex items-center justify-between gap-2.5 transition-colors ${
+                      isTop
+                        ? "glass-row-active px-3 py-3"
+                        : "rounded-2xl px-2.5 py-2 hover:bg-white/60 dark:hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="font-num w-3.5 shrink-0 text-[11px] font-bold text-slate-400">
                         {idx + 1}
                       </span>
+                      <div
+                        className={`flex shrink-0 items-center justify-center rounded-full font-bold ${
+                          isTop
+                            ? "h-10 w-10 bg-rose-500/12 text-xs text-rose-700 ring-2 ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300"
+                            : "h-8 w-8 bg-slate-900/[0.06] text-[10.5px] text-slate-700 dark:bg-white/[0.08] dark:text-slate-200"
+                        }`}
+                      >
+                        {getInitials(d.student_name)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
+                          {d.student_name}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          {d.group_title}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {d.student_name}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {d.group_title}
-                      </p>
-                    </div>
+                    <span
+                      className={`font-num shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
+                        isTop
+                          ? "bg-rose-500/12 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300"
+                          : "text-slate-700 dark:text-slate-200"
+                      }`}
+                    >
+                      {formatUZS(d.debt_amount)}
+                    </span>
                   </div>
-                  <span className="font-num shrink-0 text-xs font-bold text-rose-600">
-                    {formatUZS(d.debt_amount)}
-                  </span>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </Card>

@@ -795,7 +795,7 @@ export function FinancePage() {
     return (
       <Link
         to={`/groups/${info.group_id}`}
-        className="transition-colors hover:text-blue-600"
+        className="transition-opacity hover:opacity-70"
       >
         {title}
       </Link>
@@ -832,36 +832,38 @@ export function FinancePage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
             {c.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
             {c.subtitleSuffix}
           </p>
         </div>
 
         {canEdit && (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="secondary"
+              size="sm"
               onClick={() => void handleExportPayments()}
               isLoading={exportingPayments}
             >
               <Download className="h-4 w-4" />
               {c.exportBtn}
             </Button>
-            <Button variant="secondary" onClick={openBulkModal}>
+            <Button variant="secondary" size="sm" onClick={openBulkModal}>
               <Layers className="h-4 w-4" />
               {c.bulkChargeBtn}
             </Button>
-            <Button variant="secondary" onClick={openChargeModal}>
+            <Button variant="secondary" size="sm" onClick={openChargeModal}>
               <Receipt className="h-4 w-4" />
               {c.createChargeBtn}
             </Button>
-            <Button onClick={() => openPaymentModal()}>
+            <Button size="sm" onClick={() => openPaymentModal()}>
               <Plus className="h-4 w-4" />
               {c.acceptPaymentBtn}
             </Button>
@@ -869,60 +871,78 @@ export function FinancePage() {
         )}
       </div>
 
-      {/* Summary KPI Strip */}
+      {/* Summary KPI Bento Strip */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="relative overflow-hidden p-5">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-rose-500 to-orange-400" />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+        <Card className="p-5 transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {c.kpiTotalDebt}
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 ring-1 ring-inset ring-rose-200/70">
-              <AlertCircle className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25">
+              <AlertCircle className="h-4.5 w-4.5" />
             </div>
           </div>
-          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-rose-600">
+          <p className="font-num mt-3 text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
             {formatMoney(totalDebtSum)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-400/12 dark:text-rose-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
             {c.kpiDebtorsCount(debtors.length)}
           </p>
         </Card>
 
-        <Card className="relative overflow-hidden p-5">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400" />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+        <Card className="p-5 transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {c.kpiActivePayments}
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/70">
-              <Wallet className="h-4 w-4" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25">
+              <Wallet className="h-4.5 w-4.5" />
             </div>
           </div>
-          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-emerald-600">
+          <p className="font-num mt-3 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
             {formatMoney(activePaymentsSum)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {c.kpiConfirmedCount(
-              payments.filter((p) => p.status !== "cancelled").length,
-            )}
-          </p>
-        </Card>
-
-        <Card className="relative overflow-hidden p-5">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-600 to-indigo-500" />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
-              {c.kpiTotalCharged}
-            </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-200/60">
-              <Receipt className="h-4 w-4" />
+          <div className="mt-2.5 space-y-1.5">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {c.kpiConfirmedCount(
+                payments.filter((p) => p.status !== "cancelled").length,
+              )}
+            </p>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-500/15">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                style={{
+                  width: `${
+                    totalChargesSum > 0
+                      ? Math.min(
+                          100,
+                          Math.round(
+                            (activePaymentsSum / totalChargesSum) * 100,
+                          ),
+                        )
+                      : 0
+                  }%`,
+                }}
+              />
             </div>
           </div>
-          <p className="mt-2.5 text-xl font-extrabold tabular-nums text-slate-900">
+        </Card>
+
+        <Card className="p-5 transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {c.kpiTotalCharged}
+            </span>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
+              <Receipt className="h-4.5 w-4.5" />
+            </div>
+          </div>
+          <p className="font-num mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {formatMoney(totalChargesSum)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-slate-900 dark:bg-white" />
             {c.kpiChargesCount(charges.length)}
           </p>
         </Card>
@@ -930,7 +950,7 @@ export function FinancePage() {
 
       {/* Tabs & Filters */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
-        <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xs sm:inline-flex sm:w-auto sm:p-1">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-3xl border border-white/80 bg-white/60 p-1.5 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.1)] backdrop-blur-xl sm:inline-flex sm:w-auto sm:rounded-full sm:p-1 dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none">
           {tabs.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -938,19 +958,19 @@ export function FinancePage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold transition-all duration-150 sm:gap-2 sm:px-4 ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-semibold transition-all duration-150 sm:gap-2 sm:px-4 ${
                   active
-                    ? "bg-theme-gradient text-white shadow-theme"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    ? "bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                    className={`font-num rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       active
-                        ? "bg-white/20 text-white"
-                        : "bg-slate-100 text-slate-600"
+                        ? "bg-white/20 text-white dark:bg-slate-900/12 dark:text-slate-950"
+                        : "bg-slate-900/[0.07] text-slate-600 dark:bg-white/[0.09] dark:text-slate-300"
                     }`}
                   >
                     {tab.count}
@@ -973,14 +993,14 @@ export function FinancePage() {
               ]}
             />
 
-            <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <div className="relative w-full sm:w-60">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={c.searchPlaceholder}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+                className="h-10 w-full rounded-full border border-white/80 bg-white/70 pl-10 pr-4 text-sm text-slate-900 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] outline-none backdrop-blur-xl transition-all placeholder:text-slate-400 focus:border-slate-900/35 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30 dark:focus:ring-white/[0.08]"
               />
             </div>
           </div>
@@ -988,8 +1008,8 @@ export function FinancePage() {
 
         {activeTab === "payments" && (
           <div className="flex w-full flex-wrap items-center gap-2 lg:justify-end">
-            <div className="relative w-full sm:w-44">
-              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <div className="relative w-full sm:w-48">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder={c.searchPlaceholder}
@@ -998,7 +1018,7 @@ export function FinancePage() {
                   setPaySearch(e.target.value);
                   setPaymentsPage(1);
                 }}
-                className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-blue-500"
+                className="h-10 w-full rounded-full border border-white/80 bg-white/70 pl-10 pr-4 text-sm text-slate-900 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] outline-none backdrop-blur-xl transition-all placeholder:text-slate-400 focus:border-slate-900/35 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30 dark:focus:ring-white/[0.08]"
               />
             </div>
 
@@ -1077,55 +1097,53 @@ export function FinancePage() {
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-12 animate-pulse rounded-xl bg-slate-100"
+                    className="h-14 animate-pulse rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.05]"
                   />
                 ))}
               </div>
             ) : activeTab === "debtors" ? (
               debtors.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                    <Wallet className="h-7 w-7" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+                    <Wallet className="h-6 w-6" />
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                  <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
                     {c.emptyDebtors}
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-3.5">{c.colStudent}</th>
-                      <th className="px-6 py-3.5">{c.colGroup}</th>
-                      <th className="px-6 py-3.5">{c.colCharged}</th>
-                      <th className="px-6 py-3.5">{c.colPaid}</th>
-                      <th className="px-6 py-3.5">{c.colDebt}</th>
+                    <tr className="border-b border-slate-900/[0.06] text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                      <th className="px-6 py-4">{c.colStudent}</th>
+                      <th className="px-6 py-4">{c.colGroup}</th>
+                      <th className="px-6 py-4">{c.colCharged}</th>
+                      <th className="px-6 py-4">{c.colPaid}</th>
+                      <th className="px-6 py-4">{c.colDebt}</th>
                       {canEdit && (
-                        <th className="px-6 py-3.5 text-right">
-                          {c.colAction}
-                        </th>
+                        <th className="px-6 py-4 text-right">{c.colAction}</th>
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                     {debtors.map((d) => (
                       <tr
                         key={d.enrollment_id}
-                        className="transition-colors hover:bg-slate-50/70"
+                        className="transition-colors hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.03]"
                       >
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-xs font-bold text-rose-600">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-xs font-bold text-rose-700 dark:bg-rose-400/15 dark:text-rose-300">
                               {getInitials(d.student_name)}
                             </div>
                             <div className="min-w-0">
-                              <div>
+                              <div className="font-semibold text-slate-900 dark:text-white">
                                 {renderStudentName(
                                   d.enrollment_id,
                                   d.student_name,
                                 )}
                               </div>
-                              <div className="text-xs text-slate-500">
+                              <div className="font-num text-xs text-slate-500 dark:text-slate-400">
                                 {d.phone_number}
                               </div>
                             </div>
@@ -1136,13 +1154,13 @@ export function FinancePage() {
                             {renderGroupName(d.enrollment_id, d.group_title)}
                           </Badge>
                         </td>
-                        <td className="px-6 py-4 font-medium tabular-nums text-slate-600">
+                        <td className="font-num px-6 py-4 font-medium text-slate-600 dark:text-slate-300">
                           {formatMoney(d.total_charged)}
                         </td>
-                        <td className="px-6 py-4 font-semibold tabular-nums text-emerald-600">
+                        <td className="font-num px-6 py-4 font-semibold text-emerald-600 dark:text-emerald-400">
                           {formatMoney(d.total_paid)}
                         </td>
-                        <td className="px-6 py-4 font-bold tabular-nums text-rose-600">
+                        <td className="font-num px-6 py-4 font-bold text-rose-600 dark:text-rose-400">
                           {formatMoney(d.debt)}
                         </td>
                         {canEdit && (
@@ -1154,12 +1172,11 @@ export function FinancePage() {
                                 onClick={() => setAiDebtor(d)}
                                 title={c.aiMessageTitle}
                               >
-                                <Sparkles className="text-theme h-3.5 w-3.5" />
+                                <Sparkles className="h-3.5 w-3.5 text-slate-900 dark:text-white" />
                                 {c.aiMessageBtn}
                               </Button>
                               <Button
                                 size="sm"
-                                variant="secondary"
                                 onClick={() =>
                                   openPaymentModal(d.enrollment_id, d.debt)
                                 }
@@ -1178,51 +1195,49 @@ export function FinancePage() {
             ) : activeTab === "payments" ? (
               payments.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                    <CreditCard className="h-7 w-7" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
+                    <CreditCard className="h-6 w-6" />
                   </div>
-                  <p className="mt-3 text-sm font-semibold text-slate-700">
+                  <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
                     {c.emptyPayments}
                   </p>
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <th className="px-6 py-3.5">{c.colStudentGroup}</th>
-                      <th className="px-6 py-3.5">{c.colAmount}</th>
-                      <th className="px-6 py-3.5">{c.colMethod}</th>
-                      <th className="px-6 py-3.5">{c.colStatus}</th>
-                      <th className="px-6 py-3.5">{c.colDate}</th>
+                    <tr className="border-b border-slate-900/[0.06] text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                      <th className="px-6 py-4">{c.colStudentGroup}</th>
+                      <th className="px-6 py-4">{c.colAmount}</th>
+                      <th className="px-6 py-4">{c.colMethod}</th>
+                      <th className="px-6 py-4">{c.colStatus}</th>
+                      <th className="px-6 py-4">{c.colDate}</th>
                       {canEdit && (
-                        <th className="px-6 py-3.5 text-right">
-                          {c.colAction}
-                        </th>
+                        <th className="px-6 py-4 text-right">{c.colAction}</th>
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                     {payments.map((p) => {
                       const cancelled = p.status === "cancelled";
                       const isCash = p.payment_type === "cash";
                       return (
                         <tr
                           key={p.id}
-                          className="transition-colors hover:bg-slate-50/70"
+                          className="transition-colors hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.03]"
                         >
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-3">
-                              <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-xs font-bold text-slate-800 dark:bg-white/[0.1] dark:text-white">
                                 {getInitials(p.student_name)}
                               </div>
                               <div className="min-w-0">
-                                <div>
+                                <div className="font-semibold text-slate-900 dark:text-white">
                                   {renderStudentName(
                                     p.enrollment_id,
                                     p.student_name,
                                   )}
                                 </div>
-                                <div className="text-xs text-slate-500">
+                                <div className="text-xs text-slate-500 dark:text-slate-400">
                                   {renderGroupName(
                                     p.enrollment_id,
                                     p.group_title,
@@ -1232,20 +1247,20 @@ export function FinancePage() {
                             </div>
                           </td>
                           <td
-                            className={`px-6 py-4 font-bold tabular-nums ${
+                            className={`font-num px-6 py-4 font-bold ${
                               cancelled
-                                ? "text-slate-400 line-through"
-                                : "text-slate-900"
+                                ? "text-slate-400 line-through dark:text-slate-500"
+                                : "text-slate-900 dark:text-white"
                             }`}
                           >
                             {formatMoney(p.amount)}
                           </td>
                           <td className="px-6 py-4">
-                            <span className="inline-flex items-center gap-1.5 text-slate-600">
+                            <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
                               {isCash ? (
                                 <Banknote className="h-4 w-4 text-emerald-500" />
                               ) : (
-                                <CreditCard className="h-4 w-4 text-blue-500" />
+                                <CreditCard className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                               )}
                               {getMethodLabel(p.payment_type)}
                             </span>
@@ -1260,7 +1275,7 @@ export function FinancePage() {
                                 : c.statusConfirmed}
                             </Badge>
                           </td>
-                          <td className="px-6 py-4 tabular-nums text-slate-500">
+                          <td className="font-num px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
                             {p.payment_date}
                           </td>
                           {canEdit && (
@@ -1285,43 +1300,43 @@ export function FinancePage() {
               )
             ) : charges.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                  <Receipt className="h-7 w-7" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
+                  <Receipt className="h-6 w-6" />
                 </div>
-                <p className="mt-3 text-sm font-semibold text-slate-700">
+                <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
                   {c.emptyCharges}
                 </p>
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th className="px-6 py-3.5">{c.colStudentGroup}</th>
-                    <th className="px-6 py-3.5">{c.colMonth}</th>
-                    <th className="px-6 py-3.5">{c.colAmount}</th>
-                    <th className="px-6 py-3.5">{c.colDescription}</th>
-                    <th className="px-6 py-3.5">{c.colCreatedAt}</th>
+                  <tr className="border-b border-slate-900/[0.06] text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                    <th className="px-6 py-4">{c.colStudentGroup}</th>
+                    <th className="px-6 py-4">{c.colMonth}</th>
+                    <th className="px-6 py-4">{c.colAmount}</th>
+                    <th className="px-6 py-4">{c.colDescription}</th>
+                    <th className="px-6 py-4">{c.colCreatedAt}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                   {charges.map((item) => (
                     <tr
                       key={item.id}
-                      className="transition-colors hover:bg-slate-50/70"
+                      className="transition-colors hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.03]"
                     >
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-xs font-bold text-slate-800 dark:bg-white/[0.1] dark:text-white">
                             {getInitials(item.student_name)}
                           </div>
                           <div className="min-w-0">
-                            <div>
+                            <div className="font-semibold text-slate-900 dark:text-white">
                               {renderStudentName(
                                 item.enrollment_id,
                                 item.student_name,
                               )}
                             </div>
-                            <div className="text-xs text-slate-500">
+                            <div className="text-xs text-slate-500 dark:text-slate-400">
                               {renderGroupName(
                                 item.enrollment_id,
                                 item.group_title,
@@ -1331,17 +1346,19 @@ export function FinancePage() {
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <Badge variant="info">
-                          {item.for_month.slice(0, 7)}
+                        <Badge variant="default">
+                          <span className="font-num">
+                            {item.for_month.slice(0, 7)}
+                          </span>
                         </Badge>
                       </td>
-                      <td className="px-6 py-4 font-bold tabular-nums text-slate-900">
+                      <td className="font-num px-6 py-4 font-bold text-slate-900 dark:text-white">
                         {formatMoney(item.amount)}
                       </td>
-                      <td className="px-6 py-4 text-slate-500">
+                      <td className="px-6 py-4 text-slate-500 dark:text-slate-400">
                         {item.description || "—"}
                       </td>
-                      <td className="px-6 py-4 tabular-nums text-slate-500">
+                      <td className="font-num px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
                         {item.created_at.slice(0, 10)}
                       </td>
                     </tr>
@@ -1382,7 +1399,7 @@ export function FinancePage() {
       >
         <form onSubmit={handleCreatePayment} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.studentByGroupLabel}
             </label>
             <Select
@@ -1413,7 +1430,7 @@ export function FinancePage() {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.methodLabel}
             </label>
             <Select
@@ -1428,7 +1445,7 @@ export function FinancePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.dateLabel}
             </label>
             <DatePicker
@@ -1438,7 +1455,7 @@ export function FinancePage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"
@@ -1462,7 +1479,7 @@ export function FinancePage() {
       >
         <form onSubmit={handleCreateCharge} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.studentByGroupLabel}
             </label>
             <Select
@@ -1481,7 +1498,7 @@ export function FinancePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.monthLabel}
             </label>
             <MonthPicker
@@ -1510,7 +1527,7 @@ export function FinancePage() {
             onChange={(e) => setChargeDescription(e.target.value)}
           />
 
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"
@@ -1534,7 +1551,7 @@ export function FinancePage() {
       >
         <form onSubmit={handleBulkCreateCharges} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.monthLabel}
             </label>
             <MonthPicker
@@ -1545,21 +1562,22 @@ export function FinancePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.bulkGroupLabel}
             </label>
-            <select
+            <Select
               value={bulkGroupId}
-              onChange={(e) => setBulkGroupId(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 text-sm text-slate-900 outline-none focus:border-blue-500"
-            >
-              <option value="">{c.bulkGroupAll}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
+              onChange={setBulkGroupId}
+              placeholder={c.bulkGroupAll}
+              className="w-full"
+              options={[
+                { value: "", label: c.bulkGroupAll },
+                ...groups.map((g) => ({
+                  value: g.id,
+                  label: g.title,
+                })),
+              ]}
+            />
           </div>
 
           <Input
@@ -1570,7 +1588,7 @@ export function FinancePage() {
             onChange={(e) => setBulkDescription(e.target.value)}
           />
 
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"

@@ -52,8 +52,15 @@ export function ThemeSwitcher() {
         setOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   return (
@@ -63,7 +70,7 @@ export function ThemeSwitcher() {
         onClick={() => setMode((prev) => (prev === "dark" ? "light" : "dark"))}
         title={mode === "dark" ? "Yorug' rejim" : "Qorong'i rejim"}
         aria-label={mode === "dark" ? "Yorug' rejim" : "Qorong'i rejim"}
-        className="hover:text-theme flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/90 text-slate-500 transition-all duration-150 hover:border-slate-300 hover:bg-white"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-white/65 text-slate-600 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all duration-150 hover:border-white hover:bg-white/85 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.12] dark:hover:text-white"
       >
         {mode === "dark" ? (
           <Sun className="h-4 w-4 text-amber-400" />
@@ -78,17 +85,17 @@ export function ThemeSwitcher() {
           onClick={() => setOpen((prev) => !prev)}
           title="Rang mavzusi"
           aria-label="Rang mavzusi"
-          className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition-all duration-150 ${
+          className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/80 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all duration-150 dark:border-white/10 dark:shadow-none ${
             open
-              ? "text-theme border-slate-300 bg-white shadow-sm"
-              : "hover:text-theme border-slate-200/90 bg-slate-50/90 text-slate-500 hover:border-slate-300 hover:bg-white"
+              ? "bg-slate-900 text-white hover:bg-slate-900 dark:bg-white dark:text-slate-950"
+              : "bg-white/65 text-slate-600 hover:border-white hover:bg-white/85 hover:text-slate-900 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:border-white/20 dark:hover:bg-white/[0.12] dark:hover:text-white"
           }`}
         >
           <Palette className="h-4 w-4" />
         </button>
 
         {open && (
-          <div className="absolute right-0 z-40 mt-2.5 flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3 py-2 shadow-xl shadow-slate-900/12 backdrop-blur-md">
+          <div className="absolute right-0 z-40 mt-2.5 flex items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-2 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl dark:border-white/12 dark:bg-[#111318]/92 dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.65)]">
             {THEMES.map((item) => {
               const active = theme === item.id;
               return (
@@ -103,8 +110,8 @@ export function ThemeSwitcher() {
                   }}
                   className={`h-7 w-7 cursor-pointer rounded-full bg-gradient-to-br ${item.swatch} transition-all duration-150 hover:scale-110 ${
                     active
-                      ? "scale-110 ring-2 ring-slate-900/80 ring-offset-2"
-                      : "opacity-85 hover:opacity-100"
+                      ? "scale-110 ring-2 ring-slate-900 ring-offset-2 ring-offset-white dark:ring-white dark:ring-offset-[#111318]"
+                      : "opacity-80 hover:opacity-100"
                   }`}
                 />
               );
