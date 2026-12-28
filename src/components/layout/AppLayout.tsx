@@ -216,16 +216,6 @@ const LAYOUT_TEXT: Record<
 const FLOATING_CAPSULE =
   "border border-white/85 bg-white/65 shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-slate-900/68 dark:shadow-[0_16px_36px_-20px_rgba(0,0,0,0.65)]";
 
-// Yig'ilgan sidebar uslublari
-const RAIL_CAPSULE =
-  "flex w-[52px] flex-col items-center gap-1 rounded-full border border-white/80 bg-white/55 py-2 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/[0.09] dark:bg-slate-900/75";
-const RAIL_BUTTON =
-  "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all duration-150";
-const RAIL_ACTIVE =
-  "bg-white text-slate-950 shadow-[0_4px_12px_-4px_rgba(15,23,42,0.25)] dark:bg-white/[0.16] dark:text-white";
-const RAIL_IDLE =
-  "text-slate-500 hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white";
-
 function getGreeting(ui: (typeof LAYOUT_TEXT)[Lang]): string {
   const hour = new Date().getHours();
   if (hour < 12) return ui.greetingMorning;
@@ -300,7 +290,6 @@ export function AppLayout() {
   const isHomeRoute =
     location.pathname === "/dashboard" || location.pathname === "/my-profile";
   const isAiChatRoute = location.pathname.startsWith("/ai-chat");
-  const isSettingsRoute = location.pathname.startsWith("/settings");
 
   const initials = user.full_name
     .split(" ")
@@ -326,16 +315,21 @@ export function AppLayout() {
             type="button"
             onClick={() => setBranchMenuOpen((prev) => !prev)}
             title={activeBranch ? activeBranch.name : t.common.allBranches}
-            className={`group flex cursor-pointer items-center gap-2.5 text-left transition-all duration-150 ${
+            className={`group flex cursor-pointer items-center gap-2.5 text-left transition-all ${
               compact
-                ? "h-10 w-10 justify-center rounded-full border border-white/80 bg-white/70 text-slate-600 shadow-xs backdrop-blur-md hover:bg-white hover:text-slate-950 dark:border-white/[0.1] dark:bg-slate-900/75 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
+                ? `${FLOATING_CAPSULE} h-11 w-11 justify-center rounded-full p-0 hover:bg-white dark:hover:bg-slate-800/80`
                 : "w-full rounded-2xl border border-white/80 bg-white/65 px-2.5 py-2 shadow-xs backdrop-blur-md hover:bg-white dark:border-white/[0.1] dark:bg-white/[0.05] dark:hover:bg-white/[0.09]"
             }`}
           >
-            <Building2
-              className="h-[17px] w-[17px] shrink-0"
-              strokeWidth={1.8}
-            />
+            <span
+              className={`flex shrink-0 items-center justify-center rounded-full ${
+                compact
+                  ? "text-slate-700 dark:text-slate-200"
+                  : "bg-theme-soft text-theme h-8 w-8 ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.08]"
+              }`}
+            >
+              <Building2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </span>
             {!compact && (
               <>
                 <div className="min-w-0 flex-1">
@@ -358,7 +352,7 @@ export function AppLayout() {
           {branchMenuOpen && (
             <div
               className={`absolute z-50 rounded-2xl border border-slate-200/80 bg-white/95 p-1.5 shadow-xl shadow-slate-900/12 backdrop-blur-xl dark:border-white/[0.1] dark:bg-slate-900/95 ${
-                compact ? "left-14 top-0 w-56" : "inset-x-0 mt-2"
+                compact ? "left-16 top-0 w-56" : "inset-x-0 mt-2"
               }`}
             >
               <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -413,13 +407,21 @@ export function AppLayout() {
       return (
         <div
           title={assignedBranchName}
-          className={`flex items-center border border-white/80 shadow-xs backdrop-blur-md dark:border-white/[0.1] ${
+          className={`flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/65 shadow-xs backdrop-blur-md dark:border-white/[0.1] dark:bg-white/[0.05] ${
             compact
-              ? "mx-auto h-10 w-10 justify-center rounded-full bg-white/70 text-slate-600 dark:bg-slate-900/75 dark:text-slate-200"
-              : "w-full gap-2.5 rounded-2xl bg-white/65 px-2.5 py-2 dark:bg-white/[0.05]"
+              ? "mx-auto h-11 w-11 justify-center rounded-full p-0"
+              : "w-full px-2.5 py-2"
           }`}
         >
-          <Building2 className="h-[17px] w-[17px] shrink-0" strokeWidth={1.8} />
+          <span
+            className={`flex shrink-0 items-center justify-center rounded-full ${
+              compact
+                ? "text-slate-700 dark:text-slate-200"
+                : "bg-theme-soft text-theme h-8 w-8 ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.08]"
+            }`}
+          >
+            <Building2 className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </span>
           {!compact && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-semibold leading-tight text-slate-900 dark:text-white">
@@ -438,7 +440,7 @@ export function AppLayout() {
   };
 
   const renderExpandedNavGroups = (onNavigate?: () => void) => (
-    <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-3">
+    <nav className="flex-1 space-y-4 overflow-y-auto px-3 pb-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {SECTIONS.map((section) => {
         const items = visibleItems.filter((item) => item.section === section);
         if (items.length === 0) return null;
@@ -494,28 +496,27 @@ export function AppLayout() {
     <div className="app-canvas flex min-h-screen gap-4 p-3 text-slate-900 sm:p-4 dark:text-slate-100">
       {/* Desktop Detached Floating Pill Rail / Expanded Sidebar */}
       {collapsed ? (
-        <aside className="sticky top-4 z-40 hidden h-[calc(100dvh-2rem)] w-[60px] shrink-0 select-none flex-col items-center gap-3 md:flex">
-          {/* Logo + filial */}
-          <div className="flex shrink-0 flex-col items-center gap-3">
+        <aside className="sticky top-4 z-40 hidden h-[calc(100vh-2rem)] w-[64px] shrink-0 flex-col items-center justify-between gap-2.5 md:flex">
+          {/* Top Cluster: Edulo Logo + Branch Selector */}
+          <div className="flex flex-col items-center gap-2.5">
             <button
               type="button"
               onClick={() =>
                 navigate(user.role === "student" ? "/my-profile" : "/dashboard")
               }
               title="Edulo"
-              aria-label="Edulo"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl bg-slate-950 text-white shadow-md shadow-slate-900/20 transition-transform hover:scale-105 active:scale-95 dark:bg-white dark:text-slate-950"
+              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white shadow-[0_10px_24px_-8px_rgba(15,23,42,0.55)] transition-transform hover:scale-105 active:scale-95 dark:bg-white dark:text-slate-950"
             >
-              <GraduationCap className="h-5 w-5" strokeWidth={2} />
+              <GraduationCap className="h-5 w-5" />
             </button>
 
             {showBranchBar && renderBranchSection(true)}
           </div>
 
-          {/* Menyu kapsulasi */}
+          {/* Center Cluster: Floating Glass Nav Pill Capsule */}
           <nav
             aria-label="Sidebar navigation"
-            className={`${RAIL_CAPSULE} min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+            className={`${FLOATING_CAPSULE} flex max-h-[calc(100vh-11rem)] flex-col items-center gap-1 overflow-y-auto rounded-full p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
           >
             {visibleItems.map((item) => {
               const Icon = item.icon;
@@ -528,51 +529,33 @@ export function AppLayout() {
                   title={label}
                   aria-label={label}
                   className={({ isActive }) =>
-                    `${RAIL_BUTTON} ${isActive ? RAIL_ACTIVE : RAIL_IDLE}`
+                    `flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-150 ${
+                      isActive
+                        ? "bg-white text-slate-900 shadow-[0_6px_16px_-6px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/[0.06] dark:bg-white/[0.16] dark:text-white dark:ring-white/[0.12]"
+                        : "text-slate-500 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                    }`
                   }
                 >
-                  <Icon className="h-[17px] w-[17px]" strokeWidth={1.6} />
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
                 </NavLink>
               );
             })}
           </nav>
 
-          {/* Pastki kapsula */}
-          <div className={`${RAIL_CAPSULE} mt-auto shrink-0`}>
-            <button
-              type="button"
-              onClick={() => setCollapsed(false)}
-              title={ui.openMenu}
-              aria-label={ui.openMenu}
-              className={`${RAIL_BUTTON} ${RAIL_IDLE}`}
-            >
-              <PanelLeftOpen className="h-[17px] w-[17px]" strokeWidth={1.6} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/settings")}
-              title={t.nav.settings}
-              aria-label={t.nav.settings}
-              className={`${RAIL_BUTTON} ${isSettingsRoute ? RAIL_ACTIVE : RAIL_IDLE}`}
-            >
-              <Settings className="h-[17px] w-[17px]" strokeWidth={1.6} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/settings")}
-              title={user.full_name}
-              aria-label={user.full_name}
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white ring-2 ring-white dark:bg-white dark:text-slate-950 dark:ring-white/20"
-            >
-              {initials}
-            </button>
-          </div>
+          {/* Bottom Cluster: Expand toggle only */}
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            title={ui.openMenu}
+            aria-label={ui.openMenu}
+            className={`${FLOATING_CAPSULE} flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-all hover:bg-white hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/85 dark:hover:text-white`}
+          >
+            <PanelLeftOpen className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </button>
         </aside>
       ) : (
         <aside
-          className={`${FLOATING_CAPSULE} sticky top-4 z-40 hidden h-[calc(100dvh-2rem)] w-[256px] shrink-0 flex-col rounded-[28px] transition-all duration-200 md:flex`}
+          className={`${FLOATING_CAPSULE} sticky top-4 z-40 hidden h-[calc(100vh-2rem)] w-[256px] shrink-0 flex-col rounded-[28px] transition-all duration-200 md:flex`}
         >
           <div className="flex h-[64px] items-center justify-between px-4">
             <button
@@ -612,17 +595,6 @@ export function AppLayout() {
           )}
 
           {renderExpandedNavGroups()}
-
-          <div className="border-t border-slate-200/50 p-3 dark:border-white/[0.08]">
-            <button
-              type="button"
-              onClick={() => navigate("/settings")}
-              className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3 py-2 text-[13px] font-medium text-slate-500 transition-colors hover:bg-white/75 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
-            >
-              <Settings className="h-[18px] w-[18px] shrink-0" />
-              <span className="truncate">{t.nav.settings}</span>
-            </button>
-          </div>
         </aside>
       )}
 

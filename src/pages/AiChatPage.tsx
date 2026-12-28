@@ -2,23 +2,25 @@ import { AxiosError } from "axios";
 import {
   ArrowUp,
   BarChart3,
-  BookOpen,
-  Building2,
+  Bookmark,
   CalendarCheck,
   Check,
-  CheckCircle2,
-  Clock,
   Copy,
-  Database,
-  History,
-  MessageSquare,
-  Plus,
+  FileSpreadsheet,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pin,
+  PinOff,
   RotateCcw,
+  Search,
+  Share2,
   Sparkles,
+  SquarePen,
   Trash2,
   Users,
   Wallet,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import {
   useEffect,
@@ -42,17 +44,28 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: number;
+  tag?: string;
 }
 
 interface ChatSession {
   id: string;
   title: string;
   updatedAt: number;
+  pinned?: boolean;
   messages: ChatMessage[];
 }
 
-type ActiveTab = "chat" | "prompts";
 type HistoryBucket = "today" | "yesterday" | "week" | "older";
+
+interface StarterCard {
+  id: string;
+  tag: string;
+  title: string;
+  desc: string;
+  prompt: string;
+  icon: LucideIcon;
+  accent: string;
+}
 
 const DAILY_SOFT_LIMIT = 50;
 
@@ -79,6 +92,13 @@ function getHistoryBucket(updatedAt: number, nowTs: number): HistoryBucket {
   if (updatedAt >= yesterdayStart) return "yesterday";
   if (updatedAt >= weekStart) return "week";
   return "older";
+}
+
+function formatMessageTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function extractAiError(err: unknown): string | null {
@@ -155,7 +175,15 @@ function parseTableRow(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-function FormattedMessage({ content }: { content: string }) {
+function FormattedMessage({
+  content,
+  tableLabel,
+  rowsLabel,
+}: {
+  content: string;
+  tableLabel: string;
+  rowsLabel: (n: number) => string;
+}) {
   const lines = content.split("\n");
   const blocks: ReactNode[] = [];
   let i = 0;
@@ -184,43 +212,54 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <div
           key={`tbl-${i}`}
-          className="my-2.5 overflow-x-auto rounded-2xl border border-white/80 bg-white/70 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-900/60"
+          className="my-3 overflow-hidden rounded-2xl border border-white/85 bg-white/82 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.22)] backdrop-blur-xl dark:border-white/[0.09] dark:bg-slate-900/72"
         >
-          <table className="w-full min-w-[420px] border-collapse text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-slate-900/[0.06] dark:border-white/[0.07]">
-                {headers.map((h, hIdx) => (
-                  <th
-                    key={hIdx}
-                    className="px-3.5 py-2.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className="border-b border-slate-900/[0.04] last:border-b-0 dark:border-white/[0.05]"
-                >
-                  {row.map((cell, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className={`px-3.5 py-2.5 text-slate-700 dark:text-slate-200 ${
-                        cIdx === 0
-                          ? "font-medium text-slate-900 dark:text-white"
-                          : "tabular-nums"
-                      }`}
+          <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-4 py-2 dark:border-white/[0.07]">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600 dark:text-slate-300">
+              <FileSpreadsheet className="h-3.5 w-3.5 text-slate-400" />
+              {tableLabel}
+            </span>
+            <span className="text-[11px] text-slate-400 tabular-nums">
+              {rowsLabel(rows.length)}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] border-collapse text-left text-[13px]">
+              <thead>
+                <tr className="border-b border-slate-900/[0.05] dark:border-white/[0.06]">
+                  {headers.map((h, hIdx) => (
+                    <th
+                      key={hIdx}
+                      className="px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400"
                     >
-                      {renderInline(cell)}
-                    </td>
+                      {h}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row, rIdx) => (
+                  <tr
+                    key={rIdx}
+                    className="border-b border-slate-900/[0.04] last:border-b-0 dark:border-white/[0.05]"
+                  >
+                    {row.map((cell, cIdx) => (
+                      <td
+                        key={cIdx}
+                        className={`px-4 py-2.5 text-slate-700 dark:text-slate-200 ${
+                          cIdx === 0
+                            ? "font-semibold text-slate-900 dark:text-white"
+                            : "tabular-nums"
+                        }`}
+                      >
+                        {renderInline(cell)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>,
       );
       continue;
@@ -235,7 +274,7 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <h4
           key={`h-${i}`}
-          className="mt-2 text-[14px] font-bold text-slate-900 dark:text-white"
+          className="mt-3 text-[15px] font-bold tracking-tight text-slate-900 dark:text-white"
         >
           {renderInline(headingText)}
         </h4>,
@@ -253,7 +292,7 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <ul
           key={`ul-${i}`}
-          className="space-y-1.5 pl-4 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200"
+          className="space-y-1.5 pl-5 text-[14.5px] leading-[1.7] text-slate-700 dark:text-slate-200"
         >
           {items.map((item, idx) => (
             <li key={idx} className="list-disc marker:text-slate-400">
@@ -274,7 +313,7 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <ol
           key={`ol-${i}`}
-          className="space-y-1.5 pl-4 text-[14px] leading-relaxed text-slate-700 dark:text-slate-200"
+          className="space-y-1.5 pl-5 text-[14.5px] leading-[1.7] text-slate-700 dark:text-slate-200"
         >
           {items.map((item, idx) => (
             <li
@@ -292,7 +331,7 @@ function FormattedMessage({ content }: { content: string }) {
     blocks.push(
       <p
         key={`p-${i}`}
-        className="text-[14px] leading-[1.6] text-slate-700 dark:text-slate-200"
+        className="text-[14.5px] leading-[1.72] text-slate-800 dark:text-slate-200"
       >
         {renderInline(line)}
       </p>,
@@ -300,415 +339,324 @@ function FormattedMessage({ content }: { content: string }) {
     i += 1;
   }
 
-  return <div className="space-y-2">{blocks}</div>;
-}
-
-interface PromptTemplate {
-  title: string;
-  desc: string;
-  prompt: string;
-  tag: string;
+  return <div className="space-y-2.5">{blocks}</div>;
 }
 
 interface CopySchema {
-  tabChat: string;
-  tabPrompts: string;
-  historyBtn: string;
-  newChat: string;
   chatsHeading: string;
-  emptyChats: string;
+  searchPlaceholder: string;
+  pinnedHeading: string;
+  emptyHistory: string;
+  noSearchResults: string;
   buckets: Record<HistoryBucket, string>;
   usageTitle: string;
-  usageSubtitle: string;
+  usageSubtitle: (count: number) => string;
+  newChatTitle: string;
   welcomeTitle: (name: string) => string;
   welcomeDesc: string;
   placeholder: string;
-  contextHeading: string;
   allBranches: string;
-  modules: {
-    students: { label: string; sub: string };
-    groups: { label: string; sub: string };
-    finance: { label: string; sub: string };
-    leads: { label: string; sub: string };
-    attendance: { label: string; sub: string };
-    courses: { label: string; sub: string };
-  };
-  activityTitle: string;
-  activitySub: string;
-  msgsLabel: string;
-  refreshedLabel: string;
-  justNow: string;
-  scopeLabel: string;
-  tryAsking: string;
-  quickActionsLabel: string;
-  quickActions: { title: string; sub: string; prompt: string }[];
-  tryPrompts: string[];
-  templates: PromptTemplate[];
+  contextLabel: string;
   chipStudents: string;
   chipFinance: string;
   chipLeads: string;
+  chipAttendance: string;
+  hintSend: string;
+  hintNewline: string;
   copied: string;
+  chatCopied: string;
   copyError: string;
+  copyBtn: string;
+  shareBtn: string;
   retry: string;
   errorFallback: string;
   thinking: string;
   deleteChat: string;
+  pinChat: string;
+  unpinChat: string;
   clearHistory: string;
-  roleLabel: string;
+  hideSidebar: string;
+  showSidebar: string;
+  savedCount: (n: number) => string;
+  tableLabel: string;
+  rowsLabel: (n: number) => string;
+  starterCards: StarterCard[];
 }
 
 const COPY: Record<Lang, CopySchema> = {
   uz: {
-    tabChat: "Chat",
-    tabPrompts: "Tayyor savollar",
-    historyBtn: "Tarix",
-    newChat: "Yangi chat",
     chatsHeading: "Suhbatlar",
-    emptyChats: "Hozircha suhbat yo'q",
+    searchPlaceholder: "Suhbatlarni qidirish",
+    pinnedHeading: "Pin qilingan",
+    emptyHistory: "Hozircha suhbat yo'q",
+    noSearchResults: "Hech narsa topilmadi",
     buckets: {
       today: "Bugun",
       yesterday: "Kecha",
-      week: "Shu hafta",
-      older: "O'tgan hafta",
+      week: "Oxirgi 7 kun",
+      older: "Oldingi",
     },
     usageTitle: "Bugungi faollik",
-    usageSubtitle: "Xabarlar · Joriy brauzer",
+    usageSubtitle: (count) =>
+      `${count} / ${DAILY_SOFT_LIMIT} xabar · joriy brauzer`,
+    newChatTitle: "Yangi suhbat",
     welcomeTitle: (name) => `Salom, ${name}`,
-    welcomeDesc: "Qaysi ko'rsatkich yoki muammo bo'yicha tahlil qilaylik?",
-    placeholder:
-      "EduAI dan o'quvchilar, to'lovlar yoki lidlar haqida so'rang...",
-    contextHeading: "Kontekst",
+    welcomeDesc:
+      "O'quv markaz ma'lumotlari asosida tezkor tahlil, jadval va amaliy tavsiyalar oling.",
+    placeholder: "EduAI ga savol yozing...",
     allBranches: "Barcha filiallar",
-    modules: {
-      students: { label: "O'quvchilar", sub: "Faol va arxiv bazasi" },
-      groups: { label: "Guruhlar", sub: "Dars jadvali va oqim" },
-      finance: { label: "Moliya", sub: "To'lovlar va qarzdorlik" },
-      leads: { label: "Lidlar", sub: "Voronka va statuslar" },
-      attendance: { label: "Davomat", sub: "Kunlik qatnashish" },
-      courses: { label: "Kurslar", sub: "Yo'nalishlar va narxlar" },
-    },
-    activityTitle: "Suhbat faolligi",
-    activitySub: "7 kun",
-    msgsLabel: "ta xabar",
-    refreshedLabel: "Yangilandi",
-    justNow: "Hozir",
-    scopeLabel: "Qamrov",
-    tryAsking: "So'rab ko'ring",
-    quickActionsLabel: "Tavsiya etilgan tahlillar",
-    quickActions: [
-      {
-        title: "Qarzdorlar tahlili",
-        sub: "Eng muhim 3 ta harakat",
-        prompt:
-          "Qarzdorlar bo'yicha qisqa tahlil ber va undirish uchun 3 ta amaliy tavsiya yoz",
-      },
-      {
-        title: "Lidlar konversiyasi",
-        sub: "Voronkani kuchaytirish",
-        prompt:
-          "Lidlarni o'quvchiga aylantirish ko'rsatkichini oshirish uchun 3 ta tavsiya ber",
-      },
-      {
-        title: "Umumiy holat",
-        sub: "Qisqa rahbar xulosasi",
-        prompt:
-          "Markazning umumiy holati qanday? Muhim ko'rsatkichlarni jadval ko'rinishida chiqar",
-      },
-    ],
-    tryPrompts: [
-      "“Oxirgi davomat bo'yicha qaysi guruhlarda pasayish bor?”",
-      "“Bu oy daromadni oshirish uchun 3 ta tezkor qadam ber”",
-    ],
-    templates: [
-      {
-        title: "Haftalik direktor hisoboti",
-        desc: "O'quvchilar, moliya, lidlar va davomat bo'yicha ixcham executive summary.",
-        prompt:
-          "Markazning haftalik holati bo'yicha rahbar uchun qisqa hisobot tuzib ber.",
-        tag: "Tahlil",
-      },
-      {
-        title: "Qarzdorlar bilan ishlash rejasi",
-        desc: "Qarzdorlikni kamaytirish uchun bosqichma-bosqich eslatma strategiyasi.",
-        prompt:
-          "Qarzdorlarni kamaytirish bo'yicha aniq 3 bosqichli reja va yumshoq eslatma matni yoz.",
-        tag: "Moliya",
-      },
-      {
-        title: "Lid konversiyasini oshirish",
-        desc: "Yangi murojaatlarni sinov darsiga va to'lovga olib o'tish bo'yicha maslahatlar.",
-        prompt:
-          "Lidlarni sinov darsiga tezroq yozdirish va konversiyani oshirish bo'yicha amaliy tavsiyalar ber.",
-        tag: "Sotuv",
-      },
-      {
-        title: "Davomat va ushlab qolish",
-        desc: "O'quvchilar chiqib ketishining oldini olish uchun erta signallar.",
-        prompt:
-          "Davomat pasaygan o'quvchilar bilan qanday ishlash kerak? 4 ta amaliy qadam ber.",
-        tag: "Ta'lim",
-      },
-      {
-        title: "Ota-onalar uchun xabar",
-        desc: "Oylik natija va to'lov bo'yicha xushmuomala Telegram xabar shabloni.",
-        prompt:
-          "Ota-onalar uchun o'quvchining davomati va oylik rivojlanishi haqida chiroyli xabar matni yoz.",
-        tag: "Aloqa",
-      },
-      {
-        title: "Filiallar solishtirmasi",
-        desc: "Filiallar samaradorligini jadval va asosiy farqlar bilan ko'rish.",
-        prompt:
-          "Filiallar va kurslar holatini taqqoslab, qaysi yo'nalishga e'tibor berish kerakligini ayt.",
-        tag: "Strategiya",
-      },
-    ],
+    contextLabel: "faollik",
     chipStudents: "O'quvchilar",
     chipFinance: "Moliya",
     chipLeads: "Lidlar",
+    chipAttendance: "Davomat",
+    hintSend: "yuborish",
+    hintNewline: "yangi qator",
     copied: "Nusxa olindi",
+    chatCopied: "Butun suhbat nusxalandi",
     copyError: "Nusxalab bo'lmadi",
+    copyBtn: "Copy",
+    shareBtn: "Nusxa",
     retry: "Qayta urinish",
     errorFallback: "Javob olishda xatolik yuz berdi.",
-    thinking: "Tahlil qilinmoqda...",
-    deleteChat: "Suhbatni o'chirish",
-    clearHistory: "Hammasini tozalash",
-    roleLabel: "Rol",
+    thinking: "O'ylamoqda",
+    deleteChat: "O'chirish",
+    pinChat: "Mahkamlash",
+    unpinChat: "Bo'shatish",
+    clearHistory: "Tozalash",
+    hideSidebar: "Panelni yashirish",
+    showSidebar: "Panelni ochish",
+    savedCount: (n) => `${n} ta xabar`,
+    tableLabel: "Jadval",
+    rowsLabel: (n) => `${n} qator`,
+    starterCards: [
+      {
+        id: "overview",
+        tag: "Tahlil",
+        title: "Markazning umumiy holati",
+        desc: "O'quvchilar, guruhlar va daromadni jadval ko'rinishida solishtiring.",
+        prompt:
+          "Markazning umumiy holati qanday? Muhim ko'rsatkichlarni jadval ko'rinishida chiqar.",
+        icon: Sparkles,
+        accent:
+          "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300",
+      },
+      {
+        id: "debtors",
+        tag: "Moliya",
+        title: "Qarzdorlar bo'yicha tahlil",
+        desc: "To'lov kechikishlarini kamaytirish uchun aniq 3 ta qadam.",
+        prompt:
+          "Qarzdorlar bo'yicha qisqa tahlil ber va undirish uchun 3 ta amaliy tavsiya yoz.",
+        icon: Wallet,
+        accent:
+          "bg-amber-500/12 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300",
+      },
+      {
+        id: "leads",
+        tag: "Sotuv",
+        title: "Lid konversiyasini oshirish",
+        desc: "Yangi murojaatlarni sinov darsi va to'lovga olib o'tish.",
+        prompt:
+          "Lidlarni o'quvchiga aylantirish ko'rsatkichini oshirish uchun 3 ta tavsiya ber.",
+        icon: BarChart3,
+        accent:
+          "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
+      },
+      {
+        id: "attendance",
+        tag: "Davomat",
+        title: "Past davomat signallari",
+        desc: "Qaysi guruhlarda qatnashish pasayganini tezda aniqlang.",
+        prompt:
+          "Qaysi guruhlarda davomat pasaygan va ularni ushlab qolish uchun nima qilish kerak?",
+        icon: CalendarCheck,
+        accent:
+          "bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300",
+      },
+    ],
   },
   ru: {
-    tabChat: "Чат",
-    tabPrompts: "Готовые запросы",
-    historyBtn: "История",
-    newChat: "Новый чат",
     chatsHeading: "Чаты",
-    emptyChats: "Пока нет диалогов",
+    searchPlaceholder: "Поиск чатов",
+    pinnedHeading: "Закреплённые",
+    emptyHistory: "Пока нет диалогов",
+    noSearchResults: "Ничего не найдено",
     buckets: {
       today: "Сегодня",
       yesterday: "Вчера",
-      week: "На этой неделе",
+      week: "Последние 7 дней",
       older: "Ранее",
     },
     usageTitle: "Активность сегодня",
-    usageSubtitle: "Сообщений · Локальная сессия",
+    usageSubtitle: (count) =>
+      `${count} / ${DAILY_SOFT_LIMIT} сообщений · локально`,
+    newChatTitle: "Новый чат",
     welcomeTitle: (name) => `Привет, ${name}`,
-    welcomeDesc: "Какой показатель или задачу разберём сегодня?",
-    placeholder: "Спросите EduAI об учениках, оплатах или лидах...",
-    contextHeading: "Контекст",
+    welcomeDesc:
+      "Получайте быструю аналитику, таблицы и практические советы по данным центра.",
+    placeholder: "Напишите вопрос для EduAI...",
     allBranches: "Все филиалы",
-    modules: {
-      students: { label: "Ученики", sub: "Активная база и архив" },
-      groups: { label: "Группы", sub: "Расписание и потоки" },
-      finance: { label: "Финансы", sub: "Оплаты и задолженности" },
-      leads: { label: "Лиды", sub: "Воронка и статусы" },
-      attendance: { label: "Посещаемость", sub: "Ежедневный учёт" },
-      courses: { label: "Курсы", sub: "Направления и тарифы" },
-    },
-    activityTitle: "Активность чатов",
-    activitySub: "7 дней",
-    msgsLabel: "сообщений",
-    refreshedLabel: "Обновлено",
-    justNow: "Сейчас",
-    scopeLabel: "Охват",
-    tryAsking: "Попробуйте спросить",
-    quickActionsLabel: "Рекомендуемые разборы",
-    quickActions: [
-      {
-        title: "Анализ должников",
-        sub: "3 шага по возврату",
-        prompt: "Сделай краткий анализ должников и дай 3 практических совета",
-      },
-      {
-        title: "Конверсия лидов",
-        sub: "Усилить воронку",
-        prompt: "Дай 3 рекомендации для повышения конверсии лидов в ученики",
-      },
-      {
-        title: "Общее состояние",
-        sub: "Сводка для директора",
-        prompt:
-          "Какое общее состояние центра? Покажи ключевые показатели в таблице",
-      },
-    ],
-    tryPrompts: [
-      "«В каких группах просела посещаемость за последнее время?»",
-      "«Дай 3 быстрых шага для роста выручки в этом месяце»",
-    ],
-    templates: [
-      {
-        title: "Еженедельная сводка",
-        desc: "Краткий отчёт для руководителя по ученикам, финансам и лидам.",
-        prompt: "Составь краткий еженедельный отчёт о состоянии центра.",
-        tag: "Анализ",
-      },
-      {
-        title: "План по должникам",
-        desc: "Пошаговая стратегия снижения задолженности.",
-        prompt:
-          "Составь 3-шаговый план работы с должниками и текст мягкого напоминания.",
-        tag: "Финансы",
-      },
-      {
-        title: "Рост конверсии лидов",
-        desc: "Как быстрее переводить заявки на пробный урок.",
-        prompt:
-          "Дай практические советы по повышению конверсии лидов на пробный урок.",
-        tag: "Продажи",
-      },
-      {
-        title: "Удержание учеников",
-        desc: "Работа с пропусками и ранними сигналами оттока.",
-        prompt:
-          "Как работать с учениками, у которых снизилась посещаемость? Дай 4 шага.",
-        tag: "Обучение",
-      },
-      {
-        title: "Сообщение родителям",
-        desc: "Вежливый шаблон для Telegram о результатах за месяц.",
-        prompt:
-          "Напиши вежливое сообщение родителям о посещаемости и прогрессе ученика.",
-        tag: "Связь",
-      },
-      {
-        title: "Сравнение филиалов",
-        desc: "Наглядное сравнение эффективности филиалов и курсов.",
-        prompt: "Сравни состояние филиалов и курсов и укажи, где нужен фокус.",
-        tag: "Стратегия",
-      },
-    ],
+    contextLabel: "активность",
     chipStudents: "Ученики",
     chipFinance: "Финансы",
     chipLeads: "Лиды",
+    chipAttendance: "Посещаемость",
+    hintSend: "отправить",
+    hintNewline: "новая строка",
     copied: "Скопировано",
+    chatCopied: "Весь чат скопирован",
     copyError: "Не удалось скопировать",
+    copyBtn: "Copy",
+    shareBtn: "Копия",
     retry: "Повторить",
     errorFallback: "Ошибка при получении ответа.",
-    thinking: "Анализирую...",
-    deleteChat: "Удалить чат",
-    clearHistory: "Очистить всё",
-    roleLabel: "Роль",
+    thinking: "Думаю",
+    deleteChat: "Удалить",
+    pinChat: "Закрепить",
+    unpinChat: "Открепить",
+    clearHistory: "Очистить",
+    hideSidebar: "Скрыть панель",
+    showSidebar: "Показать панель",
+    savedCount: (n) => `${n} сообщ.`,
+    tableLabel: "Таблица",
+    rowsLabel: (n) => `${n} строк`,
+    starterCards: [
+      {
+        id: "overview",
+        tag: "Анализ",
+        title: "Общее состояние центра",
+        desc: "Сравните учеников, группы и выручку в удобной таблице.",
+        prompt:
+          "Какое общее состояние центра? Покажи ключевые показатели в таблице.",
+        icon: Sparkles,
+        accent:
+          "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300",
+      },
+      {
+        id: "debtors",
+        tag: "Финансы",
+        title: "Разбор задолженностей",
+        desc: "3 конкретных шага для снижения просрочек по оплатам.",
+        prompt: "Сделай краткий анализ должников и дай 3 практических шага.",
+        icon: Wallet,
+        accent:
+          "bg-amber-500/12 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300",
+      },
+      {
+        id: "leads",
+        tag: "Продажи",
+        title: "Рост конверсии лидов",
+        desc: "Как быстрее переводить заявки на пробный урок и оплату.",
+        prompt: "Дай 3 рекомендации для повышения конверсии лидов в ученики.",
+        icon: BarChart3,
+        accent:
+          "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
+      },
+      {
+        id: "attendance",
+        tag: "Посещаемость",
+        title: "Сигналы пропусков",
+        desc: "Найдите группы со снижением посещаемости и план удержания.",
+        prompt: "В каких группах упала посещаемость и как удержать учеников?",
+        icon: CalendarCheck,
+        accent:
+          "bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300",
+      },
+    ],
   },
   en: {
-    tabChat: "Chat",
-    tabPrompts: "Saved prompts",
-    historyBtn: "History",
-    newChat: "New chat",
     chatsHeading: "Chats",
-    emptyChats: "No conversations yet",
+    searchPlaceholder: "Search chats",
+    pinnedHeading: "Pinned",
+    emptyHistory: "No conversations yet",
+    noSearchResults: "No matches found",
     buckets: {
       today: "Today",
       yesterday: "Yesterday",
-      week: "This week",
-      older: "Last week",
+      week: "Previous 7 days",
+      older: "Older",
     },
     usageTitle: "Today's activity",
-    usageSubtitle: "Messages · Local browser session",
+    usageSubtitle: (count) =>
+      `${count} / ${DAILY_SOFT_LIMIT} messages · local session`,
+    newChatTitle: "New chat",
     welcomeTitle: (name) => `Hi, ${name}`,
-    welcomeDesc: "Which metric or issue should we analyze today?",
-    placeholder: "Ask EduAI about students, payments, or leads...",
-    contextHeading: "Context",
+    welcomeDesc:
+      "Get instant analysis, structured tables, and practical tips from your center data.",
+    placeholder: "Ask EduAI anything...",
     allBranches: "All branches",
-    modules: {
-      students: { label: "Students", sub: "Active & archived roster" },
-      groups: { label: "Groups", sub: "Schedules & cohorts" },
-      finance: { label: "Finance", sub: "Payments & balances" },
-      leads: { label: "Leads", sub: "Pipeline & statuses" },
-      attendance: { label: "Attendance", sub: "Daily check-ins" },
-      courses: { label: "Courses", sub: "Programs & pricing" },
-    },
-    activityTitle: "Chat activity",
-    activitySub: "7 days",
-    msgsLabel: "messages",
-    refreshedLabel: "Data refreshed",
-    justNow: "Just now",
-    scopeLabel: "Scope",
-    tryAsking: "Try asking",
-    quickActionsLabel: "Recommended plays",
-    quickActions: [
-      {
-        title: "Debtors overview",
-        sub: "3 recovery steps",
-        prompt:
-          "Give a concise analysis of debtors and 3 practical collection tips",
-      },
-      {
-        title: "Lead conversion",
-        sub: "Strengthen the funnel",
-        prompt: "Give 3 recommendations to improve lead-to-student conversion",
-      },
-      {
-        title: "Center health",
-        sub: "Executive snapshot",
-        prompt:
-          "What is the overall status of the center? Summarize key metrics in a table",
-      },
-    ],
-    tryPrompts: [
-      "“Which groups showed declining attendance recently?”",
-      "“Suggest 3 quick steps to boost revenue this month”",
-    ],
-    templates: [
-      {
-        title: "Weekly executive recap",
-        desc: "Compact summary across students, finance, leads, and attendance.",
-        prompt:
-          "Prepare a short weekly executive report on the center's performance.",
-        tag: "Analysis",
-      },
-      {
-        title: "Debtor recovery plan",
-        desc: "Step-by-step plan plus a polite reminder draft.",
-        prompt:
-          "Create a 3-step plan to reduce overdue balances and a polite reminder message.",
-        tag: "Finance",
-      },
-      {
-        title: "Boost lead conversion",
-        desc: "Move inquiries to trial lessons and enrollment faster.",
-        prompt:
-          "Give practical advice on converting more leads into trial lessons and enrollments.",
-        tag: "Sales",
-      },
-      {
-        title: "Student retention",
-        desc: "Early action playbook for declining attendance.",
-        prompt:
-          "How should we follow up with students whose attendance drops? Give 4 steps.",
-        tag: "Academics",
-      },
-      {
-        title: "Parent update draft",
-        desc: "Friendly Telegram update on progress and attendance.",
-        prompt:
-          "Write a polite Telegram message template for parents covering monthly progress.",
-        tag: "Comms",
-      },
-      {
-        title: "Branch comparison",
-        desc: "Compare branches and courses in a structured view.",
-        prompt:
-          "Compare our branches and courses and highlight where to focus next.",
-        tag: "Strategy",
-      },
-    ],
+    contextLabel: "activity",
     chipStudents: "Students",
     chipFinance: "Finance",
     chipLeads: "Leads",
+    chipAttendance: "Attendance",
+    hintSend: "send",
+    hintNewline: "new line",
     copied: "Copied",
+    chatCopied: "Conversation copied",
     copyError: "Could not copy",
+    copyBtn: "Copy",
+    shareBtn: "Copy",
     retry: "Retry",
     errorFallback: "Failed to get a response.",
-    thinking: "Thinking...",
-    deleteChat: "Delete chat",
-    clearHistory: "Clear all",
-    roleLabel: "Role",
+    thinking: "Thinking",
+    deleteChat: "Delete",
+    pinChat: "Pin",
+    unpinChat: "Unpin",
+    clearHistory: "Clear",
+    hideSidebar: "Hide sidebar",
+    showSidebar: "Show sidebar",
+    savedCount: (n) => `${n} msgs`,
+    tableLabel: "Table",
+    rowsLabel: (n) => `${n} rows`,
+    starterCards: [
+      {
+        id: "overview",
+        tag: "Analysis",
+        title: "Overall center status",
+        desc: "Compare students, groups, and revenue in one table.",
+        prompt:
+          "What is the overall status of the center? Show key metrics in a table.",
+        icon: Sparkles,
+        accent:
+          "bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300",
+      },
+      {
+        id: "debtors",
+        tag: "Finance",
+        title: "Overdue debtors review",
+        desc: "3 practical steps to reduce late tuition balances.",
+        prompt:
+          "Give a short analysis of debtors and 3 practical collection tips.",
+        icon: Wallet,
+        accent:
+          "bg-amber-500/12 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300",
+      },
+      {
+        id: "leads",
+        tag: "Sales",
+        title: "Boost lead conversion",
+        desc: "Turn more inquiries into trial lessons and enrollments.",
+        prompt: "Give 3 recommendations to improve lead-to-student conversion.",
+        icon: BarChart3,
+        accent:
+          "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
+      },
+      {
+        id: "attendance",
+        tag: "Attendance",
+        title: "Attendance drop signals",
+        desc: "Spot groups with lower attendance and retention steps.",
+        prompt:
+          "Which groups show lower attendance and what should we do next?",
+        icon: CalendarCheck,
+        accent:
+          "bg-sky-500/12 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300",
+      },
+    ],
   },
 };
-
-const GLASS_PANEL =
-  "rounded-[24px] border border-white/80 bg-white/62 shadow-[0_12px_36px_-20px_rgba(15,23,42,0.18)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-slate-900/68 dark:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.65)]";
-
-const GLASS_PILL_BTN =
-  "inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/68 px-3.5 py-2 text-[13px] font-medium text-slate-700 shadow-xs backdrop-blur-md transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.09] dark:bg-slate-900/65 dark:text-slate-200 dark:hover:bg-slate-800/80 dark:hover:text-white";
 
 export function AiChatPage() {
   const { user } = useAuth();
@@ -725,20 +673,33 @@ export function AiChatPage() {
     const initial = loadSessions(storageKey);
     return initial[0]?.id ?? null;
   });
-  const [activeTab, setActiveTab] = useState<ActiveTab>("chat");
+  const [searchQuery, setSearchQuery] = useState("");
   const [input, setInput] = useState("");
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [streamingText, setStreamingText] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [referenceNow, setReferenceNow] = useState<number>(() => getNow());
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const streamTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     saveSessions(storageKey, sessions);
   }, [sessions, storageKey]);
+
+  useEffect(() => {
+    return () => {
+      if (streamTimerRef.current !== null) {
+        window.clearInterval(streamTimerRef.current);
+      }
+    };
+  }, []);
 
   const activeSession = useMemo(
     () => sessions.find((s) => s.id === activeSessionId) ?? null,
@@ -752,7 +713,32 @@ export function AiChatPage() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages.length, loading]);
+  }, [messages.length, loading, streamingText]);
+
+  const stopStream = () => {
+    if (streamTimerRef.current !== null) {
+      window.clearInterval(streamTimerRef.current);
+      streamTimerRef.current = null;
+    }
+    setStreamingMsgId(null);
+    setStreamingText("");
+  };
+
+  const filteredSessions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const sorted = [...sessions].sort((a, b) => b.updatedAt - a.updatedAt);
+    if (!q) return sorted;
+    return sorted.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.messages.some((m) => m.content.toLowerCase().includes(q)),
+    );
+  }, [sessions, searchQuery]);
+
+  const pinnedSessions = useMemo(
+    () => filteredSessions.filter((s) => s.pinned),
+    [filteredSessions],
+  );
 
   const groupedSessions = useMemo(() => {
     const groups: Record<HistoryBucket, ChatSession[]> = {
@@ -761,49 +747,57 @@ export function AiChatPage() {
       week: [],
       older: [],
     };
-    const sorted = [...sessions].sort((a, b) => b.updatedAt - a.updatedAt);
-    for (const s of sorted) {
+    for (const s of filteredSessions) {
+      if (s.pinned) continue;
       groups[getHistoryBucket(s.updatedAt, referenceNow)].push(s);
     }
     return groups;
-  }, [sessions, referenceNow]);
+  }, [filteredSessions, referenceNow]);
 
-  const activityStats = useMemo(() => {
+  const todayMessageCount = useMemo(() => {
     const todayStart = getStartOfDay(referenceNow);
-    const days = Array.from({ length: 7 }, (_, idx) => {
-      const start = todayStart - (6 - idx) * 86_400_000;
-      const end = start + 86_400_000;
-      let count = 0;
-      for (const s of sessions) {
-        for (const m of s.messages) {
-          if (m.createdAt >= start && m.createdAt < end) count += 1;
-        }
+    let count = 0;
+    for (const s of sessions) {
+      for (const m of s.messages) {
+        if (m.createdAt >= todayStart) count += 1;
       }
-      return { start, count };
-    });
-
-    const todayCount = days[6]?.count ?? 0;
-    const totalMessages = sessions.reduce(
-      (acc, s) => acc + s.messages.length,
-      0,
-    );
-    const maxDay = Math.max(1, ...days.map((d) => d.count));
-
-    return { days, todayCount, totalMessages, maxDay };
+    }
+    return count;
   }, [sessions, referenceNow]);
+
+  const usagePercent = Math.min(
+    100,
+    Math.round((todayMessageCount / DAILY_SOFT_LIMIT) * 100),
+  );
 
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || "Admin";
+  const initials = (user?.full_name ?? "ED")
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
   const branchLabel = activeBranch?.name || c.allBranches;
 
   const handleNewChat = () => {
+    stopStream();
     setActiveSessionId(null);
-    setActiveTab("chat");
     setLastFailedPrompt(null);
+    setSelectedTag(null);
     setMobileHistoryOpen(false);
     setTimeout(() => textareaRef.current?.focus(), 50);
   };
 
+  const handleTogglePin = (id: string) => {
+    setSessions((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, pinned: !s.pinned } : s)),
+    );
+  };
+
   const handleDeleteSession = (id: string) => {
+    if (activeSessionId === id) {
+      stopStream();
+    }
     setSessions((prev) => {
       const next = prev.filter((s) => s.id !== id);
       if (activeSessionId === id) {
@@ -814,16 +808,17 @@ export function AiChatPage() {
   };
 
   const handleClearAll = () => {
+    stopStream();
     setSessions([]);
     setActiveSessionId(null);
     setLastFailedPrompt(null);
   };
 
-  const handleCopy = async (id: string, text: string) => {
+  const handleCopy = async (id: string, text: string, customToast?: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
-      toast.success(c.copied);
+      toast.success(customToast ?? c.copied);
       setTimeout(
         () => setCopiedId((prev) => (prev === id ? null : prev)),
         1800,
@@ -833,12 +828,48 @@ export function AiChatPage() {
     }
   };
 
-  const sendMessage = async (rawText: string) => {
-    const text = rawText.trim();
-    if (!text || loading) return;
+  const handleCopyWholeChat = () => {
+    if (!activeSession || activeSession.messages.length === 0) return;
+    const text = activeSession.messages
+      .map((m) => `${m.role === "user" ? firstName : "EduAI"}: ${m.content}`)
+      .join("\n\n");
+    void handleCopy("whole-chat", text, c.chatCopied);
+  };
 
-    setActiveTab("chat");
+  const startTypewriterReveal = (msgId: string, fullText: string) => {
+    stopStream();
+    const tokens = fullText.split(/(\s+)/);
+    let idx = 0;
+    const chunkSize = tokens.length > 260 ? 5 : tokens.length > 120 ? 3 : 2;
+    setStreamingMsgId(msgId);
+    setStreamingText("");
+
+    streamTimerRef.current = window.setInterval(() => {
+      idx += chunkSize;
+      if (idx >= tokens.length) {
+        if (streamTimerRef.current !== null) {
+          window.clearInterval(streamTimerRef.current);
+          streamTimerRef.current = null;
+        }
+        setStreamingMsgId(null);
+        setStreamingText("");
+        return;
+      }
+      setStreamingText(tokens.slice(0, idx).join(""));
+    }, 24);
+  };
+
+  const sendMessage = async (rawText: string, explicitTag?: string) => {
+    const clean = rawText.trim();
+    if (!clean || loading) return;
+
+    stopStream();
+
+    const tagToUse = explicitTag ?? selectedTag ?? undefined;
+    const composedPrompt = tagToUse ? `[${tagToUse}] ${clean}` : clean;
+
     setInput("");
+    setSelectedTag(null);
     setLastFailedPrompt(null);
 
     const now = getNow();
@@ -847,8 +878,9 @@ export function AiChatPage() {
     const userMsg: ChatMessage = {
       id: createId("user"),
       role: "user",
-      content: text,
+      content: clean,
       createdAt: now,
+      tag: tagToUse,
     };
 
     const existingHistory = (activeSession?.messages ?? []).map((m) => ({
@@ -861,7 +893,7 @@ export function AiChatPage() {
       targetSessionId = createId("chat");
       const newSession: ChatSession = {
         id: targetSessionId,
-        title: text.length > 42 ? `${text.slice(0, 42)}...` : text,
+        title: clean.length > 42 ? `${clean.slice(0, 42)}...` : clean,
         updatedAt: now,
         messages: [userMsg],
       };
@@ -884,7 +916,7 @@ export function AiChatPage() {
     setLoading(true);
     try {
       const reply = await aiApi.chat({
-        message: text,
+        message: composedPrompt,
         branch_id: activeBranchId ?? undefined,
         history: existingHistory,
         lang,
@@ -911,10 +943,11 @@ export function AiChatPage() {
             : s,
         ),
       );
+      startTypewriterReveal(assistantMsg.id, reply);
     } catch (err) {
       const msg = extractAiError(err) || c.errorFallback;
       toast.error(msg);
-      setLastFailedPrompt(text);
+      setLastFailedPrompt(clean);
     } finally {
       setLoading(false);
     }
@@ -932,113 +965,176 @@ export function AiChatPage() {
     }
   };
 
-  const usagePercent = Math.min(
-    100,
-    Math.round((activityStats.todayCount / DAILY_SOFT_LIMIT) * 100),
-  );
+  const renderSessionRow = (session: ChatSession) => {
+    const isActive = session.id === activeSessionId;
+    return (
+      <div
+        key={session.id}
+        className={`group flex items-center gap-1.5 rounded-xl px-2.5 py-2 transition-all ${
+          isActive
+            ? "bg-white font-semibold text-slate-900 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.22)] ring-1 ring-slate-900/[0.04] dark:bg-white/[0.12] dark:text-white dark:ring-white/[0.09]"
+            : "font-medium text-slate-600 hover:bg-white/55 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            stopStream();
+            setActiveSessionId(session.id);
+            setMobileHistoryOpen(false);
+          }}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        >
+          {session.pinned && (
+            <Bookmark className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+          )}
+          <span className="truncate text-[13px]">{session.title}</span>
+        </button>
 
-  const contextModules = [
-    { icon: Users, ...c.modules.students },
-    { icon: BookOpen, ...c.modules.groups },
-    { icon: Wallet, ...c.modules.finance },
-    { icon: BarChart3, ...c.modules.leads },
-    { icon: CalendarCheck, ...c.modules.attendance },
-    { icon: Database, ...c.modules.courses },
-  ];
-
-  const renderHistoryContent = () => (
-    <>
-      <div className="mb-3 flex items-center justify-between px-1">
-        <h3 className="text-[14px] font-bold text-slate-900 dark:text-white">
-          {c.chatsHeading}
-        </h3>
-        {sessions.length > 0 && (
+        <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
           <button
             type="button"
-            onClick={handleClearAll}
-            title={c.clearHistory}
-            className="text-[11px] font-medium text-slate-400 transition-colors hover:text-rose-600 dark:hover:text-rose-400"
+            onClick={() => handleTogglePin(session.id)}
+            title={session.pinned ? c.unpinChat : c.pinChat}
+            aria-label={session.pinned ? c.unpinChat : c.pinChat}
+            className="rounded-md p-1 text-slate-400 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-700 dark:hover:bg-white/[0.1] dark:hover:text-slate-200"
           >
-            {c.clearHistory}
+            {session.pinned ? (
+              <PinOff className="h-3 w-3" />
+            ) : (
+              <Pin className="h-3 w-3" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleDeleteSession(session.id)}
+            title={c.deleteChat}
+            aria-label={c.deleteChat}
+            className="rounded-md p-1 text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderSidebarBody = (isMobile = false) => (
+    <>
+      <div className="flex items-center justify-between px-1">
+        <h3 className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+          {c.chatsHeading}
+        </h3>
+        <div className="flex items-center gap-0.5">
+          {!isMobile && (
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              title={c.hideSidebar}
+              aria-label={c.hideSidebar}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-white/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleNewChat}
+            title={c.newChatTitle}
+            aria-label={c.newChatTitle}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white/70 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
+          >
+            <SquarePen className="h-4 w-4" />
+          </button>
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setMobileHistoryOpen(false)}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:bg-slate-900/[0.06] dark:text-slate-400 dark:hover:bg-white/[0.08]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Search chats input */}
+      <div className="mt-3 flex items-center gap-2 rounded-xl border border-slate-900/[0.06] bg-white/70 px-2.5 py-2 shadow-xs backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-950/45">
+        <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={c.searchPlaceholder}
+          className="w-full text-[12.5px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+          style={{
+            backgroundColor: "transparent",
+            border: "none",
+            boxShadow: "none",
+            backdropFilter: "none",
+            WebkitBackdropFilter: "none",
+            padding: 0,
+          }}
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery("")}
+            className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+          >
+            <X className="h-3 w-3" />
           </button>
         )}
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto pr-0.5">
+      {/* Real chat history only */}
+      <div className="mt-4 flex-1 space-y-4 overflow-y-auto pr-0.5">
         {sessions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300/70 px-3 py-8 text-center dark:border-white/[0.1]">
-            <MessageSquare className="mb-2 h-5 w-5 text-slate-400" />
-            <p className="text-[12px] text-slate-500 dark:text-slate-400">
-              {c.emptyChats}
-            </p>
-          </div>
+          <p className="px-2 py-10 text-center text-[12px] text-slate-400 dark:text-slate-500">
+            {c.emptyHistory}
+          </p>
+        ) : filteredSessions.length === 0 ? (
+          <p className="px-2 py-6 text-center text-[12px] text-slate-500 dark:text-slate-400">
+            {c.noSearchResults}
+          </p>
         ) : (
-          (["today", "yesterday", "week", "older"] as HistoryBucket[]).map(
-            (bucket) => {
-              const items = groupedSessions[bucket];
-              if (items.length === 0) return null;
-              return (
-                <div key={bucket} className="space-y-1">
-                  <p className="px-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                    {c.buckets[bucket]}
-                  </p>
-                  {items.map((session) => {
-                    const isActive =
-                      session.id === activeSessionId && activeTab === "chat";
-                    return (
-                      <div
-                        key={session.id}
-                        className={`group flex items-center gap-2 rounded-xl px-2.5 py-2 transition-all ${
-                          isActive
-                            ? "bg-white/95 text-slate-900 shadow-[0_6px_18px_-10px_rgba(15,23,42,0.22)] dark:bg-white/[0.12] dark:text-white"
-                            : "text-slate-600 hover:bg-white/55 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveSessionId(session.id);
-                            setActiveTab("chat");
-                            setMobileHistoryOpen(false);
-                          }}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                        >
-                          <span
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full border ${
-                              isActive
-                                ? "border-slate-900 bg-slate-900 dark:border-white dark:bg-white"
-                                : "border-slate-300 bg-transparent dark:border-slate-600"
-                            }`}
-                          />
-                          <span className="truncate text-[12.5px] font-medium">
-                            {session.title}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSession(session.id)}
-                          aria-label={c.deleteChat}
-                          className="shrink-0 rounded-md p-1 text-slate-400 opacity-0 transition-all hover:bg-rose-500/10 hover:text-rose-600 group-hover:opacity-100 dark:hover:text-rose-400"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            },
-          )
+          <>
+            {pinnedSessions.length > 0 && (
+              <div className="space-y-1">
+                <p className="px-2.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  {c.pinnedHeading}
+                </p>
+                {pinnedSessions.map(renderSessionRow)}
+              </div>
+            )}
+
+            {(["today", "yesterday", "week", "older"] as HistoryBucket[]).map(
+              (bucket) => {
+                const items = groupedSessions[bucket];
+                if (items.length === 0) return null;
+                return (
+                  <div key={bucket} className="space-y-1">
+                    <p className="px-2.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                      {c.buckets[bucket]}
+                    </p>
+                    {items.map(renderSessionRow)}
+                  </div>
+                );
+              },
+            )}
+          </>
         )}
       </div>
 
-      <div className="mt-3 rounded-2xl border border-slate-900/[0.05] bg-slate-900/[0.035] p-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
+      {/* Bottom activity card */}
+      <div className="mt-4 rounded-2xl border border-slate-900/[0.06] bg-white/60 p-3.5 shadow-xs dark:border-white/[0.08] dark:bg-white/[0.04]">
         <div className="flex items-center justify-between text-[12px]">
-          <span className="font-semibold text-slate-800 dark:text-slate-100">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
+            <Sparkles className="h-3.5 w-3.5 text-slate-500 dark:text-slate-300" />
             {c.usageTitle}
           </span>
-          <span className="font-num font-semibold text-slate-700 tabular-nums dark:text-slate-200">
-            {activityStats.todayCount} / {DAILY_SOFT_LIMIT}
+          <span className="font-num text-[11.5px] font-semibold text-slate-600 tabular-nums dark:text-slate-300">
+            {usagePercent}%
           </span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.08] dark:bg-white/[0.1]">
@@ -1047,291 +1143,379 @@ export function AiChatPage() {
             style={{ width: `${usagePercent}%` }}
           />
         </div>
-        <p className="mt-1.5 text-[10.5px] text-slate-500 dark:text-slate-400">
-          {c.usageSubtitle}
-        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="truncate text-[10.5px] text-slate-500 dark:text-slate-400">
+            {c.usageSubtitle(todayMessageCount)}
+          </p>
+          {sessions.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="shrink-0 text-[10.5px] font-medium text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+            >
+              {c.clearHistory}
+            </button>
+          )}
+        </div>
       </div>
     </>
   );
 
+  const ringRadius = 6;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset =
+    ringCircumference - (usagePercent / 100) * ringCircumference;
+
+  const chipItems = [
+    { label: c.chipStudents, icon: Users },
+    { label: c.chipFinance, icon: Wallet },
+    { label: c.chipLeads, icon: BarChart3 },
+    { label: c.chipAttendance, icon: CalendarCheck },
+  ];
+
   return (
-    <div className="relative flex h-[calc(100dvh-5.5rem)] min-h-[640px] flex-col overflow-hidden rounded-[28px] border border-white/75 bg-white/25 p-2 shadow-[0_18px_55px_-28px_rgba(50,65,120,.28)] backdrop-blur-2xl dark:border-white/[0.08] dark:bg-slate-950/30 sm:p-2.5">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute -left-24 top-8 h-80 w-80 rounded-full bg-sky-200/55 blur-[105px] dark:bg-blue-900/20" />
-        <div className="absolute left-[34%] top-0 h-96 w-96 rounded-full bg-amber-100/55 blur-[120px] dark:bg-amber-900/10" />
-        <div className="absolute right-[5%] top-16 h-[30rem] w-[30rem] rounded-full bg-pink-200/55 blur-[130px] dark:bg-fuchsia-900/15" />
-      </div>
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        {/* Top Toolbar */}
-        <div className="flex min-h-[48px] items-center justify-between gap-3 border-b border-white/55 px-3 pb-2 pt-1 dark:border-white/[0.07]">
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-semibold text-slate-800 dark:text-slate-100">
-              {sessions.find((session) => session.id === activeSessionId)
-                ?.title ?? c.tabChat}
-            </div>
-            <div className="mt-0.5 truncate text-[10.5px] text-slate-500 dark:text-slate-400">
-              {branchLabel}
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab("chat")}
-              className={`hidden rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${activeTab === "chat" ? "bg-white/80 text-slate-900 shadow-sm" : "text-slate-500 hover:bg-white/50"}`}
-            >
-              {c.tabChat}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("prompts")}
-              className={`hidden rounded-full px-3 py-1.5 text-[11px] font-semibold transition-all ${activeTab === "prompts" ? "bg-white/80 text-slate-900 shadow-sm" : "text-slate-500 hover:bg-white/50"}`}
-            >
-              {c.tabPrompts}
-            </button>
+    <div
+      className={`grid h-[calc(100vh-7.5rem)] min-h-[620px] gap-4 ${
+        sidebarOpen
+          ? "grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)]"
+          : "grid-cols-1"
+      }`}
+    >
+      {/* Left Chats Sidebar */}
+      {sidebarOpen && (
+        <aside className="hidden min-h-0 flex-col rounded-[26px] border border-white/85 bg-white/64 p-3.5 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.18)] backdrop-blur-2xl lg:flex dark:border-white/[0.08] dark:bg-slate-900/70 dark:shadow-[0_18px_42px_-24px_rgba(0,0,0,0.65)]">
+          {renderSidebarBody(false)}
+        </aside>
+      )}
+
+      {/* Main Open Chat Workspace */}
+      <section className="relative flex min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/65 bg-white/28 p-3 shadow-[0_14px_42px_-26px_rgba(15,23,42,0.2)] backdrop-blur-xl sm:p-4 dark:border-white/[0.06] dark:bg-slate-950/32">
+        {/* Soft ambient aurora glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 h-[360px] w-[620px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.2)_0%,rgba(236,72,153,0.12)_46%,transparent_72%)] blur-3xl dark:bg-[radial-gradient(circle,rgba(99,102,241,0.22)_0%,rgba(14,165,233,0.1)_48%,transparent_74%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-12 right-12 h-[220px] w-[320px] rounded-full bg-[radial-gradient(circle,rgba(251,146,60,0.14)_0%,transparent_70%)] blur-3xl dark:bg-[radial-gradient(circle,rgba(236,72,153,0.12)_0%,transparent_70%)]"
+        />
+
+        {/* Top Minimal Sub-bar */}
+        <div className="relative z-10 mb-2 flex items-center justify-between gap-2 px-1">
+          <div className="flex min-w-0 items-center gap-2">
+            {!sidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                title={c.showSidebar}
+                aria-label={c.showSidebar}
+                className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/80 bg-white/65 text-slate-600 shadow-xs backdrop-blur-md transition-colors hover:bg-white lg:flex dark:border-white/[0.09] dark:bg-slate-900/65 dark:text-slate-300"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setMobileHistoryOpen(true)}
-              className={`${GLASS_PILL_BTN} lg:hidden`}
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/80 bg-white/65 text-slate-600 shadow-xs backdrop-blur-md lg:hidden dark:border-white/[0.09] dark:bg-slate-900/65 dark:text-slate-300"
             >
-              <History className="h-3.5 w-3.5" />
-              <span>{c.historyBtn}</span>
+              <PanelLeftOpen className="h-4 w-4" />
             </button>
-            <div className={`${GLASS_PILL_BTN} hidden sm:inline-flex`}>
-              <Building2 className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
-              <span className="max-w-[140px] truncate">{branchLabel}</span>
+
+            <h3 className="truncate text-[14.5px] font-bold tracking-tight text-slate-900 dark:text-white">
+              {activeSession?.title ?? c.newChatTitle}
+            </h3>
+
+            <span className="hidden shrink-0 items-center gap-1 rounded-full border border-white/85 bg-white/75 px-2.5 py-0.5 text-[11.5px] font-semibold text-slate-700 shadow-xs backdrop-blur-md sm:inline-flex dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-slate-100">
+              <Sparkles className="h-3 w-3 text-indigo-500 dark:text-indigo-300" />
+              EduAI
+            </span>
+
+            <span className="hidden text-[11.5px] text-slate-500 md:inline dark:text-slate-400">
+              {messages.length > 0
+                ? c.savedCount(messages.length)
+                : branchLabel}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="hidden h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white ring-2 ring-white/70 sm:flex dark:bg-white dark:text-slate-950 dark:ring-white/20">
+              {initials}
             </div>
+
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={handleCopyWholeChat}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/80 bg-white/70 px-3 text-[12px] font-medium text-slate-700 shadow-xs backdrop-blur-md transition-colors hover:bg-white hover:text-slate-900 dark:border-white/[0.09] dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.12]"
+              >
+                {copiedId === "whole-chat" ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-500" />
+                ) : (
+                  <Share2 className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden sm:inline">{c.shareBtn}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleNewChat}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-[12px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(15,23,42,.55)] transition-all hover:bg-slate-800 active:scale-[0.98] dark:bg-white dark:text-slate-950"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-slate-900 px-3.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.5)] transition-all hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{c.newChat}</span>
+              <SquarePen className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{c.newChatTitle}</span>
             </button>
           </div>
         </div>
 
-        {/* 3-Column Copilot Workspace */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 pt-2 lg:grid-cols-[214px_minmax(0,1fr)]">
-          {/* Left Panel: Chats History */}
-          <aside
-            className={`${GLASS_PANEL} hidden min-h-0 flex-col rounded-[22px] border border-white/75 bg-white/55 p-3 shadow-[0_14px_38px_-24px_rgba(15,23,42,.25)] backdrop-blur-2xl lg:flex`}
-          >
-            {renderHistoryContent()}
-          </aside>
-
-          {/* Center: Floating Chat Canvas */}
-          <section className="flex min-h-0 min-w-0 flex-col rounded-[22px] border border-white/35 bg-white/[0.08] px-2 pb-2 backdrop-blur-sm">
-            {activeTab === "prompts" ? (
-              <div className="flex-1 overflow-y-auto pr-1">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {c.templates.map((tpl) => (
-                    <button
-                      key={tpl.title}
-                      type="button"
-                      onClick={() => void sendMessage(tpl.prompt)}
-                      className={`${GLASS_PANEL} flex flex-col items-start gap-2 p-4 text-left transition-all hover:-translate-y-0.5 hover:bg-white/80 dark:hover:bg-slate-900/80`}
-                    >
-                      <span className="rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
-                        {tpl.tag}
-                      </span>
-                      <h4 className="text-[14px] font-bold text-slate-900 dark:text-white">
-                        {tpl.title}
-                      </h4>
-                      <p className="text-[12.5px] leading-relaxed text-slate-500 dark:text-slate-400">
-                        {tpl.desc}
-                      </p>
-                    </button>
-                  ))}
-                </div>
+        {/* Message Thread / Bento Empty State */}
+        <div className="relative z-10 flex-1 overflow-y-auto px-1 pb-4 pt-2">
+          {messages.length === 0 ? (
+            <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-6">
+              <div className="mb-4 flex h-13 w-13 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-[0_16px_34px_-12px_rgba(15,23,42,0.55)] ring-4 ring-white/60 dark:bg-white dark:text-slate-950 dark:ring-white/15">
+                <Sparkles className="h-6 w-6" />
               </div>
-            ) : (
-              <div className="flex-1 overflow-y-auto px-2 pb-4 pt-2">
-                {messages.length === 0 ? (
-                  <div className="mx-auto flex max-w-2xl flex-col items-center justify-center py-8 text-center sm:py-14">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-[0_12px_28px_-10px_rgba(15,23,42,0.55)] dark:bg-white dark:text-slate-950">
-                      <Sparkles className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                      {c.welcomeTitle(firstName)}
-                    </h3>
-                    <p className="mt-1.5 max-w-md text-[14px] text-slate-500 dark:text-slate-400">
-                      {c.welcomeDesc}
-                    </p>
+              <h2 className="text-center text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {c.welcomeTitle(firstName)}
+              </h2>
+              <p className="mt-2 max-w-md text-center text-[14px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {c.welcomeDesc}
+              </p>
 
-                    <div className="mt-7 w-full text-left">
-                      <p className="mb-2.5 px-1 text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
-                        {c.quickActionsLabel}
-                      </p>
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                        {c.quickActions.map((action, idx) => {
-                          const Icon =
-                            [Wallet, BarChart3, Sparkles][idx] ?? Sparkles;
-                          return (
-                            <button
-                              key={action.title}
-                              type="button"
-                              onClick={() => void sendMessage(action.prompt)}
-                              className="flex flex-col items-start gap-2.5 rounded-2xl border border-white/80 bg-white/70 p-3.5 text-left shadow-xs backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:bg-white/90 dark:border-white/[0.08] dark:bg-slate-900/65 dark:hover:bg-slate-800/80"
-                            >
-                              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900/[0.05] text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <div>
-                                <p className="text-[13px] font-semibold text-slate-900 dark:text-white">
-                                  {action.title}
-                                </p>
-                                <p className="mt-0.5 text-[11.5px] text-slate-500 dark:text-slate-400">
-                                  {action.sub}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mx-auto max-w-3xl space-y-5">
-                    {messages.map((msg) =>
-                      msg.role === "user" ? (
-                        <div key={msg.id} className="flex justify-end">
-                          <div className="max-w-[82%] rounded-[20px] rounded-tr-md bg-slate-900 px-4 py-2.5 text-[13.5px] font-medium leading-relaxed text-white shadow-[0_10px_24px_-12px_rgba(15,23,42,0.55)] dark:bg-white dark:text-slate-950">
-                            {msg.content}
-                          </div>
-                        </div>
-                      ) : (
-                        <div key={msg.id} className="flex items-start gap-3">
-                          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
-                            <Sparkles className="h-3.5 w-3.5" />
-                          </div>
-                          <div className="group min-w-0 flex-1 space-y-2">
-                            <FormattedMessage content={msg.content} />
-                            <div className="flex items-center gap-2 pt-0.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void handleCopy(msg.id, msg.content)
-                                }
-                                className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/55 px-2.5 py-1 text-[11px] font-medium text-slate-500 backdrop-blur-md transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.08] dark:bg-slate-900/55 dark:text-slate-400 dark:hover:text-white"
-                              >
-                                {copiedId === msg.id ? (
-                                  <Check className="h-3 w-3 text-emerald-600" />
-                                ) : (
-                                  <Copy className="h-3 w-3" />
-                                )}
-                                <span>
-                                  {copiedId === msg.id ? c.copied : "Copy"}
-                                </span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ),
-                    )}
-
-                    {loading && (
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-950">
-                          <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-                        </div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/65 px-3.5 py-1.5 text-[12.5px] font-medium text-slate-600 backdrop-blur-md dark:border-white/[0.08] dark:bg-slate-900/65 dark:text-slate-300">
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.2s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500 [animation-delay:-0.1s]" />
-                          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-500" />
-                          <span>{c.thinking}</span>
-                        </div>
-                      </div>
-                    )}
-
-                    {lastFailedPrompt && !loading && (
-                      <div className="flex items-center justify-start pl-10">
-                        <button
-                          type="button"
-                          onClick={() => void sendMessage(lastFailedPrompt)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3.5 py-1.5 text-[12px] font-semibold text-rose-700 transition-colors hover:bg-rose-500/20 dark:text-rose-300"
+              <div className="mt-7 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+                {c.starterCards.map((card) => {
+                  const Icon = card.icon;
+                  return (
+                    <button
+                      key={card.id}
+                      type="button"
+                      onClick={() => void sendMessage(card.prompt, card.tag)}
+                      className="group flex flex-col items-start gap-2.5 rounded-2xl border border-white/85 bg-white/70 p-4 text-left shadow-[0_10px_28px_-18px_rgba(15,23,42,0.18)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-white hover:bg-white/88 dark:border-white/[0.08] dark:bg-white/[0.045] dark:hover:border-white/[0.15] dark:hover:bg-white/[0.08]"
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.accent}`}
                         >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          <span>{c.retry}</span>
-                        </button>
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="rounded-full bg-slate-900/[0.05] px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600 dark:bg-white/[0.07] dark:text-slate-300">
+                          {card.tag}
+                        </span>
                       </div>
-                    )}
+                      <div>
+                        <p className="text-[13.5px] font-bold text-slate-900 dark:text-white">
+                          {card.title}
+                        </p>
+                        <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500 dark:text-slate-400">
+                          {card.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-3xl space-y-6 py-2">
+              <p className="text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                {formatMessageTime(messages[0].createdAt)}
+              </p>
 
-                    <div ref={bottomRef} />
+              {messages.map((msg) => {
+                if (msg.role === "user") {
+                  return (
+                    <div
+                      key={msg.id}
+                      className="flex flex-col items-end gap-1.5"
+                    >
+                      {msg.tag && (
+                        <span className="rounded-full bg-slate-900/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-white/[0.07] dark:text-slate-400">
+                          {msg.tag}
+                        </span>
+                      )}
+                      <div className="max-w-[80%] rounded-[22px] rounded-tr-md border border-white/85 bg-white/86 px-4 py-2.5 text-[14.5px] leading-relaxed text-slate-900 shadow-[0_6px_20px_-12px_rgba(15,23,42,0.18)] backdrop-blur-xl dark:border-white/[0.1] dark:bg-slate-800/88 dark:text-white">
+                        {msg.content}
+                      </div>
+                    </div>
+                  );
+                }
+
+                const isStreaming = streamingMsgId === msg.id;
+                const displayContent = isStreaming
+                  ? streamingText
+                  : msg.content;
+
+                return (
+                  <div key={msg.id} className="group flex items-start gap-3.5">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
+                      <Sparkles
+                        className={`h-3.5 w-3.5 ${isStreaming ? "animate-pulse" : ""}`}
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <FormattedMessage
+                        content={displayContent}
+                        tableLabel={c.tableLabel}
+                        rowsLabel={c.rowsLabel}
+                      />
+                      {isStreaming && (
+                        <span className="inline-block h-4 w-1.5 animate-pulse rounded-full bg-slate-500/70 align-middle dark:bg-slate-300/80" />
+                      )}
+
+                      {!isStreaming && (
+                        <div className="flex items-center gap-1 pt-0.5 opacity-80 transition-opacity group-hover:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopy(msg.id, msg.content)}
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-slate-500 transition-colors hover:bg-white/75 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.08] dark:hover:text-white"
+                          >
+                            {copiedId === msg.id ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                            <span>
+                              {copiedId === msg.id ? c.copied : c.copyBtn}
+                            </span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
+                );
+              })}
+
+              {/* Clean Gemini/ChatGPT/Claude-style Thinking indicator */}
+              {loading && (
+                <div className="flex items-center gap-3.5 py-1">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
+                    <Sparkles className="h-3.5 w-3.5 animate-spin [animation-duration:3s]" />
+                  </div>
+                  <div className="flex items-center gap-2 text-[14px] font-medium text-slate-500 dark:text-slate-400">
+                    <span>{c.thinking}</span>
+                    <span className="inline-flex items-center gap-1 pt-0.5">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.3s] dark:bg-slate-500" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.15s] dark:bg-slate-500" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 dark:bg-slate-500" />
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {lastFailedPrompt && !loading && (
+                <div className="pl-10">
+                  <button
+                    type="button"
+                    onClick={() => void sendMessage(lastFailedPrompt)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3.5 py-1.5 text-[12px] font-semibold text-rose-700 transition-colors hover:bg-rose-500/20 dark:text-rose-300"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>{c.retry}</span>
+                  </button>
+                </div>
+              )}
+
+              <div ref={bottomRef} />
+            </div>
+          )}
+        </div>
+
+        {/* Floating Bottom Composer */}
+        <div className="relative z-10 mx-auto mt-auto w-full max-w-3xl">
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-[24px] border border-white/90 bg-white/85 p-3 shadow-[0_16px_42px_-18px_rgba(15,23,42,0.25)] backdrop-blur-2xl dark:border-white/[0.11] dark:bg-slate-900/82"
+          >
+            {selectedTag && (
+              <div className="mb-1.5 flex items-center gap-1.5 px-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] bg-slate-900/[0.045] px-2.5 py-1 text-[11.5px] font-medium text-slate-700 dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-slate-200">
+                  <Sparkles className="h-3 w-3 text-indigo-500 dark:text-indigo-300" />
+                  {selectedTag}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag(null)}
+                    className="ml-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
               </div>
             )}
 
-            {/* Floating Bottom Composer */}
-            <form
-              onSubmit={handleSubmit}
-              className="mx-auto mt-auto w-full max-w-[610px] rounded-[25px] border border-white/85 bg-white/82 p-3 shadow-[0_14px_38px_-18px_rgba(15,23,42,0.22)] backdrop-blur-2xl dark:border-white/[0.1] dark:bg-slate-900/82"
-            >
-              <textarea
-                ref={textareaRef}
-                rows={2}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={c.placeholder}
-                disabled={loading}
-                className="w-full resize-none px-1.5 py-1 text-[13.5px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
-                style={{
-                  backgroundColor: "transparent",
-                  border: "none",
-                  boxShadow: "none",
-                  backdropFilter: "none",
-                  WebkitBackdropFilter: "none",
-                }}
-              />
+            <textarea
+              ref={textareaRef}
+              rows={2}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={c.placeholder}
+              disabled={loading}
+              className="w-full resize-none px-1.5 py-1 text-[14px] text-slate-900 outline-none placeholder:text-slate-400 dark:text-white dark:placeholder:text-slate-500"
+              style={{
+                backgroundColor: "transparent",
+                border: "none",
+                boxShadow: "none",
+                backdropFilter: "none",
+                WebkitBackdropFilter: "none",
+              }}
+            />
 
-              <div className="mt-1.5 flex items-center justify-between gap-2 pt-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInput((prev) =>
-                        prev
-                          ? `${prev} ${c.chipStudents}`
-                          : `${c.chipStudents}: `,
-                      )
-                    }
-                    className="inline-flex items-center gap-1 rounded-full bg-slate-900/[0.045] px-2.5 py-1 text-[11.5px] font-medium text-slate-600 transition-colors hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
-                  >
-                    <Users className="h-3 w-3" />
-                    <span>{c.chipStudents}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInput((prev) =>
-                        prev
-                          ? `${prev} ${c.chipFinance}`
-                          : `${c.chipFinance}: `,
-                      )
-                    }
-                    className="inline-flex items-center gap-1 rounded-full bg-slate-900/[0.045] px-2.5 py-1 text-[11.5px] font-medium text-slate-600 transition-colors hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
-                  >
-                    <Wallet className="h-3 w-3" />
-                    <span>{c.chipFinance}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setInput((prev) =>
-                        prev ? `${prev} ${c.chipLeads}` : `${c.chipLeads}: `,
-                      )
-                    }
-                    className="hidden items-center gap-1 rounded-full bg-slate-900/[0.045] px-2.5 py-1 text-[11.5px] font-medium text-slate-600 transition-colors hover:bg-slate-900/[0.09] sm:inline-flex dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
-                  >
-                    <BarChart3 className="h-3 w-3" />
-                    <span>{c.chipLeads}</span>
-                  </button>
-                </div>
+            <div className="mt-1.5 flex items-center justify-between gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {chipItems.map(({ label, icon: Icon }) => {
+                  const active = selectedTag === label;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() =>
+                        setSelectedTag((prev) =>
+                          prev === label ? null : label,
+                        )
+                      }
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-all ${
+                        active
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                          : "bg-slate-900/[0.045] text-slate-600 hover:bg-slate-900/[0.09] dark:bg-white/[0.07] dark:text-slate-300 dark:hover:bg-white/[0.12]"
+                      }`}
+                    >
+                      <Icon className="h-3 w-3" />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-3">
+                <span className="hidden items-center gap-1.5 text-[11px] font-medium text-slate-500 sm:inline-flex dark:text-slate-400">
+                  <svg className="h-4 w-4 -rotate-90" viewBox="0 0 16 16">
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeOpacity="0.2"
+                      strokeWidth="2"
+                    />
+                    <circle
+                      cx="8"
+                      cy="8"
+                      r={ringRadius}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeDasharray={ringCircumference}
+                      strokeDashoffset={ringOffset}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span className="tabular-nums">
+                    {usagePercent}% {c.contextLabel}
+                  </span>
+                </span>
 
                 <button
                   type="submit"
@@ -1342,10 +1526,21 @@ export function AiChatPage() {
                   <ArrowUp className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          </section>
+            </div>
+          </form>
+
+          <p className="mt-2 text-center text-[10.5px] text-slate-500/80 dark:text-slate-400/80">
+            <kbd className="rounded bg-white/60 px-1 py-0.5 font-mono text-[10px] dark:bg-white/10">
+              ↵
+            </kbd>{" "}
+            {c.hintSend} ·{" "}
+            <kbd className="rounded bg-white/60 px-1 py-0.5 font-mono text-[10px] dark:bg-white/10">
+              ⇧↵
+            </kbd>{" "}
+            {c.hintNewline}
+          </p>
         </div>
-      </div>
+      </section>
 
       {/* Mobile History Drawer */}
       {mobileHistoryOpen && (
@@ -1354,23 +1549,13 @@ export function AiChatPage() {
           onClick={() => setMobileHistoryOpen(false)}
         >
           <div
-            className="flex h-full w-[290px] max-w-[85vw] flex-col border-r border-white/20 bg-white/90 p-4 backdrop-blur-2xl dark:bg-slate-900/95"
+            className="flex h-full w-[290px] max-w-[85vw] flex-col border-r border-white/20 bg-white/92 p-4 backdrop-blur-2xl dark:bg-slate-900/95"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setMobileHistoryOpen(false)}
-                className="rounded-full p-1.5 text-slate-500 hover:bg-slate-900/[0.06] dark:text-slate-400 dark:hover:bg-white/[0.08]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            {renderHistoryContent()}
+            {renderSidebarBody(true)}
           </div>
         </div>
       )}
     </div>
   );
 }
-  
