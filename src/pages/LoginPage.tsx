@@ -1,156 +1,176 @@
 import { AxiosError } from "axios";
 import {
-  ArrowRight,
-  CheckCircle2,
+  Check,
   Eye,
   EyeOff,
   GraduationCap,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
+  Headphones,
+  Loader2,
+  Lock,
+  Phone,
+  X,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
 import type { Lang } from "@/i18n/translations";
 import { formatUzPhone, isValidUzPhone, normalizeUzPhone } from "@/lib/phone";
 import type { UserRole } from "@/types/auth";
 
+const REMEMBERED_PHONE_KEY = "edulo_remembered_phone";
+const SUPPORT_PHONE_DISPLAY = "+998 99 935 77 79";
+const SUPPORT_PHONE_HREF = "tel:+998999357779";
+
+const BARE_INPUT_STYLE: CSSProperties = {
+  backgroundColor: "transparent",
+  border: "none",
+  boxShadow: "none",
+  outline: "none",
+  backdropFilter: "none",
+  WebkitBackdropFilter: "none",
+};
+
 const COPY: Record<
   Lang,
   {
-    brandSubtitle: string;
-    badge: string;
-    heroTitle: string;
-    heroDesc: string;
-    features: { title: string; desc: string }[];
     welcomeTitle: string;
     welcomeDesc: string;
     phoneLabel: string;
     phoneInvalid: string;
     passwordLabel: string;
+    passwordPlaceholder: string;
     showPassword: string;
+    hidePassword: string;
+    rememberMe: string;
+    forgotPassword: string;
+    forgotTitle: string;
+    forgotDesc: string;
+    forgotAction: string;
+    close: string;
     submit: string;
-    footerHint: string;
+    submitting: string;
+    orDivider: string;
+    supportBtn: string;
+    aboutPrefix: string;
+    homeLink: string;
+    footerText: string;
     loginSuccess: (name: string) => string;
     tooManyRequests: string;
     invalidCreds: string;
   }
 > = {
   uz: {
-    brandSubtitle: "O'quv markazlari boshqaruv tizimi",
-    badge: "Yagona SaaS platforma",
-    heroTitle: "Markazingizni tartibli va real vaqtda boshqaring",
-    heroDesc:
-      "Excel va daftarlardan voz keching. Lidlar, o'quvchilar, to'lovlar, xarajatlar va davomat bitta zamonaviy tizimda.",
-    features: [
-      {
-        title: "Real-vaqt moliya va sof foyda",
-        desc: "To'lovlar, xarajatlar, chegirmalar va qarzdorlar bitta tizimda.",
-      },
-      {
-        title: "Aqlli davomat va avto jadval",
-        desc: "Haftalik jadval, 1-klikli yo'qlama va o'quvchi portali.",
-      },
-      {
-        title: "Ko'p filial va rol nazorati",
-        desc: "Direktor, admin, buxgalter, o'qituvchi va o'quvchi kabinetlari.",
-      },
-    ],
     welcomeTitle: "Xush kelibsiz",
-    welcomeDesc: "Davom etish uchun telefon raqami va parolingizni kiriting",
+    welcomeDesc: "O'quv markazingizni bir joydan boshqaring.",
     phoneLabel: "Telefon raqami",
     phoneInvalid: "Telefon raqami +998 90 123 45 67 formatida bo'lishi kerak",
     passwordLabel: "Parol",
+    passwordPlaceholder: "••••••••",
     showPassword: "Parolni ko'rsatish",
+    hidePassword: "Parolni yashirish",
+    rememberMe: "Meni eslab qolish",
+    forgotPassword: "Parolni unutdingizmi?",
+    forgotTitle: "Parolni tiklash",
+    forgotDesc:
+      "Xavfsizlik uchun parolni markaz administratori yoki qo'llab-quvvatlash xizmati orqali yangilashingiz mumkin.",
+    forgotAction: "Qo'llab-quvvatlashga qo'ng'iroq",
+    close: "Yopish",
     submit: "Tizimga kirish",
-    footerHint:
-      "Kirish ma'lumotlari bo'lmasa, markaz ma'muriyatiga murojaat qiling",
+    submitting: "Kirilmoqda...",
+    orDivider: "yoki",
+    supportBtn: `Qo'llab-quvvatlash (${SUPPORT_PHONE_DISPLAY})`,
+    aboutPrefix: "Edulo haqida bilmoqchimisiz?",
+    homeLink: "Bosh sahifa",
+    footerText: "© 2026 Edulo · Boshqaruv tizimi",
     loginSuccess: (name) => `Xush kelibsiz, ${name}!`,
     tooManyRequests: "Juda ko'p urinish. Biroz kutib qayta urinib ko'ring.",
     invalidCreds: "Telefon raqami yoki parol noto'g'ri.",
   },
   ru: {
-    brandSubtitle: "Система управления учебными центрами",
-    badge: "Единая SaaS платформа",
-    heroTitle: "Управляйте центром чётко и в реальном времени",
-    heroDesc:
-      "Откажитесь от Excel и тетрадей. Лиды, ученики, оплаты, расходы и посещаемость в одной современной системе.",
-    features: [
-      {
-        title: "Финансы и чистая прибыль в реальном времени",
-        desc: "Платежи, расходы, скидки и должники в одном месте.",
-      },
-      {
-        title: "Умная посещаемость и расписание",
-        desc: "Недельное расписание, отметка в 1 клик и портал ученика.",
-      },
-      {
-        title: "Мультифилиальность и роли",
-        desc: "Кабинеты директора, админа, бухгалтера, преподавателя и ученика.",
-      },
-    ],
     welcomeTitle: "Добро пожаловать",
-    welcomeDesc: "Введите номер телефона и пароль для входа",
+    welcomeDesc: "Управляйте учебным центром из одного места.",
     phoneLabel: "Номер телефона",
     phoneInvalid: "Номер телефона должен быть в формате +998 90 123 45 67",
     passwordLabel: "Пароль",
+    passwordPlaceholder: "••••••••",
     showPassword: "Показать пароль",
+    hidePassword: "Скрыть пароль",
+    rememberMe: "Запомнить меня",
+    forgotPassword: "Забыли пароль?",
+    forgotTitle: "Восстановление пароля",
+    forgotDesc:
+      "В целях безопасности сбросить пароль можно через администратора центра или службу поддержки.",
+    forgotAction: "Позвонить в поддержку",
+    close: "Закрыть",
     submit: "Войти",
-    footerHint:
-      "Если у вас нет данных для входа, обратитесь к администрации центра",
+    submitting: "Вход...",
+    orDivider: "или",
+    supportBtn: `Поддержка (${SUPPORT_PHONE_DISPLAY})`,
+    aboutPrefix: "Хотите узнать больше об Edulo?",
+    homeLink: "Главная",
+    footerText: "© 2026 Edulo · Система управления",
     loginSuccess: (name) => `Добро пожаловать, ${name}!`,
     tooManyRequests: "Слишком много попыток. Попробуйте немного позже.",
     invalidCreds: "Неверный номер телефона или пароль.",
   },
   en: {
-    brandSubtitle: "Education center management system",
-    badge: "All-in-one SaaS platform",
-    heroTitle: "Manage your center clearly in real time",
-    heroDesc:
-      "Leave spreadsheets and notebooks behind. Leads, students, payments, expenses, and attendance in one modern system.",
-    features: [
-      {
-        title: "Real-time finance & net profit",
-        desc: "Payments, expenses, discounts, and debtors in one place.",
-      },
-      {
-        title: "Smart attendance & auto schedule",
-        desc: "Weekly schedule, 1-click roll call, and student portal.",
-      },
-      {
-        title: "Multi-branch & role control",
-        desc: "Dedicated views for director, admin, accountant, teacher, and student.",
-      },
-    ],
     welcomeTitle: "Welcome back",
-    welcomeDesc: "Enter your phone number and password to continue",
+    welcomeDesc: "Manage your education center from one place.",
     phoneLabel: "Phone number",
     phoneInvalid: "Phone number must be in +998 90 123 45 67 format",
     passwordLabel: "Password",
+    passwordPlaceholder: "••••••••",
     showPassword: "Show password",
+    hidePassword: "Hide password",
+    rememberMe: "Keep me signed in",
+    forgotPassword: "Forgot password?",
+    forgotTitle: "Reset password",
+    forgotDesc:
+      "For security, passwords can be reset by your center administrator or our support team.",
+    forgotAction: "Call support",
+    close: "Close",
     submit: "Sign in",
-    footerHint:
-      "If you don't have login credentials, contact your center administrator",
+    submitting: "Signing in...",
+    orDivider: "or",
+    supportBtn: `Support (${SUPPORT_PHONE_DISPLAY})`,
+    aboutPrefix: "New to Edulo?",
+    homeLink: "Home",
+    footerText: "© 2026 Edulo · Management system",
     loginSuccess: (name) => `Welcome, ${name}!`,
     tooManyRequests: "Too many attempts. Please try again shortly.",
     invalidCreds: "Invalid phone number or password.",
   },
 };
 
-const FEATURE_ICONS = [TrendingUp, CheckCircle2, ShieldCheck];
-
 function getHomePath(role: UserRole): string {
   if (role === "teacher") return "/groups";
   if (role === "student") return "/my-profile";
   return "/dashboard";
+}
+
+function getInitialPhone(): string {
+  try {
+    const saved = localStorage.getItem(REMEMBERED_PHONE_KEY);
+    if (saved && saved.startsWith("+998")) {
+      return formatUzPhone(saved);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return "+998 ";
+}
+
+function getInitialRemember(): boolean {
+  try {
+    return Boolean(localStorage.getItem(REMEMBERED_PHONE_KEY));
+  } catch {
+    return false;
+  }
 }
 
 export function LoginPage() {
@@ -159,11 +179,22 @@ export function LoginPage() {
   const copy = COPY[lang];
   const navigate = useNavigate();
 
-  const [phone, setPhone] = useState("+998 ");
+  const [phone, setPhone] = useState<string>(getInitialPhone);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState<boolean>(getInitialRemember);
   const [phoneError, setPhoneError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+
+  useEffect(() => {
+    if (!forgotOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setForgotOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [forgotOpen]);
 
   if (user) {
     return <Navigate to={getHomePath(user.role)} replace />;
@@ -179,7 +210,19 @@ export function LoginPage() {
     setSubmitting(true);
 
     try {
-      const profile = await login(normalizeUzPhone(phone), password);
+      const normalized = normalizeUzPhone(phone);
+      const profile = await login(normalized, password);
+
+      try {
+        if (rememberMe) {
+          localStorage.setItem(REMEMBERED_PHONE_KEY, phone);
+        } else {
+          localStorage.removeItem(REMEMBERED_PHONE_KEY);
+        }
+      } catch {
+        // ignore storage errors
+      }
+
       toast.success(copy.loginSuccess(profile.full_name));
       navigate(getHomePath(profile.role), { replace: true });
     } catch (err) {
@@ -195,170 +238,277 @@ export function LoginPage() {
   };
 
   return (
-    <div className="app-canvas relative flex min-h-screen items-center justify-center overflow-hidden p-4 sm:p-6 lg:p-10">
-      {/* Subtle ambient glows */}
-      <div className="bg-theme-gradient pointer-events-none fixed -left-36 -top-36 h-[420px] w-[420px] rounded-full opacity-12 blur-[110px]" />
-      <div className="bg-theme-gradient pointer-events-none fixed -bottom-36 -right-36 h-[420px] w-[420px] rounded-full opacity-12 blur-[110px]" />
+    <div className="app-canvas relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-6">
+      <style>{`
+        .edulo-pill-input:-webkit-autofill,
+        .edulo-pill-input:-webkit-autofill:hover,
+        .edulo-pill-input:-webkit-autofill:focus,
+        .edulo-pill-input:-webkit-autofill:active {
+          -webkit-text-fill-color: #0f172a !important;
+          -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+          box-shadow: 0 0 0 1000px transparent inset !important;
+          background-color: transparent !important;
+          caret-color: #0f172a !important;
+          transition: background-color 999999s ease-in-out 0s !important;
+        }
+        [data-mode="dark"] .edulo-pill-input:-webkit-autofill,
+        [data-mode="dark"] .edulo-pill-input:-webkit-autofill:hover,
+        [data-mode="dark"] .edulo-pill-input:-webkit-autofill:focus,
+        [data-mode="dark"] .edulo-pill-input:-webkit-autofill:active {
+          -webkit-text-fill-color: #f8fafc !important;
+          -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+          box-shadow: 0 0 0 1000px transparent inset !important;
+          background-color: transparent !important;
+          caret-color: #f8fafc !important;
+          transition: background-color 999999s ease-in-out 0s !important;
+        }
+      `}</style>
 
-      {/* Top-right language & theme switchers */}
+      {/* Top-left brand mark */}
+      <Link
+        to="/"
+        className="fixed left-5 top-5 z-20 flex items-center gap-2.5 sm:left-7 sm:top-6"
+      >
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+          <GraduationCap className="h-5 w-5" />
+        </div>
+        <span className="text-[17px] font-bold tracking-tight text-slate-900 dark:text-white">
+          Edulo
+        </span>
+      </Link>
+
+      {/* Top-right switchers */}
       <div className="fixed right-4 top-4 z-20 flex items-center gap-2 sm:right-6 sm:top-6">
         <LanguageSwitcher />
         <ThemeSwitcher />
       </div>
 
-      {/* Main bento glass card */}
-      <div className="page-fade-in relative z-10 grid w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/80 bg-white/60 shadow-[0_24px_80px_rgba(15,23,42,0.1)] backdrop-blur-2xl lg:grid-cols-12 dark:border-white/[0.1] dark:bg-slate-900/55 dark:shadow-[0_24px_80px_rgba(0,0,0,0.5)]">
-        {/* Left obsidian brand panel */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-10 text-white lg:col-span-6 lg:flex dark:border-r dark:border-white/[0.08] dark:bg-slate-950/85">
-          {/* Subtle inner aurora glows */}
-          <div className="bg-theme-gradient pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-[90px]" />
-          <div className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-indigo-500/20 blur-[90px]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:24px_24px] opacity-60" />
+      {/* Main frosted milk-glass card */}
+      <div className="page-fade-in relative z-10 w-full max-w-[430px] overflow-hidden rounded-[30px] border border-white/85 bg-white/70 p-8 shadow-[0_24px_70px_rgba(15,23,42,0.08)] backdrop-blur-2xl sm:p-10 dark:border-white/[0.1] dark:bg-slate-900/65 dark:shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
+        {/* Soft warm inner glow */}
+        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-amber-200/35 blur-3xl dark:bg-indigo-500/15" />
 
-          <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-lg backdrop-blur-md">
-              <GraduationCap className="h-5.5 w-5.5 text-white" />
-            </div>
+        <div className="relative z-10">
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight text-slate-900 dark:text-white">
+            {copy.welcomeTitle}
+          </h1>
+          <p className="mt-1.5 text-[14px] text-slate-500 dark:text-slate-400">
+            {copy.welcomeDesc}
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            {/* Phone field */}
             <div>
-              <span className="text-xl font-bold tracking-tight">Edulo</span>
-              <p className="text-xs text-slate-400">{copy.brandSubtitle}</p>
+              <label
+                htmlFor="login-phone"
+                className="mb-1.5 block text-[13px] font-medium text-slate-600 dark:text-slate-300"
+              >
+                {copy.phoneLabel}
+              </label>
+              <div
+                className={`flex h-12 items-center gap-3 rounded-full border bg-white/85 px-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all dark:bg-white/[0.06] ${
+                  phoneError
+                    ? "border-rose-400 ring-2 ring-rose-400/20 dark:border-rose-500/70"
+                    : "border-slate-200/90 focus-within:border-slate-400/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-slate-900/5 dark:border-white/[0.12] dark:focus-within:border-white/30 dark:focus-within:bg-white/[0.09] dark:focus-within:ring-white/10"
+                }`}
+              >
+                <Phone className="h-[17px] w-[17px] shrink-0 text-slate-400 dark:text-slate-500" />
+                <input
+                  id="login-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    const formatted = formatUzPhone(e.target.value);
+                    setPhone(formatted);
+                    if (phoneError) setPhoneError("");
+                  }}
+                  placeholder="+998 90 123 45 67"
+                  style={BARE_INPUT_STYLE}
+                  className="edulo-pill-input font-num h-full w-full text-[15px] font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                />
+              </div>
+              {phoneError && (
+                <p className="mt-1.5 pl-3 text-[12px] font-medium text-rose-500 dark:text-rose-400">
+                  {phoneError}
+                </p>
+              )}
             </div>
+
+            {/* Password field */}
+            <div>
+              <label
+                htmlFor="login-password"
+                className="mb-1.5 block text-[13px] font-medium text-slate-600 dark:text-slate-300"
+              >
+                {copy.passwordLabel}
+              </label>
+              <div className="flex h-12 items-center gap-3 rounded-full border border-slate-200/90 bg-white/85 pl-4 pr-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all focus-within:border-slate-400/80 focus-within:bg-white focus-within:ring-2 focus-within:ring-slate-900/5 dark:border-white/[0.12] dark:bg-white/[0.06] dark:focus-within:border-white/30 dark:focus-within:bg-white/[0.09] dark:focus-within:ring-white/10">
+                <Lock className="h-[17px] w-[17px] shrink-0 text-slate-400 dark:text-slate-500" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={copy.passwordPlaceholder}
+                  style={BARE_INPUT_STYLE}
+                  className="edulo-pill-input h-full w-full text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white dark:placeholder:text-slate-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={
+                    showPassword ? copy.hidePassword : copy.showPassword
+                  }
+                  title={showPassword ? copy.hidePassword : copy.showPassword}
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/5 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-[17px] w-[17px]" />
+                  ) : (
+                    <Eye className="h-[17px] w-[17px]" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Remember me & forgot password */}
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={rememberMe}
+                onClick={() => setRememberMe((prev) => !prev)}
+                className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+              >
+                <span
+                  className={`flex h-4.5 w-4.5 items-center justify-center rounded-md border transition-all ${
+                    rememberMe
+                      ? "border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-950"
+                      : "border-slate-300 bg-white/80 dark:border-white/20 dark:bg-white/[0.06]"
+                  }`}
+                >
+                  {rememberMe && <Check className="h-3 w-3 stroke-[3]" />}
+                </span>
+                <span>{copy.rememberMe}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className="cursor-pointer text-[13px] font-semibold text-slate-900 transition-opacity hover:opacity-70 dark:text-white"
+              >
+                {copy.forgotPassword}
+              </button>
+            </div>
+
+            {/* Primary obsidian submit button */}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-slate-900 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(15,23,42,0.18)] transition-all hover:bg-slate-800 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-slate-950 dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] dark:hover:bg-slate-100"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>{copy.submitting}</span>
+                </>
+              ) : (
+                copy.submit
+              )}
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-white/[0.08]" />
+            <span className="text-[12px] font-medium text-slate-400 dark:text-slate-500">
+              {copy.orDivider}
+            </span>
+            <div className="h-px flex-1 bg-slate-200/80 dark:bg-white/[0.08]" />
           </div>
 
-          <div className="relative z-10 my-10 space-y-6">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              {copy.badge}
-            </div>
+          {/* Support pill button */}
+          <a
+            href={SUPPORT_PHONE_HREF}
+            className="font-num flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/90 bg-white/80 text-[14px] font-semibold text-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all hover:bg-white active:scale-[0.99] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-100 dark:hover:bg-white/[0.1]"
+          >
+            <Headphones className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+            <span>{copy.supportBtn}</span>
+          </a>
 
-            <div className="space-y-3">
-              <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-white xl:text-4xl">
-                {copy.heroTitle}
-              </h1>
-              <p className="max-w-md text-sm leading-relaxed text-slate-400">
-                {copy.heroDesc}
-              </p>
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              {copy.features.map((f, idx) => {
-                const Icon = FEATURE_ICONS[idx] ?? Sparkles;
-                return (
-                  <div
-                    key={f.title}
-                    className="flex items-start gap-3.5 rounded-[20px] border border-white/[0.09] bg-white/[0.05] p-3.5 backdrop-blur-md transition-colors hover:border-white/[0.16] hover:bg-white/[0.08]"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white">
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-white">
-                        {f.title}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-                        {f.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <p className="relative z-10 text-xs text-slate-500">
-            © 2026 Edulo Platform
+          {/* Home link */}
+          <p className="mt-6 text-center text-[13px] text-slate-500 dark:text-slate-400">
+            {copy.aboutPrefix}{" "}
+            <Link
+              to="/"
+              className="font-semibold text-slate-900 transition-opacity hover:opacity-70 dark:text-white"
+            >
+              {copy.homeLink}
+            </Link>
           </p>
         </div>
+      </div>
 
-        {/* Right milk-glass login form */}
-        <div className="flex flex-col justify-center bg-white/55 p-7 sm:p-10 lg:col-span-6 lg:p-12 dark:bg-transparent">
-          <div className="mx-auto w-full max-w-sm">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
-                <GraduationCap className="h-5.5 w-5.5" />
-              </div>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                  Edulo
-                </span>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {copy.brandSubtitle}
-                </p>
-              </div>
-            </div>
+      {/* Bottom-left footer */}
+      <footer className="fixed bottom-5 left-5 z-10 text-[12px] text-slate-500 sm:left-7 dark:text-slate-400">
+        {copy.footerText}
+      </footer>
 
-            <div className="mb-8 space-y-1.5">
-              <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                {copy.welcomeTitle}
-              </h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {copy.welcomeDesc}
-              </p>
-            </div>
+      {/* Forgot password modal */}
+      {forgotOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 p-4 backdrop-blur-sm"
+          onClick={() => setForgotOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="forgot-password-title"
+            className="relative w-full max-w-sm rounded-[26px] border border-white/80 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl dark:border-white/[0.12] dark:bg-slate-900/95"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setForgotOpen(false)}
+              aria-label={copy.close}
+              className="absolute right-4 top-4 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <Input
-                id="phone"
-                type="tel"
-                inputMode="numeric"
-                label={copy.phoneLabel}
-                placeholder="+998 90 123 45 67"
-                maxLength={17}
-                value={phone}
-                onChange={(e) => setPhone(formatUzPhone(e.target.value))}
-                error={phoneError}
-                className="tabular-nums"
-              />
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                >
-                  {copy.passwordLabel}
-                </label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pr-11"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-700 dark:hover:bg-white/[0.1] dark:hover:text-white"
-                    aria-label={copy.showPassword}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full rounded-full"
-                isLoading={submitting}
-              >
-                {copy.submit}
-                {!submitting && <ArrowRight className="h-4 w-4" />}
-              </Button>
-            </form>
-
-            <p className="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
-              {copy.footerHint}
+            <h2
+              id="forgot-password-title"
+              className="text-[18px] font-bold text-slate-900 dark:text-white"
+            >
+              {copy.forgotTitle}
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {copy.forgotDesc}
             </p>
+
+            <div className="mt-5 flex flex-col gap-2">
+              <a
+                href={SUPPORT_PHONE_HREF}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-slate-900 text-[14px] font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
+              >
+                <Headphones className="h-4 w-4" />
+                <span>{copy.forgotAction}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setForgotOpen(false)}
+                className="h-10 w-full cursor-pointer rounded-full text-[13px] font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+              >
+                {copy.close}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
