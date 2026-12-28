@@ -10,8 +10,8 @@ const LABELS: Record<Lang, { hour: string; minute: string; done: string }> = {
   en: { hour: "Hour", minute: "Min", done: "Done" },
 };
 
-const POPOVER_WIDTH = 176;
-const POPOVER_EST_HEIGHT = 270;
+const POPOVER_WIDTH = 184;
+const POPOVER_EST_HEIGHT = 280;
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -126,9 +126,13 @@ export function TimePicker({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="font-num inline-flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-blue-500"
+        className="font-num inline-flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-white/85 bg-white/75 px-4 text-sm font-semibold text-slate-800 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] outline-none backdrop-blur-md transition-all hover:bg-white focus:ring-4 focus:ring-neutral-950/10 dark:border-white/12 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:bg-white/[0.11]"
       >
-        <span className={value ? "text-slate-900" : "text-slate-400"}>
+        <span
+          className={
+            value ? "text-slate-900 dark:text-white" : "text-slate-400"
+          }
+        >
           {value ? `${selectedH}:${selectedM}` : placeholder}
         </span>
         <Clock className="h-4 w-4 shrink-0 text-slate-400" />
@@ -145,9 +149,9 @@ export function TimePicker({
               left: coords.left,
               width: POPOVER_WIDTH,
             }}
-            className="z-[100] rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-xl"
+            className="z-[9999] rounded-[24px] border border-white/90 bg-white/92 p-3 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:border-white/14 dark:bg-slate-950/90"
           >
-            <div className="mb-1.5 grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase text-slate-400">
+            <div className="mb-2 grid grid-cols-2 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wide text-slate-400">
               <span>{LABELS[lang].hour}</span>
               <span>{LABELS[lang].minute}</span>
             </div>
@@ -161,10 +165,10 @@ export function TimePicker({
                       key={h}
                       type="button"
                       onClick={() => onChange(`${h}:${selectedM}`)}
-                      className={`font-num flex h-8 w-full cursor-pointer items-center justify-center rounded-lg text-xs transition-all ${
+                      className={`font-num flex h-8 w-full cursor-pointer items-center justify-center rounded-full text-xs transition-all ${
                         active
-                          ? "bg-theme-gradient font-bold text-white shadow-theme"
-                          : "font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                          ? "bg-neutral-950 font-bold text-white shadow-sm dark:bg-white dark:text-neutral-950"
+                          : "font-medium text-slate-700 hover:bg-slate-900/[0.06] hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
                       }`}
                     >
                       {h}
@@ -184,10 +188,10 @@ export function TimePicker({
                         onChange(`${selectedH}:${m}`);
                         setOpen(false);
                       }}
-                      className={`font-num flex h-8 w-full cursor-pointer items-center justify-center rounded-lg text-xs transition-all ${
+                      className={`font-num flex h-8 w-full cursor-pointer items-center justify-center rounded-full text-xs transition-all ${
                         active
-                          ? "bg-theme-gradient font-bold text-white shadow-theme"
-                          : "font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                          ? "bg-neutral-950 font-bold text-white shadow-sm dark:bg-white dark:text-neutral-950"
+                          : "font-medium text-slate-700 hover:bg-slate-900/[0.06] hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
                       }`}
                     >
                       {m}
@@ -197,11 +201,11 @@ export function TimePicker({
               </div>
             </div>
 
-            <div className="mt-2 border-t border-slate-100 pt-2">
+            <div className="mt-2.5 border-t border-slate-200/60 pt-2 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-theme w-full cursor-pointer rounded-lg py-1 text-center text-[11px] font-bold transition-opacity hover:opacity-80"
+                className="w-full cursor-pointer rounded-full bg-slate-900/[0.06] py-1.5 text-center text-[11px] font-bold text-slate-800 transition-colors hover:bg-slate-900/[0.11] dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
               >
                 {LABELS[lang].done}
               </button>

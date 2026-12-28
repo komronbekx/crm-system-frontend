@@ -62,8 +62,8 @@ export function Pagination({
   const canNext = hasNext ?? page < totalPages;
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:px-6">
-      <p className="text-xs font-medium tabular-nums text-slate-500">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200/50 px-4 py-3.5 sm:flex-row sm:px-6 dark:border-white/10">
+      <p className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
         {c.showing(from, to, totalCount)}
       </p>
 
@@ -75,11 +75,11 @@ export function Pagination({
           disabled={!canPrev}
           onClick={() => onPageChange(Math.max(1, page - 1))}
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-3.5 w-3.5" />
           {c.prev}
         </Button>
 
-        <span className="min-w-12 text-center text-xs font-bold tabular-nums text-slate-700">
+        <span className="font-num min-w-12 rounded-full bg-slate-900/[0.06] px-3 py-1 text-center text-xs font-bold text-slate-800 dark:bg-white/10 dark:text-slate-100">
           {c.pageOf(page, totalPages)}
         </span>
 
@@ -91,7 +91,7 @@ export function Pagination({
           onClick={() => onPageChange(page + 1)}
         >
           {c.next}
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3.5 w-3.5" />
         </Button>
       </div>
     </div>

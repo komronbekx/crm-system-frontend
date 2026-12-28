@@ -315,7 +315,8 @@ export function SalariesPage() {
     const paid = payrolls
       .filter((p) => p.status === "paid")
       .reduce((s, p) => s + Number(p.amount || 0), 0);
-    return { total, paid, pending: total - paid };
+    const paidRatio = total > 0 ? Math.round((paid / total) * 100) : 0;
+    return { total, paid, pending: total - paid, paidRatio };
   }, [payrolls]);
 
   const handleCalculate = async () => {
@@ -377,10 +378,12 @@ export function SalariesPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {c.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">{c.subtitle}</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            {c.subtitle}
+          </p>
         </div>
 
         <div className="grid w-full grid-cols-1 gap-2.5 sm:flex sm:w-auto sm:items-center">
@@ -393,7 +396,7 @@ export function SalariesPage() {
             <Button
               onClick={() => void handleCalculate()}
               isLoading={calculating}
-              className="w-full justify-center sm:w-auto"
+              className="w-full justify-center rounded-full sm:w-auto"
             >
               <Calculator className="h-4 w-4" />
               {c.calculateBtn}
@@ -402,40 +405,75 @@ export function SalariesPage() {
         </div>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-slate-500">{c.statTotal}</p>
-          <p className="mt-1.5 text-xl font-extrabold tabular-nums text-slate-900">
-            {formatMoney(totals.total)}
-          </p>
+      {/* KPI Bento Strip */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4">
+        <Card className="glass-card rounded-[24px] p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {c.statTotal}
+              </p>
+              <p className="font-num mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {formatMoney(totals.total)}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.06] text-slate-700 dark:bg-white/[0.1] dark:text-slate-200">
+              <Wallet className="h-5 w-5" />
+            </div>
+          </div>
         </Card>
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-slate-500">{c.statPaid}</p>
-          <p className="mt-1.5 text-xl font-extrabold tabular-nums text-emerald-600">
-            {formatMoney(totals.paid)}
-          </p>
+
+        <Card className="glass-card rounded-[24px] p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {c.statPaid}
+                </p>
+                <span className="font-num rounded-full bg-emerald-500/12 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                  {totals.paidRatio}%
+                </span>
+              </div>
+              <p className="font-num mt-2 text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
+                {formatMoney(totals.paid)}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              style={{ width: `${totals.paidRatio}%` }}
+            />
+          </div>
         </Card>
-        <Card className="p-4">
-          <p className="text-xs font-semibold text-slate-500">
-            {c.statPending}
-          </p>
-          <p className="mt-1.5 text-xl font-extrabold tabular-nums text-amber-600">
-            {formatMoney(totals.pending)}
-          </p>
+
+        <Card className="glass-card rounded-[24px] p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {c.statPending}
+              </p>
+              <p className="font-num mt-2 text-2xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">
+                {formatMoney(totals.pending)}
+              </p>
+            </div>
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500/12 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+          </div>
         </Card>
       </div>
 
       {/* Tabs */}
       {canManage && (
-        <div className="grid w-full grid-cols-2 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-xs sm:inline-flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 rounded-full border border-white/80 bg-white/65 p-1 shadow-xs backdrop-blur-md sm:inline-flex sm:w-auto dark:border-white/[0.1] dark:bg-slate-900/60">
           <button
             type="button"
             onClick={() => setTab("payrolls")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all ${
               tab === "payrolls"
-                ? "bg-theme-gradient text-white shadow-theme"
-                : "text-slate-600 hover:bg-slate-100/80"
+                ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
             <Wallet className="h-4 w-4 shrink-0" />
@@ -444,10 +482,10 @@ export function SalariesPage() {
           <button
             type="button"
             onClick={() => setTab("settings")}
-            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-all ${
               tab === "settings"
-                ? "bg-theme-gradient text-white shadow-theme"
-                : "text-slate-600 hover:bg-slate-100/80"
+                ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
+                : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
             <SlidersHorizontal className="h-4 w-4 shrink-0" />
@@ -456,26 +494,26 @@ export function SalariesPage() {
         </div>
       )}
 
-      <Card className="overflow-hidden">
+      <Card className="glass-card overflow-hidden rounded-[26px]">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-12 animate-pulse rounded-xl bg-slate-100"
+                  className="h-12 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]"
                 />
               ))}
             </div>
           ) : tab === "payrolls" || !canManage ? (
             payrolls.length === 0 ? (
-              <p className="py-14 text-center text-sm font-medium text-slate-500">
+              <p className="py-16 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
                 {c.emptyPayrolls}
               </p>
             ) : (
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-900/[0.06] bg-white/40 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-slate-400">
                     <th className="whitespace-nowrap px-6 py-3.5">
                       {c.colTeacher}
                     </th>
@@ -501,23 +539,26 @@ export function SalariesPage() {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                   {payrolls.map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/70">
-                      <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
+                    <tr
+                      key={p.id}
+                      className="transition-colors hover:bg-white/60 dark:hover:bg-white/[0.03]"
+                    >
+                      <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900 dark:text-white">
                         {p.teacher_name}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                      <td className="whitespace-nowrap px-6 py-4 text-slate-600 dark:text-slate-300">
                         {c.types[p.salary_type]} (
                         {formatRate(p.salary_type, p.rate)})
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 tabular-nums text-slate-700">
+                      <td className="font-num whitespace-nowrap px-6 py-4 text-slate-700 dark:text-slate-300">
                         {p.lessons_count}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 tabular-nums text-slate-700">
+                      <td className="font-num whitespace-nowrap px-6 py-4 text-slate-700 dark:text-slate-300">
                         {formatMoney(p.payments_sum)}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-4 font-bold tabular-nums text-slate-900">
+                      <td className="font-num whitespace-nowrap px-6 py-4 font-bold text-slate-900 dark:text-white">
                         {formatMoney(p.amount)}
                       </td>
                       <td className="whitespace-nowrap px-6 py-4">
@@ -534,9 +575,10 @@ export function SalariesPage() {
                             <Button
                               size="sm"
                               variant="secondary"
+                              className="rounded-full"
                               onClick={() => setPayTarget(p)}
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                               {c.payBtn}
                             </Button>
                           )}
@@ -548,13 +590,13 @@ export function SalariesPage() {
               </table>
             )
           ) : settings.length === 0 ? (
-            <p className="py-14 text-center text-sm font-medium text-slate-500">
+            <p className="py-16 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
               {c.emptySettings}
             </p>
           ) : (
             <table className="w-full min-w-[600px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-900/[0.06] bg-white/40 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-slate-400">
                   <th className="whitespace-nowrap px-6 py-3.5">
                     {c.colTeacher}
                   </th>
@@ -565,18 +607,21 @@ export function SalariesPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                 {settings.map((item) => (
-                  <tr key={item.teacher_id} className="hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900">
+                  <tr
+                    key={item.teacher_id}
+                    className="transition-colors hover:bg-white/60 dark:hover:bg-white/[0.03]"
+                  >
+                    <td className="whitespace-nowrap px-6 py-4 font-semibold text-slate-900 dark:text-white">
                       {item.teacher_name}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 text-slate-600">
+                    <td className="whitespace-nowrap px-6 py-4 text-slate-600 dark:text-slate-300">
                       {item.salary_type
                         ? c.types[item.salary_type]
                         : c.notConfigured}
                     </td>
-                    <td className="whitespace-nowrap px-6 py-4 font-semibold tabular-nums text-slate-900">
+                    <td className="font-num whitespace-nowrap px-6 py-4 font-semibold text-slate-900 dark:text-white">
                       {item.salary_type && item.rate
                         ? formatRate(item.salary_type, item.rate)
                         : "—"}
@@ -585,6 +630,7 @@ export function SalariesPage() {
                       <Button
                         size="sm"
                         variant="secondary"
+                        className="rounded-full"
                         onClick={() => openRateModal(item)}
                       >
                         <Pencil className="h-3.5 w-3.5" />
@@ -610,7 +656,7 @@ export function SalariesPage() {
       >
         <form onSubmit={handleSaveRate} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
               {c.rateTypeLabel}
             </label>
             <Select
@@ -634,6 +680,7 @@ export function SalariesPage() {
             label={c.rateValueLabel(salaryType)}
             value={rate}
             onChange={(e) => setRate(e.target.value)}
+            className="tabular-nums"
             required
           />
 
@@ -641,11 +688,16 @@ export function SalariesPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setEditingTeacher(null)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={savingRate}>
+            <Button
+              type="submit"
+              isLoading={savingRate}
+              className="rounded-full"
+            >
               {t.common.save}
             </Button>
           </div>
@@ -662,17 +714,17 @@ export function SalariesPage() {
         description={payTarget ? c.modalDesc(payTarget.teacher_name) : ""}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
+          <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white/60 p-4 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <div className="min-w-0 space-y-1">
               {payTarget && (
-                <p className="text-lg font-extrabold tabular-nums text-slate-900">
+                <p className="font-num text-lg font-extrabold text-slate-900 dark:text-white">
                   {formatMoney(payTarget.amount)}
                 </p>
               )}
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {c.payConfirm}
               </p>
             </div>
@@ -682,6 +734,7 @@ export function SalariesPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               disabled={paying}
               onClick={() => setPayTarget(null)}
             >
@@ -689,6 +742,7 @@ export function SalariesPage() {
             </Button>
             <Button
               type="button"
+              className="rounded-full"
               isLoading={paying}
               onClick={() => void handleConfirmPay()}
             >

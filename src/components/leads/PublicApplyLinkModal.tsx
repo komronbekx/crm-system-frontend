@@ -67,29 +67,31 @@ export function PublicApplyLinkModal({
     >
       {loading ? (
         <div className="space-y-4">
-          <div className="mx-auto h-52 w-52 animate-pulse rounded-2xl bg-slate-100" />
-          <div className="h-10 animate-pulse rounded-xl bg-slate-100" />
+          <div className="mx-auto h-56 w-56 animate-pulse rounded-[24px] bg-slate-900/[0.06] dark:bg-white/[0.06]" />
+          <div className="h-11 animate-pulse rounded-full bg-slate-900/[0.06] dark:bg-white/[0.06]" />
         </div>
       ) : applyUrl ? (
         <div className="space-y-4">
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white p-4">
-            <img
-              src={qrUrl}
-              alt="Ariza QR kodi"
-              className="h-52 w-52 rounded-xl"
-            />
-            <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+          <div className="flex flex-col items-center rounded-[24px] border border-slate-900/[0.06] bg-white/80 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-white/10 dark:bg-white/[0.05]">
+            <div className="rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-900/[0.05]">
+              <img
+                src={qrUrl}
+                alt="Ariza QR kodi"
+                className="h-48 w-48 rounded-xl"
+              />
+            </div>
+            <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
               <QrCode className="h-3.5 w-3.5" />
               Skanerlab ariza qoldiring
             </span>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2">
+          <div className="flex items-center gap-2 rounded-full border border-slate-900/[0.08] bg-white/75 p-1.5 pl-4 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] dark:border-white/10 dark:bg-white/[0.05]">
             <input
               type="text"
               readOnly
               value={applyUrl}
-              className="min-w-0 flex-1 bg-transparent px-2 text-xs font-medium text-slate-700 outline-none"
+              className="min-w-0 flex-1 bg-transparent font-mono text-xs font-medium text-slate-700 outline-none dark:text-slate-200"
             />
             <Button
               type="button"
@@ -98,7 +100,7 @@ export function PublicApplyLinkModal({
               onClick={() => void handleCopy()}
             >
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -106,7 +108,7 @@ export function PublicApplyLinkModal({
             </Button>
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-1">
             <Button type="button" variant="secondary" onClick={onClose}>
               Yopish
             </Button>
@@ -114,7 +116,7 @@ export function PublicApplyLinkModal({
               href={applyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-theme-gradient shadow-theme inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition hover:brightness-110"
+              className="btn-obsidian inline-flex h-10 items-center justify-center gap-2 rounded-full bg-slate-900 px-5 text-[13.5px] font-semibold text-white shadow-[0_8px_20px_-6px_rgba(15,23,42,0.45)] transition-all duration-150 hover:bg-slate-800 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
               <ExternalLink className="h-4 w-4" />
               Ochish

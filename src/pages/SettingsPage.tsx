@@ -567,33 +567,35 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           {c.title}
         </h2>
-        <p className="mt-1 text-sm text-slate-500">{c.subtitle}</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          {c.subtitle}
+        </p>
       </div>
 
       {/* Subscription & Limits (Director only) */}
       {isDirector && (
-        <Card className="relative overflow-hidden p-6">
-          <div
-            className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${
-              centerInfo?.is_subscription_expired
-                ? "from-rose-500 to-red-500"
-                : "from-emerald-500 to-teal-500"
-            }`}
-          />
-
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200/60">
+        <Card className="glass-card rounded-[26px] p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-4 dark:border-white/[0.08]">
+            <div className="flex items-center gap-3.5">
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                  centerInfo?.is_subscription_expired
+                    ? "bg-rose-500/12 text-rose-600 ring-1 ring-rose-500/20 dark:bg-rose-500/20 dark:text-rose-400"
+                    : "bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400"
+                }`}
+              >
                 <Crown className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {c.planTitle}
                 </h3>
-                <p className="text-xs text-slate-500">{c.planSubtitle}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {c.planSubtitle}
+                </p>
               </div>
             </div>
 
@@ -624,35 +626,35 @@ export function SettingsPage() {
               {[0, 1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-24 animate-pulse rounded-xl bg-slate-100"
+                  className="h-24 animate-pulse rounded-[20px] bg-slate-200/70 dark:bg-white/[0.06]"
                 />
               ))}
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 {usageItems.map(({ key, label, icon: Icon, usage }) => {
                   const pct = getUsagePercent(usage.used, usage.limit);
                   const barColor = getUsageBarColor(usage.used, usage.limit);
                   return (
                     <div
                       key={key}
-                      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
+                      className="rounded-[20px] border border-white/80 bg-white/60 p-4 shadow-xs dark:border-white/[0.08] dark:bg-white/[0.04]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                          <Icon className="h-4 w-4 shrink-0 text-slate-500" />
+                        <span className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                          <Icon className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                           {label}
                         </span>
-                        <span className="shrink-0 text-xs font-bold text-slate-900 tabular-nums">
+                        <span className="font-num shrink-0 text-xs font-bold text-slate-900 dark:text-white">
                           {usage.used} /{" "}
                           {usage.limit === null ? c.unlimited : usage.limit}
                         </span>
                       </div>
 
-                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-900/[0.07] dark:bg-white/[0.1]">
                         <div
-                          className={`h-full rounded-full transition-all ${barColor}`}
+                          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -661,7 +663,7 @@ export function SettingsPage() {
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {centerInfo.subscription_ends_at
                     ? `${c.expiresPrefix} ${centerInfo.subscription_ends_at}`
@@ -676,18 +678,17 @@ export function SettingsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Profile Card */}
-        <Card className="relative overflow-hidden p-6">
-          <div className="bg-theme-gradient absolute inset-x-0 top-0 h-[3px]" />
-          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-theme-gradient-br shadow-theme flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white">
+        <Card className="glass-card rounded-[26px] p-6">
+          <div className="mb-5 flex items-center justify-between border-b border-slate-900/[0.06] pb-4 dark:border-white/[0.08]">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-extrabold text-white shadow-md dark:bg-white dark:text-slate-950">
                 {getInitials(user.full_name)}
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {c.profileTitle}
                 </h3>
-                <p className="text-xs font-medium text-slate-500">
+                <p className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                   {user.phone_number}
                 </p>
               </div>
@@ -709,10 +710,15 @@ export function SettingsPage() {
               id="settings-phone"
               label={c.phoneReadonlyLabel}
               value={user.phone_number}
+              className="tabular-nums"
               disabled
             />
             <div className="flex justify-end pt-1">
-              <Button type="submit" isLoading={savingProfile}>
+              <Button
+                type="submit"
+                isLoading={savingProfile}
+                className="rounded-full"
+              >
                 <Save className="h-4 w-4" />
                 {t.common.save}
               </Button>
@@ -721,17 +727,18 @@ export function SettingsPage() {
         </Card>
 
         {/* Password Card */}
-        <Card className="relative overflow-hidden p-6">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 to-orange-500" />
-          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-200/60">
+        <Card className="glass-card rounded-[26px] p-6">
+          <div className="mb-5 flex items-center gap-3.5 border-b border-slate-900/[0.06] pb-4 dark:border-white/[0.08]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/12 text-amber-600 ring-1 ring-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {c.passwordTitle}
               </h3>
-              <p className="text-xs text-slate-500">{c.passwordSubtitle}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {c.passwordSubtitle}
+              </p>
             </div>
           </div>
 
@@ -764,7 +771,11 @@ export function SettingsPage() {
               required
             />
             <div className="flex justify-end pt-1">
-              <Button type="submit" isLoading={savingPassword}>
+              <Button
+                type="submit"
+                isLoading={savingPassword}
+                className="rounded-full"
+              >
                 <KeyRound className="h-4 w-4" />
                 {c.updateBtn}
               </Button>
@@ -775,18 +786,19 @@ export function SettingsPage() {
 
       {/* Lead Webhook Integration (Director & Admin) */}
       {canViewWebhook && (
-        <Card className="relative overflow-hidden p-6">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-cyan-500 to-blue-600" />
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 ring-1 ring-inset ring-cyan-200/60">
+        <Card className="glass-card rounded-[26px] p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] pb-4 dark:border-white/[0.08]">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cyan-500/12 text-cyan-600 ring-1 ring-cyan-500/20 dark:bg-cyan-500/20 dark:text-cyan-400">
                 <Webhook className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {c.webhookTitle}
                 </h3>
-                <p className="text-xs text-slate-500">{c.webhookSubtitle}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {c.webhookSubtitle}
+                </p>
               </div>
             </div>
 
@@ -794,6 +806,7 @@ export function SettingsPage() {
               <Button
                 type="button"
                 variant="secondary"
+                className="rounded-full"
                 isLoading={rotatingKey}
                 onClick={() => void handleRegenerateKey()}
               >
@@ -804,12 +817,12 @@ export function SettingsPage() {
           </div>
 
           {loadingCenter || !centerInfo ? (
-            <div className="h-32 animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-32 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]" />
           ) : (
             <div className="space-y-4">
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="min-w-0 space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     {c.webhookEndpointLabel}
                   </label>
                   <div className="flex items-center gap-2">
@@ -825,7 +838,7 @@ export function SettingsPage() {
                       aria-label={c.copyBtn}
                       title={c.copyBtn}
                       onClick={() => void handleCopy("url", webhookUrl)}
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-600 shadow-xs transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
                     >
                       {copiedField === "url" ? (
                         <Check className="h-4 w-4 text-emerald-500" />
@@ -837,7 +850,7 @@ export function SettingsPage() {
                 </div>
 
                 <div className="min-w-0 space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     {c.webhookKeyLabel}
                   </label>
                   <div className="flex items-center gap-2">
@@ -854,7 +867,7 @@ export function SettingsPage() {
                       aria-label={showApiKey ? c.hideKeyAria : c.showKeyAria}
                       title={showApiKey ? c.hideKeyAria : c.showKeyAria}
                       onClick={() => setShowApiKey((prev) => !prev)}
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-600 shadow-xs transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
                     >
                       {showApiKey ? (
                         <EyeOff className="h-4 w-4" />
@@ -867,7 +880,7 @@ export function SettingsPage() {
                       aria-label={c.copyBtn}
                       title={c.copyBtn}
                       onClick={() => void handleCopy("key", leadApiKey)}
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-600 shadow-xs transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
                     >
                       {copiedField === "key" ? (
                         <Check className="h-4 w-4 text-emerald-500" />
@@ -881,13 +894,13 @@ export function SettingsPage() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     {c.webhookExampleLabel}
                   </label>
                   <button
                     type="button"
                     onClick={() => void handleCopy("curl", curlCopy)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 transition-all hover:bg-white hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
                   >
                     {copiedField === "curl" ? (
                       <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -897,10 +910,12 @@ export function SettingsPage() {
                     {copiedField === "curl" ? c.copiedMsg : c.copyBtn}
                   </button>
                 </div>
-                <pre className="overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50 p-3.5 font-mono text-xs leading-relaxed text-slate-700">
+                <pre className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-slate-950/92 p-4 font-mono text-xs leading-relaxed text-slate-200 shadow-inner">
                   {curlPreview}
                 </pre>
-                <p className="text-xs text-slate-500">{c.webhookSourcesHint}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {c.webhookSourcesHint}
+                </p>
               </div>
             </div>
           )}
@@ -909,22 +924,23 @@ export function SettingsPage() {
 
       {/* Center Settings (Director only) */}
       {isDirector && (
-        <Card className="relative overflow-hidden p-6">
-          <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-violet-600 to-purple-500" />
-          <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200/60">
+        <Card className="glass-card rounded-[26px] p-6">
+          <div className="mb-5 flex items-center gap-3.5 border-b border-slate-900/[0.06] pb-4 dark:border-white/[0.08]">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-500/12 text-violet-600 ring-1 ring-violet-500/20 dark:bg-violet-500/20 dark:text-violet-400">
               <Building2 className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 {c.centerTitle}
               </h3>
-              <p className="text-xs text-slate-500">{c.centerSubtitle}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {c.centerSubtitle}
+              </p>
             </div>
           </div>
 
           {loadingCenter ? (
-            <div className="h-28 animate-pulse rounded-xl bg-slate-100" />
+            <div className="h-28 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]" />
           ) : (
             <form
               onSubmit={handleSaveCenter}
@@ -959,7 +975,11 @@ export function SettingsPage() {
                 />
               </div>
               <div className="flex justify-end pt-1 sm:col-span-2">
-                <Button type="submit" isLoading={savingCenter}>
+                <Button
+                  type="submit"
+                  isLoading={savingCenter}
+                  className="rounded-full"
+                >
                   <Save className="h-4 w-4" />
                   {c.saveCenterBtn}
                 </Button>

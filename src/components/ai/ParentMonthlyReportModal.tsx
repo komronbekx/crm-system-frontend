@@ -168,7 +168,7 @@ export function ParentMonthlyReportModal({
       <div className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.monthLabel}
             </label>
             <MonthPicker value={month} onChange={setMonth} className="w-full" />
@@ -181,13 +181,13 @@ export function ParentMonthlyReportModal({
             onClick={() => void handleGenerate()}
             className="w-full justify-center sm:w-auto"
           >
-            <Sparkles className="text-theme h-4 w-4" />
+            <Sparkles className="h-4 w-4 text-slate-900 dark:text-white" />
             {c.generateBtn}
           </Button>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-slate-700">
+          <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.messageLabel}
           </label>
           <textarea
@@ -195,17 +195,17 @@ export function ParentMonthlyReportModal({
             onChange={(e) => setText(e.target.value)}
             placeholder={c.messagePlaceholder}
             rows={6}
-            className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500"
+            className="w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 placeholder:text-slate-400 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-slate-500 dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
           />
         </div>
 
         {!telegramConnected && (
-          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-medium text-amber-600">
+          <p className="rounded-[18px] border border-amber-500/25 bg-amber-500/10 px-4 py-2.5 text-xs font-medium text-amber-800 dark:border-amber-400/25 dark:bg-amber-400/12 dark:text-amber-300">
             {c.notConnectedHint}
           </p>
         )}
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
           <Button
             type="button"
             variant="secondary"

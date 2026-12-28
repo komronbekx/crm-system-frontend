@@ -8,6 +8,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { BranchProvider } from "@/context/BranchContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AiChatPage } from "@/pages/AiChatPage";
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage";
 import { AttendancePage } from "@/pages/AttendancePage";
 import { BranchesPage } from "@/pages/BranchesPage";
@@ -79,6 +80,7 @@ export default function App() {
                       />
                     }
                   >
+                    <Route path="/ai-chat" element={<AiChatPage />} />
                     <Route path="/courses" element={<CoursesPage />} />
                     <Route path="/groups" element={<GroupsPage />} />
                     <Route path="/groups/:id" element={<GroupDetailPage />} />
