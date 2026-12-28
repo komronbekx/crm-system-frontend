@@ -17,12 +17,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage, type Lang } from "@/context/LanguageContext";
 import type { Course, Group } from "@/types/academics";
 import type { UserProfile } from "@/types/auth";
-import { Select } from "@/components/ui/Select";
 
 interface GroupsCopy {
   title: string;
@@ -284,18 +284,21 @@ export function GroupsPage() {
     : groups;
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
               {c.title}
             </h2>
             {!loading && (
-              <Badge variant="info">{c.countBadge(groups.length)}</Badge>
+              <span className="font-num inline-flex items-center rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
+                {c.countBadge(groups.length)}
+              </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
             {c.subtitleSuffix}
           </p>
@@ -303,13 +306,13 @@ export function GroupsPage() {
 
         <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
           <div className="relative w-full sm:flex-1 lg:w-64 lg:flex-none">
-            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-10 w-full rounded-full border border-white/80 bg-white/70 pl-10 pr-4 text-sm text-slate-900 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] outline-none backdrop-blur-xl transition-all placeholder:text-slate-400 focus:border-slate-900/35 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30 dark:focus:ring-white/[0.08]"
             />
           </div>
           {canEdit && (
@@ -324,6 +327,7 @@ export function GroupsPage() {
         </div>
       </div>
 
+      {/* Table Card */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           {loading ? (
@@ -331,83 +335,81 @@ export function GroupsPage() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-12 animate-pulse rounded-xl bg-slate-100"
+                  className="h-14 animate-pulse rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.05]"
                 />
               ))}
             </div>
           ) : filteredGroups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-                <GraduationCap className="h-7 w-7" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+                <GraduationCap className="h-6 w-6" />
               </div>
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
                 {normalizedQuery ? c.emptySearch : c.emptyGroups}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {normalizedQuery ? c.emptySearchHint : c.emptyGroupsHint}
               </p>
             </div>
           ) : (
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="whitespace-nowrap px-6 py-3.5">
+                <tr className="border-b border-slate-900/[0.06] text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                  <th className="whitespace-nowrap px-6 py-4">
                     {c.colGroupName}
                   </th>
-                  <th className="whitespace-nowrap px-6 py-3.5">
-                    {c.colBranch}
-                  </th>
-                  <th className="whitespace-nowrap px-6 py-3.5">
-                    {c.colCourse}
-                  </th>
-                  <th className="whitespace-nowrap px-6 py-3.5">
+                  <th className="whitespace-nowrap px-6 py-4">{c.colBranch}</th>
+                  <th className="whitespace-nowrap px-6 py-4">{c.colCourse}</th>
+                  <th className="whitespace-nowrap px-6 py-4">
                     {c.colTeacher}
                   </th>
-                  <th className="whitespace-nowrap px-6 py-3.5 text-right">
+                  <th className="whitespace-nowrap px-6 py-4 text-right">
                     {c.colAction}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                 {filteredGroups.map((group) => (
                   <tr
                     key={group.id}
-                    className="group transition-colors hover:bg-slate-50/70"
+                    className="group transition-colors hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.03]"
                   >
                     <td className="whitespace-nowrap px-6 py-4">
                       <Link
                         to={`/groups/${group.id}`}
                         className="flex items-center gap-3"
                       >
-                        <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white shadow-xs dark:bg-white dark:text-slate-950">
                           {group.title.slice(0, 2).toUpperCase()}
                         </div>
-                        <span className="font-bold text-slate-900 transition-colors group-hover:text-blue-600">
+                        <span className="font-bold text-slate-900 transition-opacity group-hover:opacity-70 dark:text-white">
                           {group.title}
                         </span>
                       </Link>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       {group.branch_name ? (
-                        <span className="inline-flex items-center gap-1.5 text-slate-600">
-                          <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                          <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
                           {group.branch_name}
                         </span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400 dark:text-slate-500">
+                          —
+                        </span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
-                      <Badge variant="info" dot>
+                      <Badge variant="default" dot>
                         {group.course_title}
                       </Badge>
                     </td>
                     <td className="whitespace-nowrap px-6 py-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-[10px] font-bold text-slate-700 dark:bg-white/[0.1] dark:text-slate-200">
                           {getInitials(group.teacher_name)}
                         </div>
-                        <span className="font-medium text-slate-700">
+                        <span className="font-medium text-slate-700 dark:text-slate-200">
                           {group.teacher_name}
                         </span>
                       </div>
@@ -416,7 +418,7 @@ export function GroupsPage() {
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Link
                           to={`/groups/${group.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                          className="inline-flex items-center gap-1 rounded-full bg-slate-900/[0.05] px-3 py-1.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-900 hover:text-white dark:bg-white/[0.07] dark:text-slate-200 dark:hover:bg-white dark:hover:text-slate-950"
                         >
                           {c.viewBtn}
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -426,7 +428,7 @@ export function GroupsPage() {
                             type="button"
                             onClick={() => openEdit(group)}
                             aria-label={c.editGroupAria}
-                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -441,6 +443,7 @@ export function GroupsPage() {
         </div>
       </Card>
 
+      {/* Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -458,7 +461,7 @@ export function GroupsPage() {
           />
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.branchLabel}
             </label>
             <Select
@@ -477,7 +480,7 @@ export function GroupsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.courseLabel}
             </label>
             <Select
@@ -496,7 +499,7 @@ export function GroupsPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {c.teacherLabel}
             </label>
             <Select
@@ -514,7 +517,7 @@ export function GroupsPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"

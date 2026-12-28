@@ -348,50 +348,52 @@ export function ExpensesTab() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {c.kpiRevenue}
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25">
               <TrendingUp className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
+          <p className="font-num mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {profit ? formatMoney(profit.total_revenue) : formatMoney(0)}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {c.kpiExpenses}
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/12 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25">
               <TrendingDown className="h-4 w-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl font-bold text-rose-600">
+          <p className="font-num mt-3 text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
             {profit ? formatMoney(profit.total_expenses) : formatMoney(0)}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               {c.kpiNetProfit(profit?.margin_pct ?? 0)}
             </span>
             <div
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              className={`flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-inset ${
                 isProfitPositive
-                  ? "bg-blue-50 text-blue-600"
-                  : "bg-rose-50 text-rose-600"
+                  ? "bg-slate-900 text-white ring-slate-900/10 dark:bg-white dark:text-slate-950"
+                  : "bg-rose-500/12 text-rose-700 ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300"
               }`}
             >
               <Wallet className="h-4 w-4" />
             </div>
           </div>
           <p
-            className={`mt-2 text-2xl font-bold ${
-              isProfitPositive ? "text-emerald-600" : "text-rose-600"
+            className={`font-num mt-3 text-2xl font-bold tracking-tight ${
+              isProfitPositive
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400"
             }`}
           >
             {profit ? formatMoney(profit.net_profit) : formatMoney(0)}
@@ -405,10 +407,10 @@ export function ExpensesTab() {
           <button
             type="button"
             onClick={() => setCategoryFilter("")}
-            className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
               categoryFilter === ""
-                ? "border-blue-600 bg-blue-600 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                ? "bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                : "border border-white/80 bg-white/65 text-slate-600 backdrop-blur-xl hover:bg-white/90 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
             }`}
           >
             {c.allCategories}
@@ -418,14 +420,14 @@ export function ExpensesTab() {
               key={cat.category}
               type="button"
               onClick={() => setCategoryFilter(cat.category)}
-              className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                 categoryFilter === cat.category
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  ? "bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                  : "border border-white/80 bg-white/65 text-slate-600 backdrop-blur-xl hover:bg-white/90 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12] dark:hover:text-white"
               }`}
             >
               {c.categories[cat.category] ?? cat.label}:{" "}
-              {formatMoney(cat.amount)}
+              <span className="font-num">{formatMoney(cat.amount)}</span>
             </button>
           ))}
 
@@ -446,36 +448,45 @@ export function ExpensesTab() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-12 animate-pulse rounded-lg bg-slate-100"
+                  className="h-12 animate-pulse rounded-2xl bg-slate-900/[0.06] dark:bg-white/[0.06]"
                 />
               ))}
             </div>
           ) : expenses.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-14 text-center">
-              <TrendingDown className="h-10 w-10 text-slate-300" />
-              <p className="mt-2 text-sm text-slate-500">{c.emptyExpenses}</p>
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
+                <TrendingDown className="h-5 w-5" />
+              </div>
+              <p className="mt-3 text-sm font-medium text-slate-500 dark:text-slate-400">
+                {c.emptyExpenses}
+              </p>
             </div>
           ) : (
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-xs font-semibold text-slate-500">
-                  <th className="px-6 py-3.5">{c.colTitle}</th>
-                  <th className="px-6 py-3.5">{c.colCategory}</th>
-                  <th className="px-6 py-3.5">{c.colBranch}</th>
-                  <th className="px-6 py-3.5">{c.colDate}</th>
-                  <th className="px-6 py-3.5">{c.colAmount}</th>
-                  <th className="px-6 py-3.5 text-right">{c.colAction}</th>
+                <tr className="border-b border-slate-900/[0.06] text-[11px] font-bold uppercase tracking-[0.06em] text-slate-400 dark:border-white/[0.08] dark:text-slate-500">
+                  <th className="px-6 py-4">{c.colTitle}</th>
+                  <th className="px-6 py-4">{c.colCategory}</th>
+                  <th className="px-6 py-4">{c.colBranch}</th>
+                  <th className="px-6 py-4">{c.colDate}</th>
+                  <th className="px-6 py-4">{c.colAmount}</th>
+                  <th className="px-6 py-4 text-right">{c.colAction}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                 {expenses.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/60">
+                  <tr
+                    key={item.id}
+                    className="transition-colors hover:bg-slate-900/[0.03] dark:hover:bg-white/[0.04]"
+                  >
                     <td className="px-6 py-4">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-slate-900 dark:text-white">
                         {item.title}
                       </p>
                       {item.note && (
-                        <p className="text-xs text-slate-500">{item.note}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {item.note}
+                        </p>
                       )}
                     </td>
                     <td className="px-6 py-4">
@@ -483,20 +494,20 @@ export function ExpensesTab() {
                         {c.categories[item.category] ?? item.category_label}
                       </Badge>
                     </td>
-                    <td className="px-6 py-4 text-slate-600">
+                    <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
                       {item.branch_name ?? c.generalBranch}
                     </td>
-                    <td className="px-6 py-4 text-slate-500">
+                    <td className="font-num px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
                       {item.expense_date}
                     </td>
-                    <td className="px-6 py-4 font-semibold text-rose-600">
+                    <td className="font-num px-6 py-4 font-bold text-rose-600 dark:text-rose-400">
                       {formatMoney(item.amount)}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(item)}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-500/12 hover:text-rose-600 dark:hover:bg-rose-400/15 dark:hover:text-rose-300"
                         title={c.deleteTitle}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -528,7 +539,7 @@ export function ExpensesTab() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                 {c.categoryLabel}
               </label>
               <Select
@@ -557,7 +568,7 @@ export function ExpensesTab() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                 {c.dateLabel}
               </label>
               <DatePicker
@@ -569,7 +580,7 @@ export function ExpensesTab() {
 
             {isDirector && (
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                   {c.branchLabel}
                 </label>
                 <Select
@@ -596,7 +607,7 @@ export function ExpensesTab() {
             onChange={(e) => setNote(e.target.value)}
           />
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"
@@ -621,17 +632,17 @@ export function ExpensesTab() {
         description={deleteTarget?.title ?? ""}
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/10 text-rose-600">
-              <Trash2 className="h-5 w-5" />
+          <div className="flex items-start gap-3.5 rounded-[22px] border border-slate-900/[0.06] bg-slate-900/[0.03] p-4 dark:border-white/[0.08] dark:bg-white/[0.04]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-rose-600 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300">
+              <Trash2 className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0 space-y-1">
               {deleteTarget && (
-                <p className="text-lg font-extrabold tabular-nums text-rose-600">
+                <p className="font-num text-lg font-extrabold tabular-nums text-rose-600 dark:text-rose-400">
                   {formatMoney(deleteTarget.amount)}
                 </p>
               )}
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {c.deleteConfirm}
               </p>
             </div>
@@ -648,6 +659,7 @@ export function ExpensesTab() {
             </Button>
             <Button
               type="button"
+              variant="danger"
               isLoading={deleting}
               onClick={() => void handleConfirmDelete()}
             >

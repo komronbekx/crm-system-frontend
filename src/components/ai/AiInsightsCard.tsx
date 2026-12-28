@@ -69,19 +69,19 @@ export function AiInsightsCard({ branchId }: AiInsightsCardProps) {
   };
 
   return (
-    <Card className="relative overflow-hidden p-5">
-      <div className="bg-theme-gradient absolute inset-x-0 top-0 h-1" />
-
+    <Card className="p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="bg-theme-soft text-theme flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950">
+            <Sparkles className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
               {textCopy.title}
             </h3>
-            <p className="text-xs text-slate-500">{textCopy.subtitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {textCopy.subtitle}
+            </p>
           </div>
         </div>
 
@@ -105,7 +105,7 @@ export function AiInsightsCard({ branchId }: AiInsightsCardProps) {
       </div>
 
       {summary && (
-        <div className="mt-4 whitespace-pre-wrap rounded-xl border border-slate-100 bg-slate-50/80 p-4 text-sm leading-relaxed text-slate-700">
+        <div className="mt-4 whitespace-pre-wrap rounded-[20px] border border-slate-900/[0.06] bg-white/55 p-4 text-sm leading-relaxed text-slate-700 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-200">
           {summary}
         </div>
       )}

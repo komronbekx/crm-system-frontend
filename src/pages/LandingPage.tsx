@@ -874,26 +874,26 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 selection:bg-indigo-500/40 selection:text-white">
+    <div className="min-h-screen bg-[#050811] text-slate-100 antialiased selection:bg-white/20 selection:text-white">
       {/* Ambient background glow + subtle grid */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[120px]" />
-        <div className="absolute right-[-120px] top-[35%] h-[420px] w-[420px] rounded-full bg-cyan-500/10 blur-[110px]" />
-        <div className="absolute bottom-[-120px] left-[-100px] h-[380px] w-[380px] rounded-full bg-violet-600/12 blur-[110px]" />
+        <div className="absolute -top-44 left-1/2 h-[560px] w-[980px] -translate-x-1/2 rounded-full bg-indigo-500/18 blur-[130px]" />
+        <div className="absolute right-[-140px] top-[34%] h-[420px] w-[420px] rounded-full bg-sky-400/10 blur-[120px]" />
+        <div className="absolute bottom-[-130px] left-[-110px] h-[390px] w-[390px] rounded-full bg-violet-500/12 blur-[120px]" />
         <div
-          className="absolute inset-0 opacity-[0.035]"
+          className="absolute inset-0 opacity-[0.025]"
           style={{
             backgroundImage:
               "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "52px 52px",
+            backgroundSize: "56px 56px",
           }}
         />
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <div className="mx-auto max-w-7xl">
-          <div className="flex h-16 items-center justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#0b1020]/85 px-4 shadow-xl shadow-black/35 backdrop-blur-xl sm:px-5">
+          <div className="flex h-16 items-center justify-between gap-4 rounded-2xl border border-white/[0.1] bg-[#0a0d14]/78 px-4 shadow-[0_20px_50px_-18px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl sm:rounded-full sm:px-5">
             <Link
               to="/"
               onClick={() => {
@@ -902,14 +902,14 @@ export function LandingPage() {
               }}
               className="flex shrink-0 items-center gap-2.5"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
-                <GraduationCap className="h-5 w-5 text-white" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-950 shadow-[0_6px_18px_-4px_rgba(255,255,255,0.35)]">
+                <GraduationCap className="h-5 w-5" />
               </div>
               <div className="leading-tight">
                 <div className="font-['Onest'] text-base font-bold tracking-tight text-white">
-                  <span className="text-indigo-400">Edulo</span>
+                  Edulo
                 </div>
-                <div className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
                   Platform
                 </div>
               </div>
@@ -918,31 +918,31 @@ export function LandingPage() {
             <nav className="hidden items-center gap-1 whitespace-nowrap text-sm text-slate-300 lg:flex">
               <a
                 href="#compare"
-                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-full px-3.5 py-1.5 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 {t.navCompare}
               </a>
               <a
                 href="#features"
-                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-full px-3.5 py-1.5 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 {t.navFeatures}
               </a>
               <a
                 href="#how"
-                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-full px-3.5 py-1.5 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 {t.navHow}
               </a>
               <a
                 href="#pricing"
-                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-full px-3.5 py-1.5 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 {t.navPricing}
               </a>
               <a
                 href="#faq"
-                className="rounded-lg px-3 py-1.5 transition hover:bg-white/[0.06] hover:text-white"
+                className="rounded-full px-3.5 py-1.5 transition-colors hover:bg-white/[0.08] hover:text-white"
               >
                 {t.navFaq}
               </a>
@@ -953,19 +953,19 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setLangMenuOpen((prev) => !prev)}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-xs font-semibold uppercase text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3 text-xs font-semibold uppercase text-slate-200 transition hover:border-white/25 hover:bg-white/[0.1]"
                 >
                   <FlagIcon lang={lang} />
                   <span>{lang}</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform ${
+                    className={`h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 ${
                       langMenuOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
                 {langMenuOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-36 overflow-hidden rounded-xl border border-white/10 bg-slate-900/95 p-1 shadow-xl backdrop-blur-xl">
+                  <div className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-[22px] border border-white/12 bg-[#0d111a]/95 p-1.5 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
                     {(["uz", "ru", "en"] as Lang[]).map((code) => {
                       const active = lang === code;
                       return (
@@ -976,10 +976,10 @@ export function LandingPage() {
                             setLang(code);
                             setLangMenuOpen(false);
                           }}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ${
                             active
-                              ? "bg-indigo-600 text-white"
-                              : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                              ? "bg-white text-slate-950"
+                              : "text-slate-300 hover:bg-white/[0.08] hover:text-white"
                           }`}
                         >
                           <span className="flex items-center gap-2">
@@ -994,7 +994,7 @@ export function LandingPage() {
                 )}
               </div>
 
-              <span className="hidden h-5 w-px bg-white/15 sm:block" />
+              <span className="hidden h-5 w-px bg-white/12 sm:block" />
 
               <button
                 type="button"
@@ -1004,7 +1004,7 @@ export function LandingPage() {
                   }
                   navigate("/login");
                 }}
-                className="whitespace-nowrap rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+                className="cursor-pointer whitespace-nowrap rounded-full border border-white/12 bg-white/[0.05] px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-white/25 hover:bg-white/[0.1] hover:text-white"
               >
                 {t.login}
               </button>
@@ -1012,7 +1012,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => openModalWithPlan("pro")}
-                className="hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110 sm:inline-flex"
+                className="hidden cursor-pointer whitespace-nowrap rounded-full bg-white px-4.5 py-2 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-8px_rgba(255,255,255,0.4)] transition hover:bg-slate-100 sm:inline-flex"
               >
                 {t.requestBtn}
               </button>
@@ -1021,7 +1021,7 @@ export function LandingPage() {
                 type="button"
                 aria-label="Menu"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08] lg:hidden"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-slate-200 transition hover:border-white/25 hover:bg-white/[0.1] lg:hidden"
               >
                 {mobileMenuOpen ? (
                   <X className="h-5 w-5" />
@@ -1033,7 +1033,7 @@ export function LandingPage() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="absolute left-3 right-3 top-full mt-2 rounded-2xl border border-white/[0.14] bg-[#0b1020]/95 p-3 shadow-2xl shadow-black/60 backdrop-blur-xl sm:left-6 sm:right-6 lg:hidden">
+            <div className="absolute left-3 right-3 top-full mt-2 rounded-[24px] border border-white/12 bg-[#0d111a]/95 p-3 shadow-[0_28px_70px_-16px_rgba(0,0,0,0.8)] backdrop-blur-2xl sm:left-6 sm:right-6 lg:hidden">
               <nav className="flex flex-col gap-0.5 text-sm font-medium text-slate-200">
                 {[
                   { href: "#compare", label: t.navCompare },
@@ -1046,7 +1046,7 @@ export function LandingPage() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="rounded-xl px-3.5 py-2.5 transition hover:bg-white/[0.07] hover:text-white"
+                    className="rounded-2xl px-4 py-2.5 transition hover:bg-white/[0.08] hover:text-white"
                   >
                     {item.label}
                   </a>
@@ -1054,15 +1054,15 @@ export function LandingPage() {
               </nav>
 
               <div className="mt-3 space-y-2.5 border-t border-white/10 pt-3 sm:hidden">
-                <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 text-xs font-semibold">
+                <div className="grid grid-cols-3 gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1 text-xs font-semibold">
                   {(["uz", "ru", "en"] as Lang[]).map((code) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => setLang(code)}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 uppercase transition ${
+                      className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 uppercase transition ${
                         lang === code
-                          ? "bg-indigo-600 text-white shadow-sm"
+                          ? "bg-white text-slate-950 shadow-sm"
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
@@ -1078,7 +1078,7 @@ export function LandingPage() {
                     setMobileMenuOpen(false);
                     openModalWithPlan("pro");
                   }}
-                  className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110"
+                  className="w-full cursor-pointer rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-8px_rgba(255,255,255,0.4)] transition hover:bg-slate-100"
                 >
                   {t.requestBtn}
                 </button>
@@ -1091,14 +1091,14 @@ export function LandingPage() {
       <main className="relative z-10">
         {/* Hero */}
         <section className="mx-auto max-w-7xl px-4 pb-16 pt-14 text-center sm:px-6 sm:pt-20 lg:px-8">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-4 py-1.5 text-xs font-medium text-indigo-200 backdrop-blur">
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-4 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-xl">
             <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
             <span>{t.badge}</span>
           </div>
 
-          <h1 className="mx-auto mt-6 max-w-4xl font-['Onest'] text-4xl font-bold leading-[1.12] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-4xl font-['Onest'] text-4xl font-bold leading-[1.1] tracking-[-0.035em] text-white sm:text-5xl lg:text-[62px]">
             {t.heroTitle1}{" "}
-            <span className="bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-indigo-300 via-sky-300 to-cyan-200 bg-clip-text text-transparent">
               {t.heroTitle2}
             </span>{" "}
             {t.heroTitle3}
@@ -1113,7 +1113,7 @@ export function LandingPage() {
               type="button"
               onClick={handleDemoLogin}
               disabled={demoLoading}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-500/25 transition hover:brightness-110 disabled:opacity-70 sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_34px_-10px_rgba(255,255,255,0.45)] transition hover:bg-slate-100 disabled:opacity-70 sm:w-auto"
             >
               {demoLoading ? (
                 <>
@@ -1131,7 +1131,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => openModalWithPlan("pro")}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-white/25 hover:bg-white/[0.08] sm:w-auto"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-xl transition hover:border-white/30 hover:bg-white/[0.12] sm:w-auto"
             >
               <span>{t.requestBtn}</span>
               <ArrowRight className="h-4 w-4" />
@@ -1139,7 +1139,7 @@ export function LandingPage() {
           </div>
 
           {demoError && (
-            <p className="mx-auto mt-4 max-w-md rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-200">
+            <p className="mx-auto mt-4 max-w-md rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200 backdrop-blur">
               {demoError}
             </p>
           )}
@@ -1147,34 +1147,34 @@ export function LandingPage() {
           {/* Trust bar */}
           <div className="mx-auto mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-cyan-400" />
+              <Zap className="h-3.5 w-3.5 text-cyan-300" />
               {t.trust1}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-indigo-400" />
+              <Building2 className="h-3.5 w-3.5 text-indigo-300" />
               {t.trust2}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <BarChart3 className="h-3.5 w-3.5 text-emerald-400" />
+              <BarChart3 className="h-3.5 w-3.5 text-emerald-300" />
               {t.trust3}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Globe className="h-3.5 w-3.5 text-violet-400" />
+              <Globe className="h-3.5 w-3.5 text-violet-300" />
               {t.trust4}
             </span>
           </div>
 
           {/* Single crisp hero preview */}
           <div className="relative mx-auto mt-12 max-w-6xl">
-            <div className="pointer-events-none absolute -inset-2 rounded-[28px] bg-gradient-to-r from-indigo-500/25 via-cyan-400/15 to-violet-500/25 blur-2xl" />
-            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0b1020] shadow-2xl shadow-black/60">
-              <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0e1428] px-4 py-3">
+            <div className="pointer-events-none absolute -inset-3 rounded-[36px] bg-gradient-to-r from-indigo-500/20 via-sky-400/12 to-violet-500/20 blur-3xl" />
+            <div className="relative overflow-hidden rounded-[28px] border border-white/12 bg-[#0a0e1a] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]">
+              <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
                 </div>
-                <div className="rounded-md border border-white/[0.08] bg-[#060913] px-4 py-1 font-mono text-[11px] text-slate-400">
+                <div className="rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-1 font-mono text-[11px] text-slate-400">
                   api.edulo.uz/dashboard
                 </div>
                 <div className="w-10" />
@@ -1195,7 +1195,7 @@ export function LandingPage() {
               return (
                 <div
                   key={m.value}
-                  className="rounded-2xl border border-white/[0.08] bg-[#0c1222]/85 px-5 py-4 text-left backdrop-blur"
+                  className="rounded-[24px] border border-white/[0.08] bg-white/[0.03] px-5 py-4 text-left backdrop-blur-xl transition hover:border-white/15 hover:bg-white/[0.05]"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-['Onest'] text-2xl font-bold text-white tabular-nums sm:text-3xl">
@@ -1218,7 +1218,7 @@ export function LandingPage() {
           className="scroll-mt-24 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300">
               {t.compareKicker}
             </p>
             <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -1231,7 +1231,7 @@ export function LandingPage() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {/* Before card */}
-            <div className="rounded-3xl border border-rose-500/20 bg-gradient-to-b from-rose-500/[0.06] to-[#0c1222] p-6 sm:p-8">
+            <div className="rounded-[28px] border border-rose-500/20 bg-gradient-to-b from-rose-500/[0.06] to-white/[0.02] p-6 backdrop-blur-xl sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/10 px-3.5 py-1 text-xs font-semibold text-rose-300">
                 <X className="h-3.5 w-3.5" />
                 <span>{t.colBefore}</span>
@@ -1257,7 +1257,7 @@ export function LandingPage() {
             </div>
 
             {/* After card */}
-            <div className="rounded-3xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/[0.08] to-[#0c1222] p-6 shadow-xl shadow-emerald-500/5 sm:p-8">
+            <div className="rounded-[28px] border border-emerald-500/25 bg-gradient-to-b from-emerald-500/[0.08] to-white/[0.02] p-6 shadow-xl shadow-emerald-500/5 backdrop-blur-xl sm:p-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300">
                 <Check className="h-3.5 w-3.5" />
                 <span>{t.colAfter}</span>
@@ -1290,7 +1290,7 @@ export function LandingPage() {
           className="scroll-mt-24 mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-300">
               {t.featuresKicker}
             </p>
             <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -1304,10 +1304,10 @@ export function LandingPage() {
               return (
                 <div
                   key={card.title.en}
-                  className="group rounded-2xl border border-white/[0.08] bg-[#0c1222]/80 p-6 transition hover:border-indigo-500/40 hover:bg-[#0f162a]"
+                  className="group rounded-[26px] border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.055]"
                 >
                   <div
-                    className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border ${card.color}`}
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${card.color}`}
                   >
                     <Icon className="h-5 w-5" />
                   </div>
@@ -1329,7 +1329,7 @@ export function LandingPage() {
           className="scroll-mt-24 mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-cyan-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-300">
               {t.howKicker}
             </p>
             <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -1342,18 +1342,18 @@ export function LandingPage() {
 
           <div className="relative mt-12">
             {/* Vertical connector line */}
-            <div className="absolute bottom-6 left-[27px] top-6 hidden w-px bg-gradient-to-b from-indigo-500/60 via-cyan-400/40 to-emerald-400/20 sm:block" />
+            <div className="absolute bottom-6 left-[27px] top-6 hidden w-px bg-gradient-to-b from-white/30 via-white/15 to-transparent sm:block" />
 
-            <div className="space-y-5">
+            <div className="space-y-4">
               {onboardingSteps.map((step) => {
                 const Icon = step.icon;
                 return (
                   <div
                     key={step.num}
-                    className="relative flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#0c1222]/90 p-5 transition hover:border-indigo-500/35 sm:flex-row sm:items-start sm:gap-6 sm:p-6"
+                    className="relative flex flex-col gap-4 rounded-[26px] border border-white/[0.08] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20 hover:bg-white/[0.05] sm:flex-row sm:items-start sm:gap-6 sm:p-6"
                   >
                     <div className="relative z-10 flex shrink-0 items-center gap-3 sm:flex-col sm:gap-1.5">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-400/30 bg-gradient-to-br from-indigo-500/20 to-cyan-500/10 text-indigo-300 shadow-lg">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/15 bg-white/[0.07] text-white shadow-lg">
                         <Icon className="h-6 w-6" />
                       </div>
                       <span className="font-mono text-[11px] font-bold text-slate-500">
@@ -1366,7 +1366,7 @@ export function LandingPage() {
                         <h3 className="font-['Onest'] text-lg font-semibold text-white">
                           {step.title[lang]}
                         </h3>
-                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold text-cyan-300">
+                        <span className="rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold text-cyan-200">
                           {step.time[lang]}
                         </span>
                       </div>
@@ -1387,7 +1387,7 @@ export function LandingPage() {
           className="scroll-mt-24 mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-300">
               {t.pricingKicker}
             </p>
             <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -1398,13 +1398,13 @@ export function LandingPage() {
             </p>
 
             {/* Billing toggle */}
-            <div className="mt-7 inline-flex items-center rounded-2xl border border-white/10 bg-[#0d1324] p-1">
+            <div className="mt-7 inline-flex items-center rounded-full border border-white/12 bg-white/[0.05] p-1 backdrop-blur-xl">
               <button
                 type="button"
                 onClick={() => setBilling("monthly")}
-                className={`rounded-xl px-5 py-2 text-sm font-semibold transition ${
+                className={`cursor-pointer rounded-full px-5 py-2 text-sm font-semibold transition ${
                   billing === "monthly"
-                    ? "bg-gradient-to-r from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/25"
+                    ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -1413,14 +1413,20 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setBilling("yearly")}
-                className={`inline-flex items-center gap-2 rounded-xl px-5 py-2 text-sm font-semibold transition ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition ${
                   billing === "yearly"
-                    ? "bg-gradient-to-r from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/25"
+                    ? "bg-white text-slate-950 shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
                 <span>{t.yearly}</span>
-                <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    billing === "yearly"
+                      ? "bg-emerald-500/15 text-emerald-700"
+                      : "bg-emerald-500/20 text-emerald-300"
+                  }`}
+                >
                   {t.saveBadge}
                 </span>
               </button>
@@ -1434,14 +1440,14 @@ export function LandingPage() {
               return (
                 <div
                   key={plan.key}
-                  className={`relative flex flex-col rounded-3xl border p-7 transition ${
+                  className={`relative flex flex-col rounded-[28px] border p-7 backdrop-blur-xl transition ${
                     plan.popular
-                      ? "border-indigo-500/70 bg-gradient-to-b from-indigo-500/[0.12] to-[#0c1222] shadow-2xl shadow-indigo-500/15"
-                      : "border-white/[0.09] bg-[#0c1222]/90 hover:border-white/20"
+                      ? "border-white/30 bg-gradient-to-b from-white/[0.1] to-white/[0.03] shadow-[0_24px_70px_-20px_rgba(99,102,241,0.3)]"
+                      : "border-white/[0.08] bg-white/[0.03] hover:border-white/20"
                   }`}
                 >
                   {plan.popular && (
-                    <span className="absolute -top-3.5 right-6 rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 px-3.5 py-1 text-xs font-bold text-white shadow-lg shadow-indigo-500/30">
+                    <span className="absolute -top-3.5 right-6 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-slate-950 shadow-lg">
                       {t.popular}
                     </span>
                   )}
@@ -1499,12 +1505,12 @@ export function LandingPage() {
                     )}
                   </div>
 
-                  <div className="my-5 h-px w-full bg-white/[0.07]" />
+                  <div className="my-5 h-px w-full bg-white/[0.08]" />
 
                   <ul className="flex-1 space-y-3 text-sm text-slate-300">
                     {plan.features[lang].map((feat) => (
                       <li key={feat} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -1513,10 +1519,10 @@ export function LandingPage() {
                   <button
                     type="button"
                     onClick={() => openModalWithPlan(plan.key)}
-                    className={`mt-7 w-full rounded-xl py-3 text-sm font-semibold transition ${
+                    className={`mt-7 w-full cursor-pointer rounded-full py-3 text-sm font-semibold transition ${
                       plan.popular
-                        ? "bg-gradient-to-r from-indigo-500 to-blue-600 text-white shadow-lg shadow-indigo-500/25 hover:brightness-110"
-                        : "border border-white/10 bg-white/[0.04] text-white hover:border-white/20 hover:bg-white/[0.08]"
+                        ? "bg-white text-slate-950 shadow-[0_10px_28px_-8px_rgba(255,255,255,0.4)] hover:bg-slate-100"
+                        : "border border-white/12 bg-white/[0.06] text-white hover:border-white/25 hover:bg-white/[0.12]"
                     }`}
                   >
                     {t.choosePlan}
@@ -1539,7 +1545,7 @@ export function LandingPage() {
           className="scroll-mt-24 mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8"
         >
           <div className="text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-300">
               {t.faqKicker}
             </p>
             <h2 className="mt-2 font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -1553,22 +1559,22 @@ export function LandingPage() {
               return (
                 <div
                   key={item.q.en}
-                  className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0c1222]/85 transition hover:border-white/15"
+                  className="overflow-hidden rounded-[22px] border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl transition hover:border-white/18"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold text-white sm:text-base"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-4 text-left text-sm font-semibold text-white sm:text-base"
                   >
                     <span>{item.q[lang]}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                        isOpen ? "rotate-180 text-indigo-400" : ""
+                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
+                        isOpen ? "rotate-180 text-white" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-white/[0.06] px-5 py-4 text-sm leading-relaxed text-slate-400">
+                    <div className="border-t border-white/[0.06] px-6 py-4 text-sm leading-relaxed text-slate-400">
                       {item.a[lang]}
                     </div>
                   )}
@@ -1577,11 +1583,12 @@ export function LandingPage() {
             })}
           </div>
         </section>
+
         {/* Telegram Channel Banner */}
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-white/10 bg-gradient-to-r from-indigo-500/[0.08] via-white/[0.03] to-cyan-400/[0.08] p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[28px] border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl sm:flex-row sm:items-center sm:p-8">
             <div className="flex items-start gap-4 sm:items-center">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/25">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-slate-950 shadow-md">
                 <Send className="h-5 w-5" />
               </div>
               <div>
@@ -1606,9 +1613,9 @@ export function LandingPage() {
               href="https://t.me/edulo_uz"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-indigo-400/50 hover:bg-indigo-500/20 sm:w-auto"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.07] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/[0.14] sm:w-auto"
             >
-              <Send className="h-4 w-4 text-indigo-400" />
+              <Send className="h-4 w-4 text-cyan-300" />
               <span>
                 {lang === "ru"
                   ? "Перейти в канал"
@@ -1621,8 +1628,8 @@ export function LandingPage() {
         </section>
 
         {/* Final CTA */}
-        <section className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl border border-indigo-500/30 bg-gradient-to-br from-indigo-600/20 via-[#0d1428] to-cyan-500/15 px-6 py-12 text-center sm:px-12 sm:py-16">
+        <section className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-[32px] border border-white/12 bg-gradient-to-br from-indigo-500/18 via-white/[0.04] to-cyan-400/12 px-6 py-12 text-center backdrop-blur-2xl sm:px-12 sm:py-16">
             <h2 className="mx-auto max-w-2xl font-['Onest'] text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {t.ctaTitle}
             </h2>
@@ -1634,7 +1641,7 @@ export function LandingPage() {
                 type="button"
                 onClick={handleDemoLogin}
                 disabled={demoLoading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-xl shadow-indigo-500/25 transition hover:brightness-110 disabled:opacity-70 sm:w-auto"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-slate-950 shadow-[0_12px_34px_-10px_rgba(255,255,255,0.45)] transition hover:bg-slate-100 disabled:opacity-70 sm:w-auto"
               >
                 {demoLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1646,7 +1653,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => openModalWithPlan("pro")}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/[0.12] sm:w-auto"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.07] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/[0.14] sm:w-auto"
               >
                 <span>{t.requestBtn}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1657,47 +1664,47 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/[0.06] bg-[#050810]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 text-xs text-slate-400 sm:px-6 lg:px-8">
+      <footer className="relative z-10 border-t border-white/[0.08] bg-[#050810]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 text-xs text-slate-400 sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400">
-                <GraduationCap className="h-4 w-4 text-white" />
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/20 ring-1 ring-white/20">
+                <GraduationCap className="h-4.5 w-4.5 text-white" />
               </div>
               <div className="leading-tight">
-                <div className="font-['Onest'] text-sm font-bold text-white">
+                <div className="font-['Onest'] text-sm font-bold tracking-tight text-white">
                   Edulo
                 </div>
                 <div className="text-[11px] text-slate-500">{t.footerCopy}</div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <a
                 href="https://t.me/edulo_uz"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-slate-300 transition hover:text-indigo-400"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="h-3.5 w-3.5 text-cyan-300" />
                 <span>@edulo_uz</span>
               </a>
               <a
-                href="tel:+998901234567"
-                className="inline-flex items-center gap-1.5 tabular-nums text-slate-300 transition hover:text-indigo-400"
+                href="tel:+998999357779"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 tabular-nums text-slate-300 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
               >
-                <Phone className="h-3.5 w-3.5" />
+                <Phone className="h-3.5 w-3.5 text-emerald-300" />
                 <span>+998 99 935 77 79</span>
               </a>
-              <span className="inline-flex items-center gap-1.5 text-slate-400">
-                <Clock className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.02] px-3.5 py-1.5 text-slate-400">
+                <Clock className="h-3.5 w-3.5 text-slate-500" />
                 <span>Du–Ju, 09:00–18:00</span>
               </span>
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-5 sm:flex-row">
-            <div className="flex items-center gap-5">
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 sm:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               <a href="#compare" className="transition hover:text-white">
                 {t.navCompare}
               </a>
@@ -1724,34 +1731,34 @@ export function LandingPage() {
       {/* Request Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
           onClick={() => setModalOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#0c1222] p-6 shadow-2xl sm:p-7"
+            className="w-full max-w-lg rounded-[28px] border border-white/[0.12] bg-[#0b1020]/95 p-6 shadow-2xl shadow-black/60 backdrop-blur-2xl sm:p-7"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-['Onest'] text-xl font-bold text-white">
+                <h3 className="font-['Onest'] text-xl font-bold tracking-tight text-white">
                   {t.modalTitle}
                 </h3>
-                <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+                <p className="mt-1 text-xs leading-relaxed text-slate-400 sm:text-sm">
                   {t.modalDesc}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] text-slate-400 transition hover:border-white/20 hover:bg-white/[0.1] hover:text-white"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
             {submitSuccess ? (
-              <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+              <div className="mt-6 rounded-[22px] border border-emerald-400/25 bg-emerald-500/10 p-6 text-center backdrop-blur-sm">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/20 text-emerald-300">
                   <Check className="h-6 w-6" />
                 </div>
                 <h4 className="mt-3 font-['Onest'] text-lg font-bold text-white">
@@ -1761,13 +1768,13 @@ export function LandingPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="mt-5 rounded-xl bg-white/10 px-5 py-2 text-sm font-semibold text-white hover:bg-white/20"
+                  className="mt-5 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-slate-100"
                 >
                   {t.close}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmitRequest} className="mt-5 space-y-4">
+              <form onSubmit={handleSubmitRequest} className="mt-6 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-xs font-medium text-slate-300">
@@ -1778,7 +1785,7 @@ export function LandingPage() {
                       required
                       value={centerName}
                       onChange={(e) => setCenterName(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10"
                     />
                   </div>
                   <div>
@@ -1790,7 +1797,7 @@ export function LandingPage() {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10"
                     />
                   </div>
                 </div>
@@ -1808,7 +1815,7 @@ export function LandingPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(formatUzPhone(e.target.value))}
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500 tabular-nums"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm tabular-nums text-white placeholder:text-slate-500 transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10"
                     />
                   </div>
                   <div>
@@ -1821,7 +1828,7 @@ export function LandingPage() {
                       max={100}
                       value={branchesCount}
                       onChange={(e) => setBranchesCount(e.target.value)}
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm tabular-nums text-white placeholder:text-slate-500 transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10"
                     />
                   </div>
                 </div>
@@ -1836,7 +1843,7 @@ export function LandingPage() {
                       onChange={(e) =>
                         setSelectedPlan(e.target.value as PlanKey)
                       }
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10 [&>option]:bg-[#0b1020] [&>option]:text-white"
                     >
                       <option value="start">Start</option>
                       <option value="pro">Pro</option>
@@ -1852,7 +1859,7 @@ export function LandingPage() {
                       onChange={(e) =>
                         setBilling(e.target.value as BillingCycle)
                       }
-                      className="w-full rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                      className="w-full rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10 [&>option]:bg-[#0b1020] [&>option]:text-white"
                     >
                       <option value="monthly">{t.monthly}</option>
                       <option value="yearly">{t.yearly} (-20%)</option>
@@ -1868,12 +1875,12 @@ export function LandingPage() {
                     rows={3}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    className="w-full resize-none rounded-xl border border-white/10 bg-[#070b16] px-3.5 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
+                    className="w-full resize-none rounded-2xl border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 transition outline-none focus:border-white/30 focus:bg-white/[0.07] focus:ring-2 focus:ring-white/10"
                   />
                 </div>
 
                 {submitError && (
-                  <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                  <p className="rounded-2xl border border-rose-500/25 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
                     {submitError}
                   </p>
                 )}
@@ -1881,7 +1888,7 @@ export function LandingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:brightness-110 disabled:opacity-70"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-white/10 transition hover:bg-slate-100 active:scale-[0.99] disabled:opacity-70"
                 >
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{submitting ? t.sendingBtn : t.sendBtn}</span>

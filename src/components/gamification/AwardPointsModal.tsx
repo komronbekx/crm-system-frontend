@@ -165,7 +165,7 @@ export function AwardPointsModal({
     <Modal open={open} onClose={onClose} title={`${c.title} — ${studentName}`}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+          <label className="mb-2 block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.pointsLabel}
           </label>
           <div className="mb-2.5 flex flex-wrap gap-1.5">
@@ -180,14 +180,14 @@ export function AwardPointsModal({
                     setPoints(String(preset));
                     if (isNegative) setReason("penalty");
                   }}
-                  className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-bold transition-all ${
+                  className={`cursor-pointer rounded-full px-3.5 py-1.5 font-num text-xs font-bold transition-all duration-150 ${
                     isActive
                       ? isNegative
-                        ? "border-rose-500 bg-rose-500 text-white"
-                        : "bg-theme-gradient border-transparent text-white shadow-xs"
+                        ? "bg-rose-500 text-white shadow-[0_6px_16px_-6px_rgba(244,63,94,0.55)]"
+                        : "bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
                       : isNegative
-                        ? "border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                        : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                        ? "bg-rose-500/10 text-rose-700 ring-1 ring-inset ring-rose-500/20 hover:bg-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25"
+                        : "bg-slate-900/[0.05] text-slate-700 ring-1 ring-inset ring-slate-900/[0.06] hover:bg-slate-900/[0.1] dark:bg-white/[0.06] dark:text-slate-200 dark:ring-white/10 dark:hover:bg-white/[0.12]"
                   }`}
                 >
                   {preset > 0 ? `+${preset}` : preset}
@@ -201,23 +201,24 @@ export function AwardPointsModal({
             max={500}
             value={points}
             onChange={(e) => setPoints(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 text-sm font-semibold text-slate-900 outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+            className="h-10 w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 px-3.5 font-num text-sm font-semibold text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+          <label className="mb-1.5 block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.reasonLabel}
           </label>
           <Select
             value={reason}
             onChange={(val) => setReason(val as PointReason)}
             options={reasonOptions}
+            className="w-full"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-slate-600">
+          <label className="mb-1.5 block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
             {c.noteLabel}
           </label>
           <input
@@ -226,11 +227,11 @@ export function AwardPointsModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder={c.notePlaceholder}
-            className="h-10 w-full rounded-xl border border-slate-200/90 bg-white px-3.5 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+            className="h-10 w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 px-3.5 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 placeholder:text-slate-400 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-slate-500 dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2">
+        <div className="flex items-center justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
           <Button type="button" variant="secondary" onClick={onClose}>
             {c.cancel}
           </Button>

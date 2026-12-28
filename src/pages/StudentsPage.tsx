@@ -614,14 +614,14 @@ export function StudentsPage() {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               {c.title}
             </h2>
             {!loading && (
               <Badge variant="info">{c.countBadge(totalCount)}</Badge>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
             {c.subtitleSuffix}
           </p>
@@ -635,7 +635,7 @@ export function StudentsPage() {
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200/90 bg-white pl-10 pr-3.5 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-10 w-full rounded-full border border-white/80 bg-white/75 pl-10 pr-4 text-sm text-slate-900 shadow-xs backdrop-blur-md outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-900/10 dark:border-white/[0.1] dark:bg-slate-900/65 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/25 dark:focus:ring-white/10"
             />
           </div>
           {canEdit && (
@@ -645,7 +645,7 @@ export function StudentsPage() {
                   variant="secondary"
                   onClick={() => void handleExport()}
                   isLoading={exporting}
-                  className="justify-center"
+                  className="justify-center rounded-full"
                 >
                   <Download className="h-4 w-4" />
                   {c.exportBtn}
@@ -653,7 +653,7 @@ export function StudentsPage() {
                 <Button
                   variant="secondary"
                   onClick={openImportModal}
-                  className="justify-center"
+                  className="justify-center rounded-full"
                 >
                   <Upload className="h-4 w-4" />
                   {c.importBtn}
@@ -661,7 +661,7 @@ export function StudentsPage() {
               </div>
               <Button
                 onClick={openCreateStudent}
-                className="w-full shrink-0 justify-center sm:w-auto"
+                className="w-full shrink-0 justify-center rounded-full sm:w-auto"
               >
                 <Plus className="h-4 w-4" />
                 {c.addStudentBtn}
@@ -671,58 +671,60 @@ export function StudentsPage() {
         </div>
       </div>
 
-      {/* Summary Strip */}
+      {/* Summary Bento Strip */}
       <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
-          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
+        <div className="glass-card flex min-w-0 flex-col justify-between rounded-[24px] px-4 py-4">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px] dark:text-slate-400">
             {c.statTotal}
           </p>
-          <p className="mt-1 text-lg font-extrabold tabular-nums text-slate-900 sm:text-xl">
+          <p className="font-num mt-1.5 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             {c.countBadge(totalCount)}
           </p>
         </div>
-        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
-          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
-            {c.statActiveEnrollments}
+        <div className="glass-card flex min-w-0 flex-col justify-between rounded-[24px] px-4 py-4">
+          <p className="flex items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px] dark:text-slate-400">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            <span className="truncate">{c.statActiveEnrollments}</span>
           </p>
-          <p className="mt-1 text-lg font-extrabold tabular-nums text-emerald-600 sm:text-xl">
+          <p className="font-num mt-1.5 text-xl font-extrabold tracking-tight text-emerald-600 sm:text-2xl dark:text-emerald-400">
             {c.countBadge(activeEnrollmentsCount)}
           </p>
         </div>
-        <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/70 bg-white px-3 py-3 shadow-xs sm:px-4">
-          <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px]">
-            {c.statWithoutGroup}
+        <div className="glass-card flex min-w-0 flex-col justify-between rounded-[24px] px-4 py-4">
+          <p className="flex items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-[11px] dark:text-slate-400">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+            <span className="truncate">{c.statWithoutGroup}</span>
           </p>
-          <p className="mt-1 text-lg font-extrabold tabular-nums text-amber-600 sm:text-xl">
+          <p className="font-num mt-1.5 text-xl font-extrabold tracking-tight text-amber-600 sm:text-2xl dark:text-amber-400">
             {c.countBadge(studentsWithoutGroup)}
           </p>
         </div>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="glass-card overflow-hidden rounded-[26px]">
         <div className="overflow-x-auto">
           {loading ? (
             <div className="space-y-3 p-6">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-12 animate-pulse rounded-xl bg-slate-100"
+                  className="h-12 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-white/[0.06]"
                 />
               ))}
             </div>
           ) : students.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.07] dark:text-slate-500">
                 <Users className="h-7 w-7" />
               </div>
-              <p className="mt-3 text-sm font-semibold text-slate-700">
+              <p className="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-300">
                 {c.emptyStudents}
               </p>
             </div>
           ) : (
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-900/[0.06] bg-white/40 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-slate-400">
                   <th className="whitespace-nowrap px-6 py-3.5">
                     {c.colFullName}
                   </th>
@@ -742,7 +744,7 @@ export function StudentsPage() {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                 {students.map((student) => {
                   const studentEnrollments = enrollments.filter(
                     (e) => e.student_id === student.id,
@@ -750,17 +752,17 @@ export function StudentsPage() {
                   return (
                     <tr
                       key={student.id}
-                      className="transition-colors hover:bg-slate-50/70"
+                      className="transition-colors hover:bg-white/60 dark:hover:bg-white/[0.03]"
                     >
                       <td className="whitespace-nowrap px-6 py-4">
                         <Link
                           to={`/students/${student.id}`}
-                          className="flex items-center gap-3"
+                          className="group flex items-center gap-3"
                         >
-                          <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                          <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold">
                             {getInitials(student.full_name)}
                           </div>
-                          <span className="font-semibold text-slate-900 transition-colors hover:text-blue-600">
+                          <span className="font-semibold text-slate-900 transition-colors group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
                             {student.full_name}
                           </span>
                         </Link>
@@ -768,7 +770,7 @@ export function StudentsPage() {
                       <td className="whitespace-nowrap px-6 py-4">
                         <a
                           href={`tel:${student.phone_number}`}
-                          className="inline-flex items-center gap-1.5 tabular-nums text-slate-600 transition-colors hover:text-blue-600"
+                          className="inline-flex items-center gap-1.5 tabular-nums text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                         >
                           <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                           {formatUzPhone(student.phone_number)}
@@ -786,7 +788,7 @@ export function StudentsPage() {
                       </td>
                       <td className="px-6 py-4">
                         {studentEnrollments.length === 0 ? (
-                          <span className="whitespace-nowrap text-xs font-medium text-slate-400">
+                          <span className="whitespace-nowrap text-xs font-medium text-slate-400 dark:text-slate-500">
                             {activeBranch ? c.noGroupBranch : c.noGroup}
                           </span>
                         ) : (
@@ -794,14 +796,14 @@ export function StudentsPage() {
                             {studentEnrollments.map((enr) => (
                               <div
                                 key={enr.id}
-                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-xs"
+                                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/80 bg-white/70 py-1 pl-3 pr-1.5 text-xs shadow-xs dark:border-white/[0.1] dark:bg-white/[0.05]"
                               >
                                 <span
                                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[enr.status]}`}
                                 />
                                 <Link
                                   to={`/groups/${enr.group_id}`}
-                                  className="font-semibold text-slate-800 transition-colors hover:text-blue-600"
+                                  className="font-semibold text-slate-800 transition-colors hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-400"
                                 >
                                   {enr.group_title}
                                   {!activeBranchId && enr.branch_name
@@ -846,6 +848,7 @@ export function StudentsPage() {
                             <Button
                               variant="secondary"
                               size="sm"
+                              className="rounded-full"
                               onClick={() => openEnrollModal(student)}
                             >
                               <UserPlus className="h-3.5 w-3.5" />
@@ -855,7 +858,7 @@ export function StudentsPage() {
                               type="button"
                               onClick={() => openEditStudent(student)}
                               aria-label={c.editStudentAria}
-                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-600"
+                              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200/70 bg-white/75 text-slate-500 shadow-xs transition-colors hover:bg-white hover:text-slate-900 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-400 dark:hover:bg-white/[0.12] dark:hover:text-white"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -894,7 +897,7 @@ export function StudentsPage() {
             variant="secondary"
             onClick={() => void handleDownloadTemplate()}
             isLoading={downloadingTemplate}
-            className="w-full justify-center"
+            className="w-full justify-center rounded-full"
           >
             <FileSpreadsheet className="h-4 w-4" />
             {c.downloadTemplateBtn}
@@ -904,7 +907,7 @@ export function StudentsPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="import-branch"
-                className="block text-[13px] font-semibold text-slate-700"
+                className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300"
               >
                 {c.branchLabel}
               </label>
@@ -927,7 +930,7 @@ export function StudentsPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="students-excel-file"
-              className="block text-[13px] font-semibold text-slate-700"
+              className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300"
             >
               {c.chooseFileLabel}
             </label>
@@ -940,29 +943,31 @@ export function StudentsPage() {
                 setImportFile(e.target.files?.[0] ?? null);
                 setImportResult(null);
               }}
-              className="block w-full cursor-pointer rounded-xl border border-slate-200/90 bg-slate-50/40 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-200/80 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-800 hover:file:bg-slate-300/80"
+              className="block w-full cursor-pointer rounded-2xl border border-slate-200/80 bg-white/70 px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-slate-900 file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800 dark:border-white/[0.1] dark:bg-slate-900/60 dark:text-slate-200 dark:file:bg-white dark:file:text-slate-950 dark:hover:file:bg-slate-100"
             />
             {!importFile && (
-              <p className="text-xs text-slate-400">{c.noFileSelected}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500">
+                {c.noFileSelected}
+              </p>
             )}
           </div>
 
           {importResult && (
-            <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-sm">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-lg bg-white px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white/60 p-3.5 text-sm dark:border-white/[0.08] dark:bg-white/[0.04]">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-xl bg-white/85 px-3.5 py-2.5 dark:bg-white/[0.05]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     {c.importCreatedLabel}
                   </p>
-                  <p className="text-lg font-extrabold tabular-nums text-emerald-600">
+                  <p className="font-num text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                     {importResult.created_count}
                   </p>
                 </div>
-                <div className="rounded-lg bg-white px-3 py-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <div className="rounded-xl bg-white/85 px-3.5 py-2.5 dark:bg-white/[0.05]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                     {c.importSkippedLabel}
                   </p>
-                  <p className="text-lg font-extrabold tabular-nums text-amber-600">
+                  <p className="font-num text-lg font-extrabold text-amber-600 dark:text-amber-400">
                     {importResult.skipped_duplicates}
                   </p>
                 </div>
@@ -970,16 +975,16 @@ export function StudentsPage() {
 
               {importResult.errors.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-bold text-rose-600">
+                  <p className="text-xs font-bold text-rose-600 dark:text-rose-400">
                     {c.importErrorsTitle} ({importResult.errors.length})
                   </p>
-                  <ul className="max-h-36 space-y-1 overflow-y-auto pr-1 text-xs text-slate-600">
+                  <ul className="max-h-36 space-y-1 overflow-y-auto pr-1 text-xs text-slate-600 dark:text-slate-300">
                     {importResult.errors.map((err, idx) => (
                       <li
                         key={idx}
-                        className="rounded-md bg-white px-2.5 py-1.5"
+                        className="rounded-xl bg-white/85 px-3 py-1.5 dark:bg-white/[0.05]"
                       >
-                        <span className="font-semibold text-rose-600">
+                        <span className="font-semibold text-rose-600 dark:text-rose-400">
                           {c.importRowLabel(err.row)}:
                         </span>{" "}
                         {err.error}
@@ -995,11 +1000,16 @@ export function StudentsPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setImportModalOpen(false)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={importing}>
+            <Button
+              type="submit"
+              isLoading={importing}
+              className="rounded-full"
+            >
               <Upload className="h-4 w-4" />
               {c.importSubmitBtn}
             </Button>
@@ -1039,7 +1049,7 @@ export function StudentsPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="student-branch"
-                className="block text-[13px] font-semibold text-slate-700"
+                className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300"
               >
                 {c.branchLabel}
               </label>
@@ -1062,11 +1072,16 @@ export function StudentsPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setStudentModalOpen(false)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={submittingStudent}>
+            <Button
+              type="submit"
+              isLoading={submittingStudent}
+              className="rounded-full"
+            >
               {t.common.save}
             </Button>
           </div>
@@ -1084,7 +1099,7 @@ export function StudentsPage() {
       >
         <form onSubmit={handleEnrollSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
               {c.groupLabel}
             </label>
             <Select
@@ -1114,6 +1129,7 @@ export function StudentsPage() {
             step="1000"
             value={discount}
             onChange={(e) => setDiscount(e.target.value)}
+            className="tabular-nums"
           />
 
           <Input
@@ -1137,11 +1153,16 @@ export function StudentsPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setEnrollStudent(null)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={submittingEnroll}>
+            <Button
+              type="submit"
+              isLoading={submittingEnroll}
+              className="rounded-full"
+            >
               {c.enrollSubmitBtn}
             </Button>
           </div>

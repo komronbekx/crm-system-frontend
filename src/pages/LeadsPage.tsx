@@ -575,12 +575,12 @@ export function LeadsPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-3.5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
             {c.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch ? `${activeBranch.name} — ` : `${c.allBranches} — `}
             {c.subtitleSuffix}
           </p>
@@ -588,26 +588,26 @@ export function LeadsPage() {
 
         <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto">
           <div className="relative w-full sm:flex-1 lg:w-64 lg:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder={c.searchPlaceholder}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-9 w-full rounded-xl border border-slate-200/90 bg-white pl-9 pr-3 text-sm text-slate-900 shadow-xs outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12"
+              className="h-9.5 w-full rounded-full border border-white/80 bg-white/75 pl-9.5 pr-4 text-sm text-slate-900 shadow-xs backdrop-blur-md outline-none transition-all placeholder:text-slate-400 focus:border-slate-300 focus:bg-white focus:ring-2 focus:ring-slate-900/10 dark:border-white/[0.1] dark:bg-slate-900/65 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/25 dark:focus:ring-white/10"
             />
           </div>
 
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             {/* View Mode Toggle */}
-            <div className="grid flex-1 grid-cols-2 rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-xs sm:inline-flex sm:flex-none">
+            <div className="grid flex-1 grid-cols-2 rounded-full border border-white/80 bg-white/65 p-0.5 shadow-xs backdrop-blur-md sm:inline-flex sm:flex-none dark:border-white/[0.1] dark:bg-slate-900/60">
               <button
                 type="button"
                 onClick={() => setViewMode("kanban")}
-                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "kanban"
-                    ? "bg-theme-gradient shadow-theme text-white"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
@@ -616,10 +616,10 @@ export function LeadsPage() {
               <button
                 type="button"
                 onClick={() => setViewMode("table")}
-                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                   viewMode === "table"
-                    ? "bg-theme-gradient shadow-theme text-white"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <List className="h-3.5 w-3.5 shrink-0" />
@@ -633,7 +633,7 @@ export function LeadsPage() {
                   variant="secondary"
                   onClick={() => setQrModalOpen(true)}
                   size="sm"
-                  className="h-9 shrink-0 justify-center whitespace-nowrap px-3"
+                  className="h-9.5 shrink-0 justify-center whitespace-nowrap rounded-full px-3.5"
                 >
                   <QrCode className="text-theme h-4 w-4 shrink-0" />
                   Ariza havolasi
@@ -641,7 +641,7 @@ export function LeadsPage() {
                 <Button
                   onClick={openCreateModal}
                   size="sm"
-                  className="h-9 shrink-0 justify-center whitespace-nowrap px-3.5"
+                  className="h-9.5 shrink-0 justify-center whitespace-nowrap rounded-full px-4"
                 >
                   <Plus className="h-4 w-4 shrink-0" />
                   {c.addLeadBtn}
@@ -652,57 +652,70 @@ export function LeadsPage() {
         </div>
       </div>
 
-      {/* Pipeline Summary Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      {/* Pipeline Summary Bento Strip */}
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+        <div className="glass-card rounded-[24px] px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {c.statTotal}
           </p>
-          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
+          <p className="font-num mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {c.countSuffix(totalCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+
+        <div className="glass-card rounded-[24px] px-4 py-3.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <span className="h-2 w-2 rounded-full bg-blue-500" />
             {c.statNew}
           </p>
-          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
+          <p className="font-num mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {c.countSuffix(newCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+
+        <div className="glass-card rounded-[24px] px-4 py-3.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             <span className="h-2 w-2 rounded-full bg-violet-500" />
             {c.statTrial}
           </p>
-          <p className="font-num mt-0.5 text-xl font-bold text-slate-900">
+          <p className="font-num mt-1 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {c.countSuffix(trialCount)}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200/70 bg-white px-4 py-2.5 shadow-xs">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-            {c.statConversion}
-          </p>
-          <p className="font-num mt-0.5 text-xl font-bold text-emerald-600">
-            {conversionRate}%
-          </p>
+
+        <div className="glass-card rounded-[24px] px-4 py-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
+              {c.statConversion}
+            </p>
+            <span className="font-num text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+              {conversionRate}%
+            </span>
+          </div>
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-900/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              style={{
+                width: `${Math.min(100, Math.max(0, conversionRate))}%`,
+              }}
+            />
+          </div>
         </div>
       </div>
 
       {/* Main Content */}
       {loading ? (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {COLUMNS.map((col) => (
             <div
               key={col.status}
-              className="h-80 animate-pulse rounded-2xl bg-slate-200/70"
+              className="glass-card h-80 animate-pulse rounded-[24px]"
             />
           ))}
         </div>
       ) : viewMode === "kanban" ? (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {COLUMNS.map((col) => {
             const items = leads.filter((l) => l.status === col.status);
             const limit = columnLimits[col.status];
@@ -712,30 +725,27 @@ export function LeadsPage() {
             return (
               <div
                 key={col.status}
-                className="flex max-h-[calc(100vh-290px)] min-h-[380px] flex-col overflow-hidden rounded-2xl border border-slate-200/75 bg-slate-100/70"
+                className="flex max-h-[calc(100vh-290px)] min-h-[380px] flex-col overflow-hidden rounded-[24px] border border-white/75 bg-white/45 shadow-sm backdrop-blur-xl dark:border-white/[0.08] dark:bg-slate-900/45"
               >
-                {/* Thin Top Accent Bar */}
-                <div
-                  className={`h-[3px] shrink-0 bg-gradient-to-r ${col.topBar}`}
-                />
-
                 {/* Sticky Column Header */}
-                <div className="flex shrink-0 items-center justify-between border-b border-slate-200/60 px-3 py-2.5">
+                <div className="flex shrink-0 items-center justify-between border-b border-slate-900/[0.06] px-3.5 py-3 dark:border-white/[0.07]">
                   <div className="flex items-center gap-2">
-                    <span className={`h-2 w-2 rounded-full ${col.dot}`} />
-                    <h3 className="text-[12.5px] font-bold text-slate-800">
+                    <span
+                      className={`h-2.5 w-2.5 rounded-full ring-2 ring-white/80 dark:ring-slate-900/80 ${col.dot}`}
+                    />
+                    <h3 className="text-[12.5px] font-bold tracking-tight text-slate-800 dark:text-slate-100">
                       {c.statuses[col.status]}
                     </h3>
                   </div>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-600 shadow-xs ring-1 ring-slate-200/70">
+                  <span className="font-num rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 shadow-xs ring-1 ring-slate-900/[0.06] dark:bg-white/[0.1] dark:text-slate-200 dark:ring-white/[0.1]">
                     {items.length}
                   </span>
                 </div>
 
-                {/* Scrollable Compact Cards */}
-                <div className="flex-1 space-y-2 overflow-y-auto px-2 py-2.5">
+                {/* Scrollable Cards */}
+                <div className="flex-1 space-y-2.5 overflow-y-auto px-2.5 py-2.5">
                   {items.length === 0 ? (
-                    <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-slate-200/90 text-xs font-medium text-slate-400">
+                    <div className="flex h-24 items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-white/30 text-xs font-medium text-slate-400 dark:border-white/[0.1] dark:bg-white/[0.02] dark:text-slate-500">
                       {c.emptyColumn}
                     </div>
                   ) : (
@@ -743,23 +753,23 @@ export function LeadsPage() {
                       {visibleItems.map((lead) => (
                         <div
                           key={lead.id}
-                          className="group rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:border-slate-300/90 hover:shadow-sm"
+                          className="group rounded-[18px] border border-white/85 bg-white/85 p-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition-all duration-150 hover:bg-white hover:shadow-[0_6px_18px_rgba(15,23,42,0.07)] dark:border-white/[0.08] dark:bg-slate-900/75 dark:hover:border-white/[0.15] dark:hover:bg-slate-900/95"
                         >
                           {/* Row 1: Avatar, Name/Phone, Delete */}
                           <div className="flex items-start justify-between gap-1.5">
-                            <div className="flex min-w-0 items-center gap-2">
+                            <div className="flex min-w-0 items-center gap-2.5">
                               <div
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10.5px] font-bold ${col.avatar}`}
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${col.avatar}`}
                               >
                                 {getInitials(lead.full_name)}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate text-[12.5px] font-bold leading-tight text-slate-900">
+                                <p className="truncate text-[12.5px] font-bold leading-tight text-slate-900 dark:text-white">
                                   {lead.full_name}
                                 </p>
                                 <a
                                   href={`tel:${lead.phone_number}`}
-                                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition-colors hover:text-blue-600"
+                                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium tabular-nums text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                                 >
                                   <Phone className="h-2.5 w-2.5 shrink-0" />
                                   <span className="truncate">
@@ -775,15 +785,15 @@ export function LeadsPage() {
                                 onClick={() => handleDelete(lead.id)}
                                 aria-label={c.deleteAria}
                                 title={c.deleteAria}
-                                className="shrink-0 cursor-pointer rounded-md p-1 text-slate-400 opacity-70 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100"
+                                className="shrink-0 cursor-pointer rounded-full p-1 text-slate-400 opacity-75 transition-all hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             )}
                           </div>
 
-                          {/* Row 2: Compact Tags */}
-                          <div className="mt-2 flex flex-wrap gap-1">
+                          {/* Row 2: Tags */}
+                          <div className="mt-2.5 flex flex-wrap gap-1">
                             <Badge variant="default">
                               {getSourceLabel(lead.source)}
                             </Badge>
@@ -800,19 +810,19 @@ export function LeadsPage() {
                           {lead.note && (
                             <p
                               title={lead.note}
-                              className="mt-1.5 line-clamp-1 rounded-md bg-slate-50 px-2 py-1 text-[11px] text-slate-500"
+                              className="mt-2 line-clamp-1 rounded-xl bg-slate-900/[0.04] px-2.5 py-1.5 text-[11px] text-slate-600 dark:bg-white/[0.05] dark:text-slate-300"
                             >
                               {lead.note}
                             </p>
                           )}
 
-                          {/* Row 3: Compact Inline Action Bar */}
+                          {/* Row 3: Action Bar */}
                           {canEdit && (
-                            <div className="mt-2 flex items-center gap-1.5 border-t border-slate-100 pt-2">
+                            <div className="mt-2.5 flex items-center gap-1.5 border-t border-slate-900/[0.06] pt-2.5 dark:border-white/[0.07]">
                               {lead.converted_student_id ? (
                                 <Link
                                   to={`/students/${lead.converted_student_id}`}
-                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-1 text-[11.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-100"
+                                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-emerald-500/12 py-1.5 text-[11.5px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-300 dark:hover:bg-emerald-500/30"
                                 >
                                   <UserCheck className="h-3.5 w-3.5" />
                                   {c.openStudentProfile}
@@ -839,7 +849,7 @@ export function LeadsPage() {
                                     onClick={() => setAiLead(lead)}
                                     title={c.aiMessageBtn}
                                     aria-label={c.aiMessageBtn}
-                                    className="text-theme flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white transition-colors hover:bg-slate-50"
+                                    className="text-theme flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/90 shadow-xs transition-all hover:bg-slate-50 dark:border-white/[0.1] dark:bg-white/[0.06] dark:hover:bg-white/[0.12]"
                                   >
                                     <Sparkles className="h-3.5 w-3.5" />
                                   </button>
@@ -848,7 +858,7 @@ export function LeadsPage() {
                                     onClick={() => openConvertModal(lead)}
                                     title={c.convertBtn}
                                     aria-label={c.convertBtn}
-                                    className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-emerald-600 transition-colors hover:bg-emerald-50"
+                                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-emerald-200/80 bg-emerald-50/80 text-emerald-600 shadow-xs transition-all hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:hover:bg-emerald-500/25"
                                   >
                                     <UserCheck className="h-3.5 w-3.5" />
                                   </button>
@@ -868,7 +878,7 @@ export function LeadsPage() {
                               [col.status]: prev[col.status] + COLUMN_PAGE_SIZE,
                             }))
                           }
-                          className="w-full cursor-pointer rounded-xl border border-dashed border-slate-300/90 bg-white/60 py-1.5 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900"
+                          className="w-full cursor-pointer rounded-full border border-dashed border-slate-300/90 bg-white/60 py-2 text-[11.5px] font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-900 dark:border-white/[0.14] dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
                         >
                           {c.showMore(remaining)}
                         </button>
@@ -881,127 +891,165 @@ export function LeadsPage() {
           })}
         </div>
       ) : (
-        /* Table View */
-        <div className="space-y-3">
-          {/* Status Filter Chips */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setStatusFilter("all")}
-              className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                statusFilter === "all"
-                  ? "bg-theme-gradient shadow-theme text-white"
-                  : "border border-slate-200/80 bg-white text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {c.allStatuses} ({totalCount})
-            </button>
-            {COLUMNS.map((col) => {
-              const count = leads.filter((l) => l.status === col.status).length;
-              const active = statusFilter === col.status;
-              return (
-                <button
-                  key={col.status}
-                  type="button"
-                  onClick={() => setStatusFilter(col.status)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                    active
-                      ? "bg-theme-gradient shadow-theme text-white"
-                      : "border border-slate-200/80 bg-white text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  {!active && (
-                    <span className={`h-1.5 w-1.5 rounded-full ${col.dot}`} />
-                  )}
-                  {c.statuses[col.status]} ({count})
-                </button>
-              );
-            })}
+        /* Lead Inbox Table View (image_9287ae style) */
+        <div className="space-y-3.5">
+          {/* Status Filter Pill Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="inline-flex items-center gap-1 rounded-full border border-white/80 bg-white/60 p-1 backdrop-blur-md dark:border-white/[0.08] dark:bg-white/[0.05]">
+              <button
+                type="button"
+                onClick={() => setStatusFilter("all")}
+                className={`shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  statusFilter === "all"
+                    ? "bg-white text-slate-900 shadow-xs dark:bg-white dark:text-slate-950"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                }`}
+              >
+                {c.allStatuses} ({totalCount})
+              </button>
+              {COLUMNS.map((col) => {
+                const count = leads.filter(
+                  (l) => l.status === col.status,
+                ).length;
+                const active = statusFilter === col.status;
+                return (
+                  <button
+                    key={col.status}
+                    type="button"
+                    onClick={() => setStatusFilter(col.status)}
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                      active
+                        ? "bg-white text-slate-900 shadow-xs dark:bg-white dark:text-slate-950"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
+                    }`}
+                  >
+                    {!active && (
+                      <span className={`h-1.5 w-1.5 rounded-full ${col.dot}`} />
+                    )}
+                    {c.statuses[col.status]} ({count})
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
+          <div className="glass-card overflow-hidden rounded-[26px]">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] text-left text-sm">
-                <thead className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3">{c.colStudent}</th>
-                    <th className="px-4 py-3">{c.colPhone}</th>
-                    <th className="px-4 py-3">{c.colSource}</th>
-                    <th className="px-4 py-3">{c.colCourse}</th>
+              <table className="w-full min-w-[820px] border-separate border-spacing-y-1 px-2 py-2 text-left text-sm">
+                <thead>
+                  <tr className="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                    <th className="px-4 py-2.5">{c.colStudent}</th>
+                    <th className="px-3 py-2.5">{c.colSource}</th>
+                    <th className="px-3 py-2.5">{c.colCourse}</th>
+                    <th className="px-3 py-2.5">Ball</th>
                     {!activeBranchId && (
-                      <th className="px-4 py-3">{c.colBranch}</th>
+                      <th className="px-3 py-2.5">{c.colBranch}</th>
                     )}
-                    <th className="px-4 py-3">{c.colStatus}</th>
+                    <th className="px-3 py-2.5">{c.colStatus}</th>
                     {canEdit && (
-                      <th className="px-4 py-3 text-right">{c.colActions}</th>
+                      <th className="px-4 py-2.5 text-right">{c.colActions}</th>
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {filteredTableLeads.length === 0 ? (
                     <tr>
                       <td
                         colSpan={canEdit ? 7 : 6}
-                        className="px-4 py-10 text-center text-sm text-slate-400"
+                        className="px-4 py-12 text-center text-sm text-slate-400 dark:text-slate-500"
                       >
                         {c.emptyTable}
                       </td>
                     </tr>
                   ) : (
                     filteredTableLeads.map((lead) => {
-                      const colCfg =
-                        COLUMNS.find((item) => item.status === lead.status) ??
-                        COLUMNS[0];
+                      const colIndex = Math.max(
+                        0,
+                        COLUMNS.findIndex(
+                          (item) => item.status === lead.status,
+                        ),
+                      );
+                      const colCfg = COLUMNS[colIndex] ?? COLUMNS[0];
+                      const rawScore = lead.converted_student_id
+                        ? 100
+                        : Math.min(
+                            96,
+                            36 +
+                              colIndex * 18 +
+                              (lead.course_title ? 10 : 0) +
+                              (lead.note ? 6 : 0),
+                          );
+                      const ringColor =
+                        rawScore >= 80
+                          ? "#10b981"
+                          : rawScore >= 60
+                            ? "var(--obsidian)"
+                            : "#94a3b8";
+
                       return (
                         <tr
                           key={lead.id}
-                          className="transition-colors hover:bg-slate-50/70"
+                          className="rounded-2xl transition-all duration-150 hover:bg-white/60 dark:hover:bg-white/[0.05]"
                         >
-                          <td className="px-4 py-2.5">
-                            <div className="flex items-center gap-2.5">
+                          <td className="rounded-l-2xl px-4 py-2.5">
+                            <div className="flex items-center gap-3">
                               <div
-                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10.5px] font-bold ${colCfg.avatar}`}
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${colCfg.avatar}`}
                               >
                                 {getInitials(lead.full_name)}
                               </div>
                               <div className="min-w-0">
-                                <p className="truncate text-[13px] font-semibold text-slate-900">
+                                <p className="truncate text-[13px] font-bold text-slate-900 dark:text-white">
                                   {lead.full_name}
                                 </p>
-                                {lead.note && (
-                                  <p className="max-w-[220px] truncate text-[11px] text-slate-400">
-                                    {lead.note}
-                                  </p>
-                                )}
+                                <p className="max-w-[220px] truncate text-[11.5px] tabular-nums text-slate-500 dark:text-slate-400">
+                                  {lead.phone_number}
+                                  {lead.note ? ` · ${lead.note}` : ""}
+                                </p>
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-2.5 text-[13px] text-slate-600">
-                            <a
-                              href={`tel:${lead.phone_number}`}
-                              className="inline-flex items-center gap-1 hover:text-blue-600"
-                            >
-                              {lead.phone_number}
-                            </a>
-                          </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-3 py-2.5">
                             <Badge variant="default">
                               {getSourceLabel(lead.source)}
                             </Badge>
                           </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-3 py-2.5">
                             {lead.course_title ? (
                               <Badge variant="info">{lead.course_title}</Badge>
                             ) : (
                               <span className="text-xs text-slate-400">—</span>
                             )}
                           </td>
+                          <td className="px-3 py-2.5">
+                            <div className="flex items-center gap-2.5">
+                              <div className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-slate-900/[0.08] xl:block dark:bg-white/[0.1]">
+                                <div
+                                  className="h-full rounded-full transition-all duration-500"
+                                  style={{
+                                    width: `${rawScore}%`,
+                                    backgroundColor: ringColor,
+                                  }}
+                                />
+                              </div>
+                              <div
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full p-[2.5px]"
+                                style={{
+                                  background: `conic-gradient(${ringColor} ${rawScore * 3.6}deg, rgba(148,163,184,0.22) 0deg)`,
+                                }}
+                              >
+                                <div className="font-num flex h-full w-full items-center justify-center rounded-full bg-white text-[10.5px] font-extrabold text-slate-900 dark:bg-[#0e121c] dark:text-white">
+                                  {rawScore}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
                           {!activeBranchId && (
-                            <td className="px-4 py-2.5 text-xs text-slate-600">
+                            <td className="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-400">
                               {lead.branch_name ?? "—"}
                             </td>
                           )}
-                          <td className="px-4 py-2.5">
+                          <td className="px-3 py-2.5">
                             {canEdit && !lead.converted_student_id ? (
                               <Select
                                 value={lead.status}
@@ -1015,7 +1063,7 @@ export function LeadsPage() {
                                 }))}
                               />
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
                                 <span
                                   className={`h-1.5 w-1.5 rounded-full ${colCfg.dot}`}
                                 />
@@ -1024,24 +1072,31 @@ export function LeadsPage() {
                             )}
                           </td>
                           {canEdit && (
-                            <td className="px-4 py-2.5">
+                            <td className="rounded-r-2xl px-4 py-2.5">
                               <div className="flex items-center justify-end gap-1.5">
                                 {lead.converted_student_id ? (
                                   <Link
                                     to={`/students/${lead.converted_student_id}`}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-300"
                                   >
                                     <UserCheck className="h-3.5 w-3.5" />
                                     {c.profileShort}
                                   </Link>
                                 ) : (
                                   <>
+                                    <a
+                                      href={`tel:${lead.phone_number}`}
+                                      className="btn-obsidian inline-flex h-8 items-center gap-1.5 px-3 text-[11.5px] font-semibold"
+                                    >
+                                      <Phone className="h-3 w-3" />
+                                      Call
+                                    </a>
                                     <button
                                       type="button"
                                       onClick={() => setAiLead(lead)}
                                       title={c.aiMessageBtn}
                                       aria-label={c.aiMessageBtn}
-                                      className="text-theme flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50"
+                                      className="text-theme flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/90 shadow-xs hover:bg-slate-50 dark:border-white/[0.1] dark:bg-white/[0.06] dark:hover:bg-white/[0.12]"
                                     >
                                       <Sparkles className="h-3.5 w-3.5" />
                                     </button>
@@ -1050,7 +1105,7 @@ export function LeadsPage() {
                                       onClick={() => openConvertModal(lead)}
                                       title={c.convertBtn}
                                       aria-label={c.convertBtn}
-                                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-emerald-600 hover:bg-emerald-50"
+                                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-emerald-200/80 bg-emerald-50/80 text-emerald-600 shadow-xs hover:bg-emerald-100 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-400"
                                     >
                                       <UserCheck className="h-3.5 w-3.5" />
                                     </button>
@@ -1059,7 +1114,7 @@ export function LeadsPage() {
                                       onClick={() => handleDelete(lead.id)}
                                       title={c.deleteAria}
                                       aria-label={c.deleteAria}
-                                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-400 shadow-xs hover:bg-rose-50 hover:text-rose-600 dark:border-white/[0.1] dark:bg-white/[0.06] dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                     </button>
@@ -1109,7 +1164,7 @@ export function LeadsPage() {
           />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                 {c.sourceLabel}
               </label>
               <Select
@@ -1125,7 +1180,7 @@ export function LeadsPage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                 {c.courseLabel}
               </label>
               <Select
@@ -1145,7 +1200,7 @@ export function LeadsPage() {
           </div>
           {isDirector && branches.length > 0 && (
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                 {c.branchLabel}
               </label>
               <Select
@@ -1164,7 +1219,7 @@ export function LeadsPage() {
             </div>
           )}
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
               {c.noteLabel}
             </label>
             <textarea
@@ -1172,18 +1227,23 @@ export function LeadsPage() {
               placeholder={c.notePlaceholder}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 p-3 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-2xl border border-slate-200/80 bg-white/70 p-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all focus:border-slate-400 focus:bg-white focus:ring-2 focus:ring-slate-900/10 dark:border-white/[0.1] dark:bg-slate-900/60 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/25 dark:focus:ring-white/10"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setCreateOpen(false)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={submitting}>
+            <Button
+              type="submit"
+              isLoading={submitting}
+              className="rounded-full"
+            >
               {c.addBtn}
             </Button>
           </div>
@@ -1203,7 +1263,7 @@ export function LeadsPage() {
       >
         <form onSubmit={handleConvert} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
               {c.attachGroupLabel}
             </label>
             <Select
@@ -1230,7 +1290,7 @@ export function LeadsPage() {
               onChange={(e) => setConvertDiscount(e.target.value)}
             />
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-300">
                 {c.startDateLabel}
               </label>
               <DatePicker
@@ -1245,11 +1305,16 @@ export function LeadsPage() {
             <Button
               type="button"
               variant="secondary"
+              className="rounded-full"
               onClick={() => setConvertingLead(null)}
             >
               {t.common.cancel}
             </Button>
-            <Button type="submit" isLoading={converting}>
+            <Button
+              type="submit"
+              isLoading={converting}
+              className="rounded-full"
+            >
               {c.convertSubmitBtn}
             </Button>
           </div>

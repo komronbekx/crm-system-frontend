@@ -34,14 +34,31 @@ const TYPE_META: Record<
   NotificationType,
   { icon: LucideIcon; className: string }
 > = {
-  lead: { icon: UserPlus, className: "bg-amber-50 text-amber-600" },
-  payment: { icon: Wallet, className: "bg-emerald-50 text-emerald-600" },
+  lead: {
+    icon: UserPlus,
+    className:
+      "bg-amber-500/12 text-amber-700 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/25",
+  },
+  payment: {
+    icon: Wallet,
+    className:
+      "bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/25",
+  },
   enrollment: {
     icon: GraduationCap,
-    className: "bg-violet-50 text-violet-600",
+    className:
+      "bg-violet-500/12 text-violet-700 ring-1 ring-inset ring-violet-500/20 dark:bg-violet-400/15 dark:text-violet-300 dark:ring-violet-400/25",
   },
-  debt: { icon: AlertTriangle, className: "bg-rose-50 text-rose-600" },
-  system: { icon: Info, className: "bg-blue-50 text-blue-600" },
+  debt: {
+    icon: AlertTriangle,
+    className:
+      "bg-rose-500/12 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300 dark:ring-rose-400/25",
+  },
+  system: {
+    icon: Info,
+    className:
+      "bg-sky-500/12 text-sky-700 ring-1 ring-inset ring-sky-500/20 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/25",
+  },
 };
 
 const DATE_LOCALES: Record<Lang, string> = {
@@ -314,25 +331,29 @@ export function NotificationBell() {
           type="button"
           onClick={handleToggle}
           aria-label={c.ariaLabel}
-          className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 ${
-            open ? "bg-slate-100 text-slate-900" : ""
+          className={`relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/80 text-slate-600 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all duration-150 hover:border-white hover:bg-white/85 hover:text-slate-900 dark:border-white/10 dark:text-slate-300 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.12] dark:hover:text-white ${
+            open
+              ? "bg-slate-900 text-white hover:bg-slate-900 hover:text-white dark:bg-white dark:text-slate-950"
+              : "bg-white/65 dark:bg-white/[0.06]"
           }`}
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#111318]">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </button>
 
         {open && (
-          <div className="fixed left-3 right-3 top-20 z-50 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-900/10 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:z-40 sm:mt-2 sm:w-96">
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+          <div className="fixed left-3 right-3 top-20 z-50 overflow-hidden rounded-[26px] border border-white/80 bg-white/90 shadow-[0_28px_70px_-18px_rgba(15,23,42,0.24),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:z-40 sm:mt-2 sm:w-96 dark:border-white/12 dark:bg-[#111318]/92 dark:shadow-[0_28px_70px_-18px_rgba(0,0,0,0.65)]">
+            <div className="flex items-center justify-between border-b border-slate-900/[0.06] px-4 py-3.5 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-slate-900">{c.title}</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  {c.title}
+                </h3>
                 {unreadCount > 0 && (
-                  <span className="badge-theme rounded-full px-2 py-0.5 text-[11px] font-semibold">
+                  <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-white dark:text-slate-950">
                     {unreadCount}
                   </span>
                 )}
@@ -341,7 +362,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => void handleMarkAllRead()}
-                  className="text-theme flex cursor-pointer items-center gap-1 text-xs font-semibold hover:underline"
+                  className="flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/[0.08] dark:hover:text-white"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   {c.markAll}
@@ -350,15 +371,15 @@ export function NotificationBell() {
             </div>
 
             {items.length > 0 && (
-              <div className="space-y-2 border-b border-slate-100 px-3 py-2.5">
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+              <div className="space-y-2.5 border-b border-slate-900/[0.06] px-3.5 py-3 dark:border-white/[0.08]">
+                <div className="grid grid-cols-2 gap-1 rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
                   <button
                     type="button"
                     onClick={() => setStatusFilter("all")}
-                    className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                       statusFilter === "all"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
+                        ? "bg-white text-slate-900 shadow-xs dark:bg-white dark:text-slate-950"
+                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
                     {c.all}
@@ -366,15 +387,15 @@ export function NotificationBell() {
                   <button
                     type="button"
                     onClick={() => setStatusFilter("unread")}
-                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                       statusFilter === "unread"
-                        ? "bg-white text-slate-900 shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
+                        ? "bg-white text-slate-900 shadow-xs dark:bg-white dark:text-slate-950"
+                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
                     <span>{c.unread}</span>
                     {unreadInList > 0 && (
-                      <span className="badge-theme rounded-full px-1.5 py-0.2 text-[10px] font-bold">
+                      <span className="rounded-full bg-slate-900 px-1.5 py-0.2 text-[10px] font-bold text-white dark:bg-slate-900 dark:text-white">
                         {unreadInList}
                       </span>
                     )}
@@ -386,10 +407,10 @@ export function NotificationBell() {
                     <button
                       type="button"
                       onClick={() => setCategoryFilter("all")}
-                      className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
                         categoryFilter === "all"
-                          ? "badge-theme"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                          : "bg-slate-900/[0.05] text-slate-600 hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12]"
                       }`}
                     >
                       {c.all}
@@ -399,10 +420,10 @@ export function NotificationBell() {
                         key={type}
                         type="button"
                         onClick={() => setCategoryFilter(type)}
-                        className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                        className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
                           categoryFilter === type
-                            ? "badge-theme"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                            ? "bg-slate-900 text-white dark:bg-white dark:text-slate-950"
+                            : "bg-slate-900/[0.05] text-slate-600 hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:text-slate-300 dark:hover:bg-white/[0.12]"
                         }`}
                       >
                         {c.types[type]}
@@ -413,22 +434,22 @@ export function NotificationBell() {
               </div>
             )}
 
-            <div className="max-h-96 overflow-y-auto">
+            <div className="max-h-96 overflow-y-auto p-1.5">
               {loading && items.length === 0 ? (
-                <p className="py-10 text-center text-xs text-slate-500">
+                <p className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   {c.loading}
                 </p>
               ) : filteredItems.length === 0 ? (
                 <div className="py-10 text-center">
-                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                  <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
                     <Bell className="h-4 w-4" />
                   </div>
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     {emptyMessage}
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="space-y-1">
                   {filteredItems.map((item) => {
                     const meta =
                       TYPE_META[item.notification_type] ?? TYPE_META.system;
@@ -438,12 +459,14 @@ export function NotificationBell() {
                         key={item.id}
                         type="button"
                         onClick={() => void handleItemClick(item)}
-                        className={`flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 ${
-                          !item.is_read ? "bg-theme-soft/50" : ""
+                        className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition-all duration-150 hover:bg-slate-900/[0.04] dark:hover:bg-white/[0.06] ${
+                          !item.is_read
+                            ? "bg-slate-900/[0.035] dark:bg-white/[0.05]"
+                            : ""
                         }`}
                       >
                         <div
-                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${meta.className}`}
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${meta.className}`}
                         >
                           <Icon className="h-4 w-4" />
                         </div>
@@ -452,22 +475,22 @@ export function NotificationBell() {
                             <p
                               className={`truncate text-[13px] ${
                                 !item.is_read
-                                  ? "font-bold text-slate-900"
-                                  : "font-medium text-slate-700"
+                                  ? "font-bold text-slate-900 dark:text-white"
+                                  : "font-medium text-slate-700 dark:text-slate-200"
                               }`}
                             >
                               {item.title}
                             </p>
                             {!item.is_read && (
-                              <span className="dot-theme mt-1.5 h-2 w-2 shrink-0 rounded-full" />
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-900 dark:bg-white" />
                             )}
                           </div>
                           {item.message && (
-                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
+                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
                               {item.message}
                             </p>
                           )}
-                          <p className="mt-1 text-[11px] text-slate-400">
+                          <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
                             {formatRelativeTime(item.created_at)}
                           </p>
                         </div>
@@ -498,18 +521,18 @@ export function NotificationBell() {
                 >
                   <SelectedIcon className="h-4 w-4" />
                 </div>
-                <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                <span className="rounded-full bg-slate-900/[0.06] px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
                   {c.types[selectedItem.notification_type] ?? c.types.system}
                 </span>
               </div>
-              <span className="flex items-center gap-1 text-xs text-slate-400">
+              <span className="flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
                 <Clock className="h-3.5 w-3.5" />
                 {formatExactTime(selectedItem.created_at)}
               </span>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
+            <div className="rounded-2xl border border-slate-900/[0.06] bg-slate-900/[0.025] p-4 dark:border-white/[0.08] dark:bg-white/[0.04]">
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700 dark:text-slate-200">
                 {selectedItem.message || c.noMessage}
               </p>
             </div>

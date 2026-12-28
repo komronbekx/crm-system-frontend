@@ -14,7 +14,7 @@ export function FlagIcon({ lang }: { lang: Lang }) {
     return (
       <svg
         viewBox="0 0 24 16"
-        className="h-3.5 w-5 shrink-0 rounded-[2px] ring-1 ring-black/10"
+        className="h-3.5 w-5 shrink-0 rounded-[3px] ring-1 ring-black/10 dark:ring-white/15"
         aria-hidden="true"
       >
         <rect width="24" height="5.2" fill="#1EB53A" y="10.8" />
@@ -32,7 +32,7 @@ export function FlagIcon({ lang }: { lang: Lang }) {
     return (
       <svg
         viewBox="0 0 24 16"
-        className="h-3.5 w-5 shrink-0 rounded-[2px] ring-1 ring-black/10"
+        className="h-3.5 w-5 shrink-0 rounded-[3px] ring-1 ring-black/10 dark:ring-white/15"
         aria-hidden="true"
       >
         <rect width="24" height="5.33" fill="#FFFFFF" y="0" />
@@ -45,7 +45,7 @@ export function FlagIcon({ lang }: { lang: Lang }) {
   return (
     <svg
       viewBox="0 0 24 16"
-      className="h-3.5 w-5 shrink-0 rounded-[2px] ring-1 ring-black/10"
+      className="h-3.5 w-5 shrink-0 rounded-[3px] ring-1 ring-black/10 dark:ring-white/15"
       aria-hidden="true"
     >
       <rect width="24" height="16" fill="#012169" />
@@ -90,7 +90,7 @@ export function LanguageSwitcher() {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Language"
-        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-2.5 text-xs font-semibold uppercase text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50"
+        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/80 bg-white/65 px-3 text-xs font-semibold uppercase text-slate-700 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all duration-150 hover:border-white hover:bg-white/85 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
       >
         <FlagIcon lang={lang} />
         <span>{lang}</span>
@@ -104,7 +104,7 @@ export function LanguageSwitcher() {
       {open && (
         <div
           role="listbox"
-          className="absolute right-0 top-full z-50 mt-2 w-36 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1 shadow-xl shadow-slate-900/10"
+          className="absolute right-0 top-full z-50 mt-2 w-40 overflow-hidden rounded-[22px] border border-white/80 bg-white/90 p-1.5 shadow-[0_24px_60px_-16px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl dark:border-white/12 dark:bg-[#111318]/92 dark:shadow-[0_24px_60px_-16px_rgba(0,0,0,0.65)]"
         >
           {OPTIONS.map((opt) => {
             const active = lang === opt.value;
@@ -118,10 +118,10 @@ export function LanguageSwitcher() {
                   setLang(opt.value);
                   setOpen(false);
                 }}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150 ${
                   active
-                    ? "bg-theme-gradient shadow-theme text-white"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-slate-900 text-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.4)] dark:bg-white dark:text-slate-950"
+                    : "text-slate-700 hover:bg-slate-900/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.07]"
                 }`}
               >
                 <span className="flex items-center gap-2">

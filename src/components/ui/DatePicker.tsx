@@ -61,8 +61,8 @@ const ACTIONS: Record<Lang, { clear: string; today: string }> = {
   en: { clear: "Clear", today: "Today" },
 };
 
-const POPOVER_WIDTH = 256; // w-64
-const POPOVER_EST_HEIGHT = 310;
+const POPOVER_WIDTH = 264;
+const POPOVER_EST_HEIGHT = 320;
 
 function toIso(date: Date): string {
   const y = date.getFullYear();
@@ -173,7 +173,7 @@ export function DatePicker({
 
   const days = useMemo(() => {
     const firstDay = new Date(year, month, 1);
-    const startOffset = (firstDay.getDay() + 6) % 7; // Monday first
+    const startOffset = (firstDay.getDay() + 6) % 7;
     const cells: { date: Date; inMonth: boolean }[] = [];
     for (let i = 0; i < 42; i++) {
       const d = new Date(year, month, 1 - startOffset + i);
@@ -188,9 +188,13 @@ export function DatePicker({
         ref={triggerRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="font-num inline-flex h-10 w-full min-w-[126px] cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 text-xs font-medium text-slate-700 outline-none transition-colors hover:border-slate-300 focus:border-blue-500"
+        className="font-num inline-flex h-10 w-full min-w-[132px] cursor-pointer items-center justify-between gap-2 rounded-full border border-white/85 bg-white/75 px-3.5 text-xs font-semibold text-slate-800 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] outline-none backdrop-blur-md transition-all hover:bg-white focus:ring-4 focus:ring-neutral-950/10 dark:border-white/12 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:bg-white/[0.11]"
       >
-        <span className={value ? "text-slate-900" : "text-slate-400"}>
+        <span
+          className={
+            value ? "text-slate-900 dark:text-white" : "text-slate-400"
+          }
+        >
           {value ? formatDisplay(value) : placeholder}
         </span>
         <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -207,35 +211,35 @@ export function DatePicker({
               left: coords.left,
               width: POPOVER_WIDTH,
             }}
-            className="z-[100] rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xl"
+            className="z-[9999] rounded-[24px] border border-white/90 bg-white/92 p-3.5 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:border-white/14 dark:bg-slate-950/90"
           >
-            <div className="mb-2.5 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900">
+            <div className="mb-3 flex items-center justify-between px-1">
+              <span className="text-[13px] font-bold tracking-tight text-slate-900 dark:text-white">
                 {MONTHS[lang][month]} {year}
               </span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year, month - 1, 1))}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewDate(new Date(year, month + 1, 1))}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-900/[0.06] hover:text-slate-900 dark:hover:bg-white/10 dark:hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="mb-1 grid grid-cols-7 gap-0.5 text-center">
+            <div className="mb-1.5 grid grid-cols-7 gap-0.5 text-center">
               {WEEKDAYS[lang].map((wd) => (
                 <span
                   key={wd}
-                  className="py-1 text-[10px] font-semibold text-slate-400"
+                  className="py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400"
                 >
                   {wd}
                 </span>
@@ -255,14 +259,14 @@ export function DatePicker({
                       onChange(iso);
                       setOpen(false);
                     }}
-                    className={`font-num flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-xs transition-all ${
+                    className={`font-num flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-xs transition-all ${
                       isSelected
-                        ? "bg-theme-gradient font-bold text-white shadow-theme"
+                        ? "bg-neutral-950 font-bold text-white shadow-sm dark:bg-white dark:text-neutral-950"
                         : isToday
-                          ? "bg-theme-soft text-theme font-bold"
+                          ? "bg-slate-900/[0.08] font-bold text-slate-900 ring-1 ring-slate-900/10 dark:bg-white/15 dark:text-white"
                           : inMonth
-                            ? "font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                            : "text-slate-300 hover:bg-slate-50"
+                            ? "font-medium text-slate-700 hover:bg-slate-900/[0.06] hover:text-slate-950 dark:text-slate-200 dark:hover:bg-white/10"
+                            : "text-slate-300 hover:bg-slate-900/[0.03] dark:text-slate-600"
                     }`}
                   >
                     {date.getDate()}
@@ -271,14 +275,14 @@ export function DatePicker({
               })}
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2">
+            <div className="mt-3 flex items-center justify-between border-t border-slate-200/60 px-1 pt-2.5 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => {
                   onChange("");
                   setOpen(false);
                 }}
-                className="cursor-pointer text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-900"
+                className="cursor-pointer text-[11px] font-semibold text-slate-500 transition-colors hover:text-slate-900 dark:hover:text-white"
               >
                 {ACTIONS[lang].clear}
               </button>
@@ -288,7 +292,7 @@ export function DatePicker({
                   onChange(todayIso);
                   setOpen(false);
                 }}
-                className="text-theme cursor-pointer text-[11px] font-bold transition-opacity hover:opacity-80"
+                className="cursor-pointer text-[11px] font-bold text-slate-900 transition-opacity hover:opacity-75 dark:text-white"
               >
                 {ACTIONS[lang].today}
               </button>

@@ -127,12 +127,12 @@ export function Select({
           }
           setOpen((prev) => !prev);
         }}
-        className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 text-left text-sm font-medium text-slate-800 shadow-xs outline-none transition-all hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/12 disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-white/85 bg-white/75 px-4 text-left text-sm font-medium text-slate-800 shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] outline-none backdrop-blur-md transition-all hover:bg-white focus:ring-4 focus:ring-neutral-950/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/12 dark:bg-white/[0.07] dark:text-slate-100 dark:hover:bg-white/[0.11]"
       >
         <span className="truncate">{selected?.label ?? placeholder}</span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
-            open ? "rotate-180 text-blue-500" : ""
+            open ? "rotate-180 text-slate-900 dark:text-white" : ""
           }`}
         />
       </button>
@@ -149,7 +149,7 @@ export function Select({
               left: position.left,
               minWidth: position.minWidth,
             }}
-            className="z-[9999] max-h-60 overflow-y-auto rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-xl"
+            className="z-[9999] max-h-60 overflow-y-auto rounded-[22px] border border-white/90 bg-white/92 p-1.5 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.2)] backdrop-blur-2xl dark:border-white/14 dark:bg-slate-950/90"
           >
             {options.map((opt) => {
               const isSelected = opt.value === value;
@@ -161,10 +161,10 @@ export function Select({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 py-2 text-left text-sm transition-colors ${
                       isSelected
-                        ? "bg-theme-soft text-theme font-semibold"
-                        : "text-slate-700 hover:bg-slate-100"
+                        ? "bg-neutral-950 font-semibold text-white dark:bg-white dark:text-neutral-950"
+                        : "text-slate-700 hover:bg-slate-900/[0.06] dark:text-slate-200 dark:hover:bg-white/10"
                     }`}
                   >
                     <span className="truncate">{opt.label}</span>

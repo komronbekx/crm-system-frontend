@@ -675,19 +675,19 @@ export function AttendancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
               {copy.title}
             </h2>
             {!loadingLessons && (
-              <span className="font-num bg-theme-soft text-theme inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold">
+              <span className="font-num inline-flex items-center rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
                 {copy.lessonsCount(lessons.length)}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch
               ? copy.branchSubtitle(activeBranch.name)
               : copy.allSubtitle}
@@ -695,14 +695,14 @@ export function AttendancePage() {
         </div>
 
         <div className="flex w-full flex-col gap-2.5 lg:w-auto lg:flex-row lg:items-center">
-          <div className="grid w-full grid-cols-2 items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs lg:inline-flex lg:w-auto">
+          <div className="grid w-full grid-cols-2 items-center gap-1 rounded-full border border-white/80 bg-white/60 p-1 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)] backdrop-blur-xl lg:inline-flex lg:w-auto dark:border-white/10 dark:bg-white/[0.06] dark:shadow-none">
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                 viewMode === "list"
-                  ? "bg-theme-gradient shadow-theme text-white"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-slate-900 text-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
               <List className="h-3.5 w-3.5 shrink-0" />
@@ -711,10 +711,10 @@ export function AttendancePage() {
             <button
               type="button"
               onClick={() => setViewMode("week")}
-              className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                 viewMode === "week"
-                  ? "bg-theme-gradient shadow-theme text-white"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-slate-900 text-white shadow-[0_4px_12px_-4px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                  : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
               }`}
             >
               <CalendarDays className="h-3.5 w-3.5 shrink-0" />
@@ -739,7 +739,7 @@ export function AttendancePage() {
                 className="w-full justify-center whitespace-nowrap lg:w-auto"
                 onClick={() => setBulkModalOpen(true)}
               >
-                <Sparkles className="text-theme h-4 w-4 shrink-0" />
+                <Sparkles className="h-4 w-4 shrink-0 text-slate-900 dark:text-white" />
                 {copy.autoSchedule}
               </Button>
               <Button
@@ -755,15 +755,13 @@ export function AttendancePage() {
       </div>
 
       {viewMode === "week" ? (
-        <Card className="relative overflow-hidden p-4 sm:p-6">
-          <div className="bg-theme-gradient absolute inset-x-0 top-0 h-1" />
-
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pt-1">
-            <h3 className="text-base font-bold text-slate-900">
+        <Card className="p-4 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               {formatWeekRange(weekStart, copy.monthsShort)}
             </h3>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <Button
                 variant="secondary"
                 size="sm"
@@ -793,7 +791,7 @@ export function AttendancePage() {
               {Array.from({ length: 7 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-52 animate-pulse rounded-xl bg-slate-100"
+                  className="h-56 animate-pulse rounded-[22px] bg-slate-900/[0.05] dark:bg-white/[0.05]"
                 />
               ))}
             </div>
@@ -805,35 +803,41 @@ export function AttendancePage() {
                 return (
                   <div
                     key={day.iso}
-                    className={`flex min-h-52 flex-col rounded-xl border p-2.5 transition-colors ${
+                    className={`flex min-h-56 flex-col rounded-[22px] border p-3 backdrop-blur-md transition-colors ${
                       isToday
-                        ? "border-blue-500/70 bg-blue-50/60"
-                        : "border-slate-200 bg-slate-50/60"
+                        ? "border-slate-900/20 bg-white/85 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.18)] ring-1 ring-inset ring-slate-900/10 dark:border-white/25 dark:bg-white/[0.08] dark:ring-white/15"
+                        : "border-slate-900/[0.06] bg-white/45 dark:border-white/[0.07] dark:bg-white/[0.03]"
                     }`}
                   >
-                    <div className="mb-2 flex items-center justify-between border-b border-slate-200/70 pb-2">
-                      <div>
-                        <p
-                          className={`text-xs font-semibold ${
-                            isToday ? "text-theme" : "text-slate-500"
-                          }`}
-                        >
-                          {day.label}
-                        </p>
-                        <p
-                          className={`font-num text-base font-bold ${
-                            isToday ? "text-theme" : "text-slate-900"
-                          }`}
-                        >
-                          {day.dayNum}
-                        </p>
+                    <div className="mb-2.5 flex items-center justify-between border-b border-slate-900/[0.06] pb-2 dark:border-white/[0.08]">
+                      <div className="flex items-center gap-2">
+                        <div>
+                          <p
+                            className={`text-[11px] font-semibold uppercase tracking-wide ${
+                              isToday
+                                ? "text-slate-900 dark:text-white"
+                                : "text-slate-400 dark:text-slate-500"
+                            }`}
+                          >
+                            {day.label}
+                          </p>
+                          <p
+                            className={`font-num mt-0.5 text-base font-bold ${
+                              isToday
+                                ? "inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-950"
+                                : "text-slate-900 dark:text-slate-100"
+                            }`}
+                          >
+                            {day.dayNum}
+                          </p>
+                        </div>
                       </div>
                       {canEdit && (
                         <button
                           type="button"
                           title={copy.addLessonForDay}
                           onClick={() => openLessonModal(day.iso)}
-                          className="hover:text-theme flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white"
+                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -842,7 +846,7 @@ export function AttendancePage() {
 
                     <div className="flex-1 space-y-2">
                       {dayLessons.length === 0 ? (
-                        <p className="py-6 text-center text-[11px] text-slate-400">
+                        <p className="py-8 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
                           {copy.noLessonsDay}
                         </p>
                       ) : (
@@ -851,15 +855,20 @@ export function AttendancePage() {
                             key={lesson.id}
                             type="button"
                             onClick={() => handleSelectFromCalendar(lesson)}
-                            className="w-full rounded-lg border border-slate-200/80 border-l-4 border-l-blue-600 bg-white p-2 text-left shadow-xs transition-all hover:shadow-sm"
+                            className="group w-full cursor-pointer rounded-2xl border border-slate-900/[0.06] bg-white/85 p-2.5 text-left shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-900/20 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-white/[0.06] dark:hover:border-white/25 dark:hover:bg-white/[0.1]"
                           >
-                            <p className="truncate text-xs font-semibold text-slate-900">
-                              {lesson.group_title}
-                            </p>
-                            <p className="font-num text-theme mt-0.5 text-[11px] font-medium">
-                              {lesson.start_time.slice(0, 5)}–
-                              {lesson.end_time.slice(0, 5)}
-                            </p>
+                            <div className="flex items-start gap-2">
+                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-slate-900 dark:bg-white" />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
+                                  {lesson.group_title}
+                                </p>
+                                <p className="font-num mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                  {lesson.start_time.slice(0, 5)}–
+                                  {lesson.end_time.slice(0, 5)}
+                                </p>
+                              </div>
+                            </div>
                           </button>
                         ))
                       )}
@@ -874,24 +883,26 @@ export function AttendancePage() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: Compact Lesson List */}
           <Card className="flex flex-col overflow-hidden lg:col-span-4 xl:col-span-3">
-            <div className="space-y-2.5 border-b border-slate-100 bg-slate-50/70 p-3">
+            <div className="space-y-3 border-b border-slate-900/[0.06] p-3.5 dark:border-white/[0.08]">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
                   {copy.lessons}
                 </span>
-                <Badge variant="info">{filteredSidebarLessons.length}</Badge>
+                <span className="font-num rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
+                  {filteredSidebarLessons.length}
+                </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-200/60 p-0.5">
+              <div className="grid grid-cols-4 gap-1 rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
                 {(["all", "today", "past", "upcoming"] as const).map((key) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => setTimeFilter(key)}
-                    className={`rounded-md py-1 text-[11px] font-semibold transition-all ${
+                    className={`cursor-pointer rounded-full py-1 text-[10.5px] font-semibold transition-all duration-150 ${
                       timeFilter === key
-                        ? "text-theme bg-white shadow-xs"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
+                        : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                     }`}
                   >
                     {copy.filters[key]}
@@ -900,72 +911,80 @@ export function AttendancePage() {
               </div>
             </div>
 
-            <div className="max-h-[580px] divide-y divide-slate-100 overflow-y-auto">
+            <div className="max-h-[580px] overflow-y-auto p-2">
               {loadingLessons ? (
-                <div className="space-y-2 p-3">
+                <div className="space-y-2 p-2">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
-                      className="h-9 animate-pulse rounded-lg bg-slate-100"
+                      className="h-10 animate-pulse rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.05]"
                     />
                   ))}
                 </div>
               ) : groupedLessons.length === 0 ? (
-                <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-                  <Calendar className="h-8 w-8 text-slate-300" />
-                  <p className="mt-2 text-xs text-slate-500">
+                <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900/[0.05] text-slate-400 dark:bg-white/[0.06] dark:text-slate-500">
+                    <Calendar className="h-5 w-5" />
+                  </div>
+                  <p className="mt-2.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                     {copy.noLessonsFilter}
                   </p>
                 </div>
               ) : (
-                groupedLessons.map(([dateKey, dayLessons]) => (
-                  <div key={dateKey}>
-                    <div className="sticky top-0 z-10 flex items-center justify-between bg-slate-50/95 px-3.5 py-1.5 backdrop-blur-xs">
-                      <span
-                        className={`text-[11px] font-bold ${
-                          dateKey === todayStr ? "text-theme" : "text-slate-500"
-                        }`}
-                      >
-                        {dateKey === todayStr
-                          ? copy.today
-                          : formatDateLocal(dateKey, copy.monthsShort)}
-                      </span>
-                      <span className="font-num text-[10px] font-medium text-slate-400">
-                        {dayLessons.length}
-                      </span>
-                    </div>
+                <div className="space-y-3">
+                  {groupedLessons.map(([dateKey, dayLessons]) => (
+                    <div key={dateKey} className="space-y-1">
+                      <div className="sticky top-0 z-10 flex items-center justify-between rounded-xl px-2.5 py-1 backdrop-blur-md">
+                        <span
+                          className={`text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                            dateKey === todayStr
+                              ? "text-slate-900 dark:text-white"
+                              : "text-slate-400 dark:text-slate-500"
+                          }`}
+                        >
+                          {dateKey === todayStr
+                            ? copy.today
+                            : formatDateLocal(dateKey, copy.monthsShort)}
+                        </span>
+                        <span className="font-num text-[10px] font-semibold text-slate-400 dark:text-slate-500">
+                          {dayLessons.length}
+                        </span>
+                      </div>
 
-                    <div className="divide-y divide-slate-100">
-                      {dayLessons.map((lesson) => {
-                        const isSelected = selectedLesson?.id === lesson.id;
-                        return (
-                          <button
-                            key={lesson.id}
-                            type="button"
-                            onClick={() => setSelectedLesson(lesson)}
-                            className={`flex w-full items-center justify-between border-l-[3px] px-3.5 py-2.5 text-left text-sm transition-colors ${
-                              isSelected
-                                ? "text-theme border-l-blue-600 bg-blue-50/80 font-semibold"
-                                : "border-l-transparent text-slate-800 hover:bg-slate-50"
-                            }`}
-                          >
-                            <span className="truncate font-medium">
-                              {lesson.group_title}
-                            </span>
-                            <span
-                              className={`font-num ml-2 shrink-0 text-[11px] ${
-                                isSelected ? "text-theme" : "text-slate-400"
+                      <div className="space-y-1">
+                        {dayLessons.map((lesson) => {
+                          const isSelected = selectedLesson?.id === lesson.id;
+                          return (
+                            <button
+                              key={lesson.id}
+                              type="button"
+                              onClick={() => setSelectedLesson(lesson)}
+                              className={`flex w-full cursor-pointer items-center justify-between rounded-2xl px-3.5 py-2.5 text-left text-sm transition-all duration-150 ${
+                                isSelected
+                                  ? "bg-slate-900 font-semibold text-white shadow-[0_6px_18px_-6px_rgba(15,23,42,0.45)] dark:bg-white dark:text-slate-950"
+                                  : "text-slate-800 hover:bg-slate-900/[0.04] dark:text-slate-200 dark:hover:bg-white/[0.06]"
                               }`}
                             >
-                              {lesson.start_time.slice(0, 5)}–
-                              {lesson.end_time.slice(0, 5)}
-                            </span>
-                          </button>
-                        );
-                      })}
+                              <span className="truncate font-medium">
+                                {lesson.group_title}
+                              </span>
+                              <span
+                                className={`font-num ml-2 shrink-0 text-[11px] font-medium ${
+                                  isSelected
+                                    ? "text-white/75 dark:text-slate-600"
+                                    : "text-slate-400 dark:text-slate-500"
+                                }`}
+                              >
+                                {lesson.start_time.slice(0, 5)}–
+                                {lesson.end_time.slice(0, 5)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
           </Card>
@@ -974,101 +993,101 @@ export function AttendancePage() {
           <div className="space-y-4 lg:col-span-8 xl:col-span-9">
             {!selectedLesson ? (
               <Card className="flex flex-col items-center justify-center border-dashed py-24 text-center">
-                <div className="bg-theme-soft text-theme flex h-14 w-14 items-center justify-center rounded-2xl">
-                  <Users className="h-7 w-7" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+                  <Users className="h-6 w-6" />
                 </div>
-                <p className="mt-4 text-sm font-semibold text-slate-900">
+                <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
                   {copy.noLessonSelected}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {copy.noLessonSelectedHint}
                 </p>
               </Card>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <Card className="relative overflow-hidden p-4">
-                    <div className="bg-theme-gradient absolute inset-x-0 top-0 h-1" />
-                    <div className="flex items-center justify-between pt-0.5">
+                  <Card className="p-4">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
                           {copy.totalStudents}
                         </p>
-                        <p className="font-num mt-1 text-xl font-bold text-slate-900">
+                        <p className="font-num mt-1.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                           {stats.total}
                         </p>
                       </div>
-                      <div className="bg-theme-soft text-theme flex h-9 w-9 items-center justify-center rounded-xl">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950">
                         <Users className="h-4 w-4" />
                       </div>
                     </div>
                   </Card>
 
-                  <Card className="relative overflow-hidden p-4">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
-                    <div className="flex items-center justify-between pt-0.5">
+                  <Card className="p-4">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
                           {copy.presentLabel(stats.rate)}
                         </p>
-                        <p className="font-num mt-1 text-xl font-bold text-emerald-600">
+                        <p className="font-num mt-1.5 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
                           {stats.present}
                         </p>
                       </div>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-700 ring-1 ring-inset ring-emerald-500/20 dark:bg-emerald-400/15 dark:text-emerald-300">
                         <CheckCircle2 className="h-4 w-4" />
                       </div>
                     </div>
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-emerald-500/15">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${stats.rate}%` }}
+                      />
+                    </div>
                   </Card>
 
-                  <Card className="relative overflow-hidden p-4">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
-                    <div className="flex items-center justify-between pt-0.5">
+                  <Card className="p-4">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
                           {copy.excused}
                         </p>
-                        <p className="font-num mt-1 text-xl font-bold text-amber-600">
+                        <p className="font-num mt-1.5 text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
                           {stats.excused}
                         </p>
                       </div>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/12 text-amber-700 ring-1 ring-inset ring-amber-500/20 dark:bg-amber-400/15 dark:text-amber-300">
                         <Clock className="h-4 w-4" />
                       </div>
                     </div>
                   </Card>
 
-                  <Card className="relative overflow-hidden p-4">
-                    <div className="absolute inset-x-0 top-0 h-1 bg-rose-500" />
-                    <div className="flex items-center justify-between pt-0.5">
+                  <Card className="p-4">
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-[11.5px] font-semibold text-slate-500 dark:text-slate-400">
                           {copy.unexcused}
                         </p>
-                        <p className="font-num mt-1 text-xl font-bold text-rose-600">
+                        <p className="font-num mt-1.5 text-2xl font-bold tracking-tight text-rose-600 dark:text-rose-400">
                           {stats.unexcused}
                         </p>
                       </div>
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/12 text-rose-700 ring-1 ring-inset ring-rose-500/20 dark:bg-rose-400/15 dark:text-rose-300">
                         <XCircle className="h-4 w-4" />
                       </div>
                     </div>
                   </Card>
                 </div>
 
-                <Card className="relative overflow-hidden">
-                  <div className="bg-theme-gradient absolute inset-x-0 top-0 h-1" />
-
-                  <div className="flex flex-col gap-3 border-b border-slate-100 bg-slate-50/70 px-6 py-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <Card className="overflow-hidden">
+                  <div className="flex flex-col gap-3 border-b border-slate-900/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.08]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           to={`/groups/${selectedLesson.group_id}`}
-                          className="font-display hover:text-theme text-lg font-bold text-slate-900 transition-colors"
+                          className="font-display text-lg font-bold tracking-tight text-slate-900 transition-opacity hover:opacity-75 dark:text-white"
                         >
                           {selectedLesson.group_title}
                         </Link>
-                        <Badge variant="info">
+                        <Badge variant="default">
                           {formatDateLocal(
                             selectedLesson.lesson_date,
                             copy.monthsShort,
@@ -1082,7 +1101,7 @@ export function AttendancePage() {
                         </Badge>
                       </div>
                       {isLockedForTeacher && (
-                        <p className="mt-1.5 text-xs font-medium text-amber-600">
+                        <p className="mt-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
                           {copy.lockedTeacher}
                         </p>
                       )}
@@ -1096,7 +1115,7 @@ export function AttendancePage() {
                             variant="secondary"
                             onClick={handleMarkAllPresent}
                           >
-                            <CheckCheck className="h-4 w-4 text-emerald-600" />
+                            <CheckCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                             {copy.markAllPresent}
                           </Button>
                           <Button
@@ -1112,15 +1131,15 @@ export function AttendancePage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/[0.06] px-5 py-3 dark:border-white/[0.08]">
                     <div className="relative w-full sm:w-auto">
-                      <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                       <input
                         type="text"
                         placeholder={copy.searchStudent}
                         value={studentSearch}
                         onChange={(e) => setStudentSearch(e.target.value)}
-                        className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-9 pr-3 text-sm outline-none focus:border-blue-600 focus:bg-white sm:w-60"
+                        className="h-9 w-full rounded-full border border-slate-900/[0.08] bg-white/75 pl-9 pr-4 text-xs font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-slate-900/30 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.06] sm:w-64 dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30 dark:focus:ring-white/[0.08]"
                       />
                     </div>
                     {canEditSelectedLesson && enrollments.length > 0 && (
@@ -1131,41 +1150,41 @@ export function AttendancePage() {
                   </div>
 
                   {loadingAttendance ? (
-                    <div className="space-y-2 p-6">
+                    <div className="space-y-2 p-5">
                       {Array.from({ length: 4 }).map((_, i) => (
                         <div
                           key={i}
-                          className="h-12 animate-pulse rounded-xl bg-slate-100"
+                          className="h-14 animate-pulse rounded-2xl bg-slate-900/[0.05] dark:bg-white/[0.05]"
                         />
                       ))}
                     </div>
                   ) : filteredEnrollments.length === 0 ? (
-                    <div className="py-16 text-center text-sm text-slate-500">
+                    <div className="py-16 text-center text-sm font-medium text-slate-500 dark:text-slate-400">
                       {copy.noStudents}
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.06]">
                       {filteredEnrollments.map((enr) => {
                         const status = statusMap[enr.student_id] ?? "present";
                         return (
                           <div
                             key={enr.id}
-                            className="flex flex-col gap-3 px-6 py-3.5 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-3 px-5 py-3.5 transition-colors hover:bg-slate-900/[0.025] sm:flex-row sm:items-center sm:justify-between dark:hover:bg-white/[0.03]"
                           >
                             <div className="flex min-w-0 items-center gap-3">
-                              <div className="bg-theme-soft text-theme flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900/[0.07] text-xs font-bold text-slate-800 dark:bg-white/[0.1] dark:text-white">
                                 {getInitials(enr.student_name)}
                               </div>
                               <Link
                                 to={`/students/${enr.student_id}`}
-                                className="hover:text-theme truncate text-sm font-semibold text-slate-900"
+                                className="truncate text-sm font-semibold text-slate-900 transition-opacity hover:opacity-70 dark:text-slate-100"
                               >
                                 {enr.student_name}
                               </Link>
                             </div>
 
                             {canEditSelectedLesson ? (
-                              <div className="grid w-full grid-cols-3 rounded-xl bg-slate-100 p-1 sm:inline-flex sm:w-auto">
+                              <div className="grid w-full grid-cols-3 rounded-full bg-slate-900/[0.05] p-1 sm:inline-flex sm:w-auto dark:bg-white/[0.06]">
                                 {STATUS_OPTIONS.map((opt) => {
                                   const active = status === opt;
                                   return (
@@ -1175,10 +1194,10 @@ export function AttendancePage() {
                                       onClick={() =>
                                         setStudentStatus(enr.student_id, opt)
                                       }
-                                      className={`cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-center text-xs font-semibold transition-all sm:px-3 ${
+                                      className={`cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1.5 text-center text-xs font-semibold transition-all duration-150 sm:px-3.5 ${
                                         active
                                           ? STATUS_STYLE[opt].activeClass
-                                          : "text-slate-600 hover:text-slate-900"
+                                          : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                                       }`}
                                     >
                                       {copy.statusLabels[opt]}
@@ -1212,7 +1231,7 @@ export function AttendancePage() {
       >
         <form onSubmit={handleCreateLesson} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {copy.groupLabel}
             </label>
             <Select
@@ -1230,7 +1249,7 @@ export function AttendancePage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-slate-700">
+            <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
               {copy.dateLabel}
             </label>
             <DatePicker
@@ -1241,7 +1260,7 @@ export function AttendancePage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                 {copy.startTimeLabel}
               </label>
               <TimePicker
@@ -1251,7 +1270,7 @@ export function AttendancePage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-slate-700">
+              <label className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200">
                 {copy.endTimeLabel}
               </label>
               <TimePicker
@@ -1263,7 +1282,7 @@ export function AttendancePage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"

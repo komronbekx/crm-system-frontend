@@ -86,7 +86,7 @@ function parseInlineMarkdown(text: string): ReactNode[] {
       parts.push(
         <strong
           key={`${match.index}-b`}
-          className="font-semibold text-slate-900"
+          className="font-semibold text-slate-900 dark:text-white"
         >
           {token.slice(2, -2)}
         </strong>,
@@ -101,7 +101,7 @@ function parseInlineMarkdown(text: string): ReactNode[] {
       parts.push(
         <code
           key={`${match.index}-c`}
-          className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[12px] text-slate-800"
+          className="rounded-md bg-slate-900/[0.06] px-1.5 py-0.5 font-mono text-[12px] text-slate-800 dark:bg-white/10 dark:text-slate-100"
         >
           {token.slice(1, -1)}
         </code>,
@@ -135,9 +135,9 @@ function FormattedMessage({ content }: { content: string }) {
           {itemsToRender.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-2.5 text-[13px] leading-relaxed text-slate-700 tabular-nums"
+              className="flex items-start gap-2.5 text-[13px] leading-relaxed text-slate-700 tabular-nums dark:text-slate-200"
             >
-              <span className="bg-theme-soft text-theme mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[10.5px] font-bold text-white dark:bg-white dark:text-slate-950">
                 {item.num ?? idx + 1}
               </span>
               <span className="min-w-0 flex-1">
@@ -151,14 +151,14 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <ul
           key={`ul-${keyCounter++}`}
-          className="my-1.5 space-y-1 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5"
+          className="my-1.5 space-y-1 rounded-2xl border border-slate-900/[0.05] bg-slate-900/[0.03] p-2.5 dark:border-white/[0.07] dark:bg-white/[0.04]"
         >
           {itemsToRender.map((item, idx) => (
             <li
               key={idx}
-              className="flex items-start gap-2 text-[13px] leading-relaxed text-slate-700 tabular-nums"
+              className="flex items-start gap-2 text-[13px] leading-relaxed text-slate-700 tabular-nums dark:text-slate-200"
             >
-              <span className="bg-theme mt-2 h-1.5 w-1.5 shrink-0 rounded-full opacity-80" />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-900/70 dark:bg-white/70" />
               <span className="min-w-0 flex-1">
                 {parseInlineMarkdown(item.text)}
               </span>
@@ -204,7 +204,7 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <h4
           key={`h-${keyCounter++}`}
-          className="pt-2 text-[13px] font-bold tracking-tight text-slate-900 first:pt-0"
+          className="pt-2 text-[13px] font-bold tracking-tight text-slate-900 first:pt-0 dark:text-white"
         >
           {headingMatch[1]}
         </h4>,
@@ -213,9 +213,9 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <h4
           key={`bt-${keyCounter++}`}
-          className="flex items-center gap-1.5 pt-2 text-[12px] font-bold uppercase tracking-wide text-slate-500 first:pt-0"
+          className="flex items-center gap-1.5 pt-2 text-[11.5px] font-bold uppercase tracking-wide text-slate-500 first:pt-0 dark:text-slate-400"
         >
-          <span className="bg-theme h-3 w-0.5 rounded-full" />
+          <span className="h-3 w-0.5 rounded-full bg-slate-900 dark:bg-white" />
           {boldTitleMatch[1]}
         </h4>,
       );
@@ -223,7 +223,7 @@ function FormattedMessage({ content }: { content: string }) {
       blocks.push(
         <p
           key={`p-${keyCounter++}`}
-          className="text-[13px] leading-relaxed text-slate-700 tabular-nums"
+          className="text-[13px] leading-relaxed text-slate-700 tabular-nums dark:text-slate-200"
         >
           {parseInlineMarkdown(line)}
         </p>,
@@ -356,22 +356,22 @@ export function AiAssistantWidget() {
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-5 right-5 z-50 flex flex-col items-end"
+      className="fixed bottom-4 right-4 z-50 flex flex-col items-end sm:bottom-5 sm:right-5"
     >
       {open && (
-        <div className="mb-3 flex h-[560px] w-[390px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-2xl shadow-slate-900/15">
+        <div className="mb-3 flex h-[560px] w-[390px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[28px] border border-white/80 bg-white/88 shadow-[0_32px_90px_-20px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl dark:border-white/12 dark:bg-[#111318]/92 dark:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.7)]">
           {/* Header */}
-          <div className="bg-theme-gradient flex items-center justify-between px-4 py-3.5 text-white">
+          <div className="flex items-center justify-between bg-slate-900 px-4 py-3.5 text-white dark:border-b dark:border-white/[0.08] dark:bg-white/[0.04]">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/25 backdrop-blur-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/14 ring-1 ring-white/20 backdrop-blur-sm">
                 <Sparkles className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="font-display text-[15px] font-bold leading-tight">
                   {t.ai.title}
                 </h3>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-white/85">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" />
+                <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-white/75">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
                   {t.ai.subtitle}
                 </p>
               </div>
@@ -383,7 +383,7 @@ export function AiAssistantWidget() {
                   type="button"
                   onClick={() => setMessages([])}
                   title={t.ai.clear}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -392,7 +392,7 @@ export function AiAssistantWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 title={t.common.close}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -400,25 +400,25 @@ export function AiAssistantWidget() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/70 px-4 py-4">
+          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <div className="bg-theme-soft text-theme flex h-12 w-12 items-center justify-center rounded-2xl">
-                  <Sparkles className="h-6 w-6" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+                  <Sparkles className="h-5 w-5" />
                 </div>
-                <p className="mt-3 text-sm font-bold text-slate-900">
+                <p className="mt-3.5 text-sm font-bold text-slate-900 dark:text-white">
                   {copy.greeting(user.full_name.split(" ")[0])}
                 </p>
-                <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-slate-500">
+                <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                   {t.ai.emptyHint}
                 </p>
-                <div className="mt-4 grid w-full gap-2">
+                <div className="mt-5 grid w-full gap-2">
                   {copy.quickPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => void sendMessage(prompt)}
-                      className="cursor-pointer rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50"
+                      className="cursor-pointer rounded-2xl border border-slate-900/[0.06] bg-white/75 px-3.5 py-2.5 text-left text-xs font-medium text-slate-700 shadow-xs backdrop-blur-md transition-all hover:bg-white hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]"
                     >
                       {prompt}
                     </button>
@@ -429,23 +429,23 @@ export function AiAssistantWidget() {
               messages.map((msg) =>
                 msg.role === "user" ? (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="bg-theme-gradient max-w-[82%] rounded-2xl rounded-tr-md px-4 py-2.5 text-[13px] font-medium leading-relaxed text-white shadow-sm">
+                    <div className="max-w-[82%] rounded-[20px] rounded-tr-md bg-slate-900 px-4 py-2.5 text-[13px] font-medium leading-relaxed text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.4)] dark:bg-white dark:text-slate-950">
                       {msg.content}
                     </div>
                   </div>
                 ) : (
                   <div key={msg.id} className="group flex items-start gap-2.5">
-                    <div className="bg-theme-soft text-theme mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950">
                       <Sparkles className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 max-w-[86%] space-y-1">
-                      <div className="rounded-2xl rounded-tl-md border border-slate-200/80 bg-white px-3.5 py-3 shadow-xs">
+                      <div className="rounded-[20px] rounded-tl-md border border-slate-900/[0.06] bg-white/85 px-3.5 py-3 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-white/[0.06]">
                         <FormattedMessage content={msg.content} />
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleCopy(msg.id, msg.content)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-medium text-slate-400 opacity-0 transition-all hover:bg-slate-200/70 hover:text-slate-700 group-hover:opacity-100"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium text-slate-400 opacity-0 transition-all hover:bg-slate-900/[0.06] hover:text-slate-700 group-hover:opacity-100 dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
                       >
                         {copiedId === msg.id ? (
                           <>
@@ -467,10 +467,10 @@ export function AiAssistantWidget() {
 
             {loading && (
               <div className="flex items-start gap-2.5">
-                <div className="bg-theme-soft text-theme flex h-7 w-7 shrink-0 items-center justify-center rounded-xl">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-950">
                   <Sparkles className="h-3.5 w-3.5 animate-pulse" />
                 </div>
-                <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-md border border-slate-200/80 bg-white px-4 py-3 shadow-xs">
+                <div className="flex items-center gap-1.5 rounded-[20px] rounded-tl-md border border-slate-900/[0.06] bg-white/85 px-4 py-3 shadow-xs dark:border-white/10 dark:bg-white/[0.06]">
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.2s]" />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.1s]" />
                   <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
@@ -483,7 +483,7 @@ export function AiAssistantWidget() {
           {/* Input */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-slate-200/80 bg-white p-3"
+            className="flex items-center gap-2 border-t border-slate-900/[0.06] bg-white/50 p-3 dark:border-white/[0.08] dark:bg-white/[0.02]"
           >
             <input
               type="text"
@@ -491,13 +491,13 @@ export function AiAssistantWidget() {
               onChange={(e) => setInput(e.target.value)}
               placeholder={t.ai.placeholder}
               disabled={loading}
-              className="h-10 flex-1 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 text-[13px] text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 disabled:opacity-60"
+              className="h-10 flex-1 rounded-full border border-slate-900/[0.08] bg-white/80 px-4 text-[13px] text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-slate-900/35 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.06] disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.06] dark:text-white dark:placeholder:text-slate-500 dark:focus:border-white/30 dark:focus:ring-white/[0.08]"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
               aria-label={copy.sendAria}
-              className="bg-theme-gradient shadow-theme flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,0.45)] transition-all hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-slate-950 dark:hover:bg-slate-100"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -510,7 +510,7 @@ export function AiAssistantWidget() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={t.ai.title}
-        className="bg-theme-gradient shadow-theme flex h-14 w-14 cursor-pointer items-center justify-center rounded-2xl text-white transition-transform duration-150 hover:scale-105 active:scale-95"
+        className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-slate-900 text-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.55)] ring-1 ring-white/20 transition-transform duration-150 hover:scale-105 active:scale-95 dark:bg-white dark:text-slate-950 dark:shadow-[0_14px_34px_-10px_rgba(0,0,0,0.65)]"
       >
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
       </button>

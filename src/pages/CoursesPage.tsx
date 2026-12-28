@@ -232,19 +232,20 @@ export function CoursesPage() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px] dark:text-white">
               {copy.title}
             </h2>
             {!loading && (
-              <Badge variant="info">
+              <span className="font-num inline-flex items-center rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-xs font-bold text-slate-700 dark:bg-white/[0.08] dark:text-slate-200">
                 {courses.length} {t.common.pcs}
-              </Badge>
+              </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {activeBranch
               ? copy.branchSubtitle(activeBranch.name)
               : copy.allSubtitle}
@@ -258,28 +259,27 @@ export function CoursesPage() {
         )}
       </div>
 
+      {/* Courses Grid */}
       {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="overflow-hidden p-6">
-              <div className="flex items-center gap-3">
-                <div className="h-11 w-11 animate-pulse rounded-xl bg-slate-200" />
-                <div className="h-5 w-32 animate-pulse rounded bg-slate-200" />
-              </div>
-              <div className="mt-4 h-4 w-full animate-pulse rounded bg-slate-100" />
-              <div className="mt-6 h-6 w-28 animate-pulse rounded bg-slate-200" />
-            </Card>
+            <div
+              key={i}
+              className="h-52 animate-pulse rounded-[26px] bg-slate-900/[0.05] dark:bg-white/[0.05]"
+            />
           ))}
         </div>
       ) : courses.length === 0 ? (
-        <Card className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-            <BookOpen className="h-7 w-7" />
+        <Card className="flex flex-col items-center justify-center border-dashed py-16 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-md dark:bg-white dark:text-slate-950">
+            <BookOpen className="h-6 w-6" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-700">
+          <p className="mt-4 text-sm font-bold text-slate-900 dark:text-white">
             {copy.emptyTitle}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{copy.emptyHint}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {copy.emptyHint}
+          </p>
         </Card>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -288,26 +288,22 @@ export function CoursesPage() {
             return (
               <Card
                 key={course.id}
-                className="group relative flex flex-col justify-between overflow-hidden p-6 hover:-translate-y-0.5"
+                className="group flex flex-col justify-between p-5 transition-all duration-200 hover:-translate-y-0.5"
               >
-                <div
-                  className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${accent.bar}`}
-                />
-
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3.5">
                       <div
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${accent.icon}`}
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 ${accent.icon}`}
                       >
                         <BookOpen className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="truncate text-[17px] font-bold tracking-tight text-slate-900">
+                        <h3 className="truncate text-[16px] font-bold tracking-tight text-slate-900 dark:text-white">
                           {course.title}
                         </h3>
                         {course.branch_name && (
-                          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                             <Building2 className="h-3 w-3 shrink-0" />
                             {course.branch_name}
                           </p>
@@ -320,24 +316,24 @@ export function CoursesPage() {
                         type="button"
                         onClick={() => openEdit(course)}
                         aria-label={copy.editAria}
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent text-slate-400 transition-all hover:border-slate-200 hover:bg-slate-100 hover:text-blue-600"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
 
-                  <p className="mt-4 line-clamp-2 min-h-[40px] text-[13.5px] leading-relaxed text-slate-500">
+                  <p className="mt-4 line-clamp-2 min-h-[40px] text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
                     {course.description || copy.noDesc}
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
+                <div className="mt-5 flex items-end justify-between rounded-[20px] border border-slate-900/[0.05] bg-white/55 px-4 py-3 backdrop-blur-md dark:border-white/[0.07] dark:bg-white/[0.04]">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-slate-500">
                       {copy.monthlyFee}
                     </p>
-                    <p className="text-theme mt-0.5 text-xl font-extrabold tracking-tight tabular-nums">
+                    <p className="font-num mt-0.5 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
                       {formatUZS(course.price)}
                     </p>
                   </div>
@@ -349,6 +345,7 @@ export function CoursesPage() {
         </div>
       )}
 
+      {/* Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -368,7 +365,7 @@ export function CoursesPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="course-branch"
-                className="block text-[13px] font-semibold text-slate-700"
+                className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200"
               >
                 {copy.branchLabel}
               </label>
@@ -387,7 +384,7 @@ export function CoursesPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="course-desc"
-              className="block text-[13px] font-semibold text-slate-700"
+              className="block text-[13px] font-semibold text-slate-700 dark:text-slate-200"
             >
               {copy.descLabel}
             </label>
@@ -397,7 +394,7 @@ export function CoursesPage() {
               placeholder={copy.descPlaceholder}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-200/90 bg-slate-50/40 p-3 text-sm text-slate-900 outline-none focus:border-blue-500"
+              className="w-full rounded-2xl border border-slate-900/[0.08] bg-white/75 p-3.5 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] outline-none transition-all duration-150 placeholder:text-slate-400 hover:bg-white focus:border-slate-900/40 focus:bg-white focus:ring-4 focus:ring-slate-900/[0.07] dark:border-white/10 dark:bg-white/[0.05] dark:text-white dark:placeholder:text-slate-500 dark:hover:bg-white/[0.08] dark:focus:border-white/30 dark:focus:bg-white/[0.08] dark:focus:ring-white/[0.08]"
             />
           </div>
           <Input
@@ -411,7 +408,7 @@ export function CoursesPage() {
             onChange={(e) => setPrice(e.target.value)}
             required
           />
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.08]">
             <Button
               type="button"
               variant="secondary"
