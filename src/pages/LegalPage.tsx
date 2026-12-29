@@ -82,7 +82,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
             "Ro'yxatdan o'tish va akkaunt ma'lumotlari: ism-familiya, telefon raqami, rol (direktor, admin, buxgalter, o'qituvchi, o'quvchi) va filial.",
             "O'quv markaz faoliyatiga oid ma'lumotlar: lidlar, guruhlar, davomat, to'lovlar, xarajatlar va gamifikatsiya ballari.",
             "Telegram bildirishnomalari uchun Telegram chat ID (foydalanuvchi botga ulanganda).",
-            "Texnik va tahliliy ma'lumotlar: brauzer turi, qurilma, til sozlamalari va rozilik berilganda umumiy tashrif statistikasi (Google Analytics 4).",
+            "Umumiy texnik ko'rsatkichlar: sayt tezligi va anonim tashrif statistikasi (Vercel Analytics va Speed Insights).",
           ],
         },
         {
@@ -101,7 +101,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
           heading: "4. Ma'lumotlarni himoya qilish va uchinchi tomonlar",
           paragraphs: [
             "Ma'lumotlar shifrlangan HTTPS ulanishi orqali uzatiladi, parollar esa xeshlangan holda saqlanadi. Biz foydalanuvchilarning shaxsiy ma'lumotlarini uchinchi shaxslarga sotmaymiz.",
-            "Texnik infratuzilma sifatida ishonchli bulut provayderlari (Vercel, Railway, Neon PostgreSQL, Telegram API va rozilik berilganda Google xizmatlari) qo'llaniladi.",
+            "Texnik infratuzilma sifatida ishonchli bulut provayderlari (Vercel, Railway, Neon PostgreSQL va Telegram API) qo'llaniladi.",
           ],
         },
         {
@@ -134,7 +134,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
             "Данные аккаунта: ФИО, номер телефона, роль и филиал.",
             "Рабочие данные учебного центра: лиды, группы, посещаемость, платежи, расходы и баллы геймификации.",
             "Идентификатор чата Telegram (при подключении бота для уведомлений).",
-            "Техническая и аналитическая информация: тип браузера, язык интерфейса и статистика посещений при наличии согласия (Google Analytics 4).",
+            "Общие технические метрики: скорость работы и обезличенная статистика посещений (Vercel Analytics и Speed Insights).",
           ],
         },
         {
@@ -153,7 +153,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
           heading: "4. Защита данных и третьи лица",
           paragraphs: [
             "Передача данных защищена протоколом HTTPS, пароли хранятся в хешированном виде. Мы не продаём персональные данные третьим лицам.",
-            "Для работы платформы используются провайдеры Vercel, Railway, Neon PostgreSQL, Telegram API и (при согласии) Google Analytics / Google Tag Manager.",
+            "Для работы платформы используются провайдеры Vercel, Railway, Neon PostgreSQL и Telegram API.",
           ],
         },
         {
@@ -183,7 +183,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
             "Account details: full name, phone number, role, and assigned branch.",
             "Education center records: leads, groups, attendance, payments, expenses, and gamification points.",
             "Telegram chat ID when notifications are connected.",
-            "Technical and analytics data: browser type, language preference, and usage statistics when consented (Google Analytics 4).",
+            "Aggregate technical metrics: performance and cookieless visit counts (Vercel Analytics and Speed Insights).",
           ],
         },
         {
@@ -202,7 +202,7 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
           heading: "4. Security & Service Providers",
           paragraphs: [
             "All traffic is encrypted over HTTPS and passwords are stored hashed. We do not sell personal data.",
-            "Infrastructure relies on Vercel, Railway, Neon PostgreSQL, Telegram API, and (with consent) Google Analytics / Google Tag Manager.",
+            "Infrastructure relies on Vercel, Railway, Neon PostgreSQL, and Telegram API.",
           ],
         },
         {
@@ -345,82 +345,96 @@ const DOCS: Record<LegalDocType, Record<Lang, LegalDoc>> = {
     uz: {
       title: "Cookie siyosati",
       subtitle:
-        "Edulo saytida qanday cookie va brauzer xotirasi (localStorage) ishlatilishi haqida.",
+        "Edulo saytida brauzer xotirasi (localStorage) va texnik cookie qanday ishlatilishi haqida.",
       updatedAt: "2026-yil 29-dekabr",
       sections: [
         {
-          heading: "1. Cookie fayllar nima?",
+          heading: "1. Cookie va localStorage nima?",
           paragraphs: [
-            "Cookie va localStorage — bu sayt ishlashi, sozlamalarni eslab qolish va (rozilik berilganda) tashriflar statistikasini yig'ish uchun brauzeringizda saqlanadigan kichik fayllar.",
+            "Bu — tizimga kirish holatini saqlash, interfeys tilini va mavzusini eslab qolish uchun brauzeringizda saqlanadigan kichik texnik ma'lumotlar.",
+            "Edulo reklama yoki uchinchi tomon kuzatuv cookie'laridan foydalanmaydi.",
           ],
         },
         {
-          heading: "2. Biz ishlatadigan cookie turlari",
-          paragraphs: ["Edulo platformasida quyidagi toifalar qo'llaniladi:"],
+          heading: "2. Biz ishlatadigan texnik saqlash",
+          paragraphs: [
+            "Platformaning to'g'ri ishlashi uchun quyidagi elementlar ishlatiladi:",
+          ],
           bullets: [
-            "Zaruriy (texnik): tizimga kirish sessiyasi, til, mavzu (light/dark), cookie rozilik holati (edulo_cookie_consent) va «Meni eslab qolish» tanlanganda telefon raqami (edulo_remembered_phone).",
-            "Tahliliy (rozilik bilan): Google Tag Manager va Google Analytics 4 (_ga, _ga_*) — qaysi sahifalar ko'proq ko'rilishini va tizim tezligini anonim tarzda baholash uchun.",
+            "Autentifikatsiya sessiyasi — tizimga kirgan foydalanuvchini tanish uchun.",
+            "Interfeys sozlamalari — tanlangan til (uz/ru/en), mavzu (light/dark) va ko'rinish.",
+            "«Meni eslab qolish» (ixtiyoriy) — login sahifasida belgilasangiz telefon raqami saqlanadi (edulo_remembered_phone), olib tashlasangiz o'chiriladi.",
+            "Vercel Analytics va Speed Insights — cookie'siz, anonim tezlik va tashrif ko'rsatkichlari.",
           ],
         },
         {
-          heading: "3. Cookie sozlamalarini boshqarish",
+          heading: "3. Ma'lumotlarni tozalash",
           paragraphs: [
-            "Saytga birinchi kirganingizda chiqadigan banner orqali «Qabul qilish» yoki «Faqat zaruriy» variantini tanlashingiz mumkin.",
-            "Shuningdek, istalgan vaqtda brauzer sozlamalaridan cookie va sayt ma'lumotlarini tozalashingiz mumkin.",
+            "Istalgan vaqtda brauzer sozlamalari orqali sayt ma'lumotlari va localStorage'ni tozalashingiz mumkin.",
           ],
         },
       ],
     },
     ru: {
       title: "Политика cookie",
-      subtitle: "Какие файлы cookie и данные localStorage использует Edulo.",
+      subtitle:
+        "Как Edulo использует хранилище браузера (localStorage) и технические данные.",
       updatedAt: "29 декабря 2026 г.",
       sections: [
         {
-          heading: "1. Что такое cookie",
+          heading: "1. Что такое cookie и localStorage",
           paragraphs: [
-            "Cookie и localStorage — это небольшие данные, сохраняемые в браузере для корректной работы сайта, запоминания настроек и (при согласии) аналитики.",
+            "Это небольшие технические данные в браузере, необходимые для сохранения сессии входа, языка и темы оформления.",
+            "Edulo не использует рекламные или сторонние трекинговые cookie.",
           ],
         },
         {
-          heading: "2. Категории cookie",
-          paragraphs: ["На платформе Edulo используются:"],
+          heading: "2. Что именно хранится",
+          paragraphs: [
+            "Для корректной работы платформы используются только следующие элементы:",
+          ],
           bullets: [
-            "Необходимые: сессия входа, язык, тема оформления, выбор согласия (edulo_cookie_consent) и сохранённый номер телефона при включённом «Запомнить меня» (edulo_remembered_phone).",
-            "Аналитические (по согласию): Google Tag Manager и Google Analytics 4 (_ga, _ga_*) для обезличенной статистики посещений.",
+            "Сессия входа — для авторизации пользователя.",
+            "Настройки интерфейса — выбранный язык (uz/ru/en) и тема (light/dark).",
+            "«Запомнить меня» (по желанию) — при включении сохраняет номер телефона (edulo_remembered_phone), при выключении удаляет.",
+            "Vercel Analytics и Speed Insights — обезличенные метрики скорости и посещаемости без cookie.",
           ],
         },
         {
-          heading: "3. Управление настройками",
+          heading: "3. Управление данными",
           paragraphs: [
-            "Вы можете выбрать «Принять» или «Только нужные» в баннере при первом посещении сайта, а также очистить cookie в настройках браузера.",
+            "Вы можете в любой момент очистить данные сайта и localStorage в настройках вашего браузера.",
           ],
         },
       ],
     },
     en: {
       title: "Cookie Policy",
-      subtitle: "How Edulo uses cookies and browser storage (localStorage).",
+      subtitle:
+        "How Edulo uses browser storage (localStorage) and technical data.",
       updatedAt: "December 29, 2026",
       sections: [
         {
-          heading: "1. What Are Cookies?",
+          heading: "1. What Are Cookies & localStorage?",
           paragraphs: [
-            "Cookies and localStorage are small pieces of data stored in your browser to keep the app working, remember preferences, and (with consent) measure site usage.",
+            "These are small pieces of technical data stored in your browser to keep you signed in and remember your interface preferences.",
+            "Edulo does not use advertising or third-party tracking cookies.",
           ],
         },
         {
-          heading: "2. Types We Use",
-          paragraphs: ["Edulo uses the following categories:"],
+          heading: "2. What We Store",
+          paragraphs: ["Only the following essential items are used:"],
           bullets: [
-            "Essential: authentication session, language, theme preference, cookie consent choice (edulo_cookie_consent), and remembered phone number if enabled (edulo_remembered_phone).",
-            "Analytics (with consent): Google Tag Manager and Google Analytics 4 (_ga, _ga_*) to understand page usage in aggregate.",
+            "Authentication session — keeps you logged in securely.",
+            "Interface preferences — selected language (uz/ru/en) and theme (light/dark).",
+            "Keep me signed in (optional) — saves your phone number (edulo_remembered_phone) when checked and removes it when unchecked.",
+            "Vercel Analytics and Speed Insights — cookieless, aggregate performance and visit metrics.",
           ],
         },
         {
-          heading: "3. Managing Your Preferences",
+          heading: "3. Clearing Storage",
           paragraphs: [
-            "You can choose Accept or Essential only via the cookie banner on first visit, or clear cookies anytime in your browser settings.",
+            "You can clear site data and localStorage at any time from your browser settings.",
           ],
         },
       ],
@@ -443,7 +457,6 @@ export function LegalPage({ type }: { type: LegalDocType }) {
       className="min-h-screen bg-[#070b14] text-slate-100"
       style={{ fontFamily: "'Onest', 'Plus Jakarta Sans', sans-serif" }}
     >
-      {/* Top floating navbar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070b14]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
@@ -476,7 +489,6 @@ export function LegalPage({ type }: { type: LegalDocType }) {
           <span>{labels.back}</span>
         </Link>
 
-        {/* Document tabs */}
         <nav className="mt-6 flex flex-wrap gap-2">
           {(
             [
