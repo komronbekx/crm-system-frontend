@@ -1720,6 +1720,15 @@ export function LandingPage() {
               >
                 {user ? t.cabinet : t.login}
               </Link>
+              <Link to="/privacy" className="transition hover:text-white">
+                Maxfiylik siyosati
+              </Link>
+              <Link to="/terms" className="transition hover:text-white">
+                Foydalanish shartlari
+              </Link>
+              <Link to="/cookies" className="transition hover:text-white">
+                Cookie siyosati
+              </Link>
             </div>
             <span className="text-[11px] text-slate-500">
               Toshkent, O'zbekiston

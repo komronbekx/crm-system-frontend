@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /leads
+Disallow: /ai-chat
+Disallow: /courses
+Disallow: /groups
+Disallow: /students
+Disallow: /attendance
+Disallow: /finance
+Disallow: /salaries
+Disallow: /announcements
+Disallow: /staff
+Disallow: /branches
+Disallow: /settings
+Disallow: /my-profile
+
+Sitemap: https://edulo.vercel.app/sitemap.xml
