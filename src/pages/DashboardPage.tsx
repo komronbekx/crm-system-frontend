@@ -2,304 +2,40 @@ import {
   AlertCircle,
   ArrowRight,
   Banknote,
-  BarChart3,
   Calendar,
   CreditCard,
   GraduationCap,
   RotateCcw,
-  TrendingUp,
   UserPlus,
   Users,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { toast } from "sonner";
-import { LeaderboardCard } from "@/components/gamification/LeaderboardCard";
-
 import { reportsApi } from "@/api/reports.api";
 import { AiInsightsCard } from "@/components/ai/AiInsightsCard";
+import {
+  COPY,
+  FUNNEL_COLORS,
+  FUNNEL_KEYS,
+  getInitials,
+} from "@/components/dashboard/dashboardData";
+import {
+  DashboardRevenueChart,
+  RevenueTooltip,
+} from "@/components/dashboard/DashboardRevenueChart";
+import { LeaderboardCard } from "@/components/gamification/LeaderboardCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
-import type { Lang } from "@/i18n/translations";
 import type { DashboardAnalytics } from "@/types/dashboardAnalytics";
 import type { DashboardReport, GroupReportItem } from "@/types/reports";
-import { DatePicker } from "@/components/ui/DatePicker";
 import { formatUZS } from "@/utils/format";
-
-type FunnelKey = "new" | "contacted" | "trial" | "enrolled" | "lost";
-
-const FUNNEL_COLORS: Record<FunnelKey, string> = {
-  new: "bg-slate-400",
-  contacted: "bg-blue-500",
-  trial: "bg-amber-500",
-  enrolled: "bg-emerald-500",
-  lost: "bg-rose-400",
-};
-
-const FUNNEL_KEYS: FunnelKey[] = [
-  "new",
-  "contacted",
-  "trial",
-  "enrolled",
-  "lost",
-];
-
-const COPY: Record<
-  Lang,
-  {
-    pageTitle: string;
-    subtitleSuffix: string;
-    clear: string;
-    loadError: string;
-    totalRevenue: string;
-    cashShort: string;
-    cardShort: string;
-    totalShort: string;
-    totalDebt: string;
-    debtorEnrollments: (n: number) => string;
-    activeStudents: string;
-    totalRegistered: (n: number) => string;
-    groupsCount: string;
-    avgAttendance: (v: string) => string;
-    revenueDynamics: string;
-    last6Months: string;
-    bar: string;
-    area: string;
-    financeLink: string;
-    noPayments6m: string;
-    revenueBreakdown: string;
-    cashCardRatio: string;
-    noPayments: string;
-    cashPayment: string;
-    cardPayment: string;
-    leadsFunnel: string;
-    allLink: string;
-    totalLabel: string;
-    conversion: (v: number) => string;
-    funnelLabels: Record<FunnelKey, string>;
-    todayLessons: string;
-    attendanceLink: string;
-    todayLessonsDesc: string;
-    noLessonsToday: string;
-    topDebtors: string;
-    topDebtorsDesc: string;
-    noDebtors: string;
-  }
-> = {
-  uz: {
-    pageTitle: "Markaz holati",
-    subtitleSuffix: "moliyaviy ko'rsatkichlar, lidlar va kunlik darslar",
-    clear: "Tozalash",
-    loadError: "Hisobotlarni yuklashda xatolik yuz berdi.",
-    totalRevenue: "Jami daromad",
-    cashShort: "Naqd",
-    cardShort: "Karta",
-    totalShort: "Jami",
-    totalDebt: "Jami qarzdorlik",
-    debtorEnrollments: (n) => `${n} ta qarzdor`,
-    activeStudents: "Faol o'quvchilar",
-    totalRegistered: (n) => `Jami ro'yxatda: ${n} ta`,
-    groupsCount: "Guruhlar soni",
-    avgAttendance: (v) => `O'rtacha davomat: ${v}%`,
-    revenueDynamics: "Oylik daromad dinamikasi",
-    last6Months: "Oxirgi 6 oy bo'yicha tushum o'zgarishi",
-    bar: "Ustun",
-    area: "Grafik",
-    financeLink: "Moliya",
-    noPayments6m: "Oxirgi 6 oyda to'lovlar mavjud emas.",
-    revenueBreakdown: "Daromad tarkibi",
-    cashCardRatio: "Tanlangan davrda naqd va karta nisbati",
-    noPayments: "To'lovlar mavjud emas.",
-    cashPayment: "Naqd to'lov",
-    cardPayment: "Karta to'lov",
-    leadsFunnel: "Lidlar voronkasi",
-    allLink: "Hammasi",
-    totalLabel: "Jami",
-    conversion: (v) => `Konversiya: ${v}%`,
-    funnelLabels: {
-      new: "Yangi",
-      contacted: "Bog'lanildi",
-      trial: "Sinov darsida",
-      enrolled: "O'quvchiga aylandi",
-      lost: "Rad etildi",
-    },
-    todayLessons: "Bugungi darslar",
-    attendanceLink: "Davomat",
-    todayLessonsDesc: "Bugungi rejalashtirilgan mashg'ulotlar",
-    noLessonsToday: "Bugun darslar rejalashtirilmagan.",
-    topDebtors: "Top 5 qarzdor",
-    topDebtorsDesc: "Eng katta qarzdorligi bor o'quvchilar",
-    noDebtors: "Qarzdor o'quvchilar yo'q!",
-  },
-  ru: {
-    pageTitle: "Состояние центра",
-    subtitleSuffix: "финансовые показатели, лиды и уроки на сегодня",
-    clear: "Сбросить",
-    loadError: "Ошибка загрузки отчётов.",
-    totalRevenue: "Общий доход",
-    cashShort: "Наличные",
-    cardShort: "Карта",
-    totalShort: "Итого",
-    totalDebt: "Общий долг",
-    debtorEnrollments: (n) => `${n} записей с долгом`,
-    activeStudents: "Активные ученики",
-    totalRegistered: (n) => `Всего в базе: ${n}`,
-    groupsCount: "Количество групп",
-    avgAttendance: (v) => `Средняя посещаемость: ${v}%`,
-    revenueDynamics: "Динамика выручки по месяцам",
-    last6Months: "Изменение поступлений за последние 6 месяцев",
-    bar: "Столбцы",
-    area: "График",
-    financeLink: "Финансы",
-    noPayments6m: "За последние 6 месяцев оплат не было.",
-    revenueBreakdown: "Структура дохода",
-    cashCardRatio: "Соотношение наличных и карты за период",
-    noPayments: "Оплат пока нет.",
-    cashPayment: "Оплата наличными",
-    cardPayment: "Оплата картой",
-    leadsFunnel: "Воронка лидов",
-    allLink: "Все",
-    totalLabel: "Всего",
-    conversion: (v) => `Конверсия: ${v}%`,
-    funnelLabels: {
-      new: "Новый",
-      contacted: "Связались",
-      trial: "Пробный урок",
-      enrolled: "Стал учеником",
-      lost: "Отказ",
-    },
-    todayLessons: "Уроки на сегодня",
-    attendanceLink: "Посещаемость",
-    todayLessonsDesc: "Запланированные занятия на сегодня",
-    noLessonsToday: "На сегодня уроки не запланированы.",
-    topDebtors: "Топ 5 должников",
-    topDebtorsDesc: "Ученики с наибольшей задолженностью",
-    noDebtors: "Должников нет!",
-  },
-  en: {
-    pageTitle: "Center Overview",
-    subtitleSuffix: "financial metrics, leads, and today's lessons",
-    clear: "Reset",
-    loadError: "Failed to load reports.",
-    totalRevenue: "Total revenue",
-    cashShort: "Cash",
-    cardShort: "Card",
-    totalShort: "Total",
-    totalDebt: "Total debt",
-    debtorEnrollments: (n) => `${n} overdue enrollments`,
-    activeStudents: "Active students",
-    totalRegistered: (n) => `Total registered: ${n}`,
-    groupsCount: "Total groups",
-    avgAttendance: (v) => `Avg. attendance: ${v}%`,
-    revenueDynamics: "Monthly revenue trend",
-    last6Months: "Revenue change over the last 6 months",
-    bar: "Bar",
-    area: "Area",
-    financeLink: "Finance",
-    noPayments6m: "No payments in the last 6 months.",
-    revenueBreakdown: "Revenue breakdown",
-    cashCardRatio: "Cash vs. card ratio for selected period",
-    noPayments: "No payments yet.",
-    cashPayment: "Cash payments",
-    cardPayment: "Card payments",
-    leadsFunnel: "Leads funnel",
-    allLink: "View all",
-    totalLabel: "Total",
-    conversion: (v) => `Conversion: ${v}%`,
-    funnelLabels: {
-      new: "New",
-      contacted: "Contacted",
-      trial: "Trial lesson",
-      enrolled: "Enrolled",
-      lost: "Lost",
-    },
-    todayLessons: "Today's lessons",
-    attendanceLink: "Attendance",
-    todayLessonsDesc: "Scheduled classes for today",
-    noLessonsToday: "No lessons scheduled today.",
-    topDebtors: "Top 5 debtors",
-    topDebtorsDesc: "Students with the highest outstanding balance",
-    noDebtors: "No debtors!",
-  },
-};
-
-interface TooltipEntry {
-  name?: string;
-  value?: number | string;
-  color?: string;
-}
-
-interface CustomTooltipProps {
-  active?: boolean;
-  label?: string;
-  payload?: TooltipEntry[];
-}
-
-function RevenueTooltip({ active, label, payload }: CustomTooltipProps) {
-  if (!active || !payload || payload.length === 0) return null;
-
-  return (
-    <div className="min-w-[180px] rounded-2xl border border-white/10 bg-slate-900/95 p-3.5 text-white shadow-[0_18px_42px_-12px_rgba(15,23,42,0.55)] backdrop-blur-xl dark:border-slate-900/10 dark:bg-white/95 dark:text-slate-950 dark:shadow-[0_18px_42px_-12px_rgba(0,0,0,0.6)]">
-      {label && (
-        <p className="mb-2 border-b border-white/10 pb-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-white/60 dark:border-slate-900/10 dark:text-slate-500">
-          {label}
-        </p>
-      )}
-      <div className="space-y-1.5">
-        {payload.map((entry, idx) => (
-          <div
-            key={`${entry.name ?? "item"}-${idx}`}
-            className="flex items-center justify-between gap-4 text-xs"
-          >
-            <span className="flex items-center gap-2 text-white/75 dark:text-slate-600">
-              <span
-                className="h-2 w-2 rounded-full ring-2 ring-white/20 dark:ring-slate-900/15"
-                style={{ backgroundColor: entry.color ?? "#ffffff" }}
-              />
-              {entry.name}
-            </span>
-            <span className="font-num font-bold text-white dark:text-slate-950">
-              {formatUZS(Number(entry.value ?? 0))}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function formatAxisValue(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1_000) return `${Math.round(v / 1_000)}K`;
-  return String(v);
-}
 
 export function DashboardPage() {
   const { activeBranchId, activeBranch } = useBranch();
@@ -669,209 +405,13 @@ export function DashboardPage() {
 
       {/* Bottom Bento Row: Revenue Chart + Leads Funnel + Top 5 Debtors */}
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Revenue Dynamics Chart */}
-        <Card className="p-6 lg:col-span-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white">
-                {copy.revenueDynamics}
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {copy.last6Months}
-              </p>
-            </div>
-
-            <div className="flex items-center rounded-full bg-slate-900/[0.05] p-1 dark:bg-white/[0.06]">
-              <button
-                type="button"
-                onClick={() => setChartType("bar")}
-                className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-150 ${
-                  chartType === "bar"
-                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                {copy.bar}
-              </button>
-              <button
-                type="button"
-                onClick={() => setChartType("area")}
-                className={`flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-150 ${
-                  chartType === "area"
-                    ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`}
-              >
-                <TrendingUp className="h-3.5 w-3.5" />
-                {copy.area}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-[11.5px] font-medium text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {copy.totalShort}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-slate-900 dark:bg-white" />
-              {copy.cashShort}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-slate-400" />
-              {copy.cardShort}
-            </span>
-          </div>
-
-          {hasTrendData ? (
-            <div className="mt-4 h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                {chartType === "bar" ? (
-                  <BarChart
-                    data={trendData}
-                    margin={{ top: 10, right: 4, left: 0, bottom: 0 }}
-                    barGap={6}
-                  >
-                    <defs>
-                      <linearGradient id="barCash" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#1e293b" />
-                        <stop offset="100%" stopColor="#0f172a" />
-                      </linearGradient>
-                      <linearGradient id="barCard" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#cbd5e1" />
-                        <stop offset="100%" stopColor="#94a3b8" />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="4 4"
-                      vertical={false}
-                      stroke="rgba(148, 163, 184, 0.2)"
-                    />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 11.5, fill: "#64748b" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tickFormatter={(v) => formatAxisValue(Number(v))}
-                      tick={{ fontSize: 11.5, fill: "#64748b" }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={44}
-                    />
-                    <Tooltip
-                      content={<RevenueTooltip />}
-                      cursor={{ fill: "rgba(15, 23, 42, 0.04)" }}
-                    />
-                    <Bar
-                      dataKey="naqd"
-                      name={copy.cashShort}
-                      fill="url(#barCash)"
-                      radius={[10, 10, 4, 4]}
-                      maxBarSize={24}
-                    />
-                    <Bar
-                      dataKey="karta"
-                      name={copy.cardShort}
-                      fill="url(#barCard)"
-                      radius={[10, 10, 4, 4]}
-                      maxBarSize={24}
-                    />
-                  </BarChart>
-                ) : (
-                  <AreaChart
-                    data={trendData}
-                    margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="revTotal" x1="0" y1="0" x2="0" y2="1">
-                        <stop
-                          offset="5%"
-                          stopColor="#10b981"
-                          stopOpacity={0.22}
-                        />
-                        <stop
-                          offset="95%"
-                          stopColor="#10b981"
-                          stopOpacity={0}
-                        />
-                      </linearGradient>
-                      <linearGradient id="revCash" x1="0" y1="0" x2="0" y2="1">
-                        <stop
-                          offset="5%"
-                          stopColor="#0f172a"
-                          stopOpacity={0.14}
-                        />
-                        <stop
-                          offset="95%"
-                          stopColor="#0f172a"
-                          stopOpacity={0}
-                        />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="4 4"
-                      vertical={false}
-                      stroke="rgba(148, 163, 184, 0.2)"
-                    />
-                    <XAxis
-                      dataKey="label"
-                      tick={{ fontSize: 11.5, fill: "#64748b" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tickFormatter={(v) => formatAxisValue(Number(v))}
-                      tick={{ fontSize: 11.5, fill: "#64748b" }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={44}
-                    />
-                    <Tooltip content={<RevenueTooltip />} />
-                    <Area
-                      type="monotone"
-                      dataKey="jami"
-                      name={copy.totalShort}
-                      stroke="#10b981"
-                      strokeWidth={2.5}
-                      dot={{ r: 3, fill: "#10b981", strokeWidth: 0 }}
-                      activeDot={{ r: 5 }}
-                      fillOpacity={1}
-                      fill="url(#revTotal)"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="naqd"
-                      name={copy.cashShort}
-                      stroke="#0f172a"
-                      strokeWidth={2}
-                      dot={{ r: 2.5, fill: "#0f172a", strokeWidth: 0 }}
-                      activeDot={{ r: 4.5 }}
-                      fillOpacity={1}
-                      fill="url(#revCash)"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="karta"
-                      name={copy.cardShort}
-                      stroke="#94a3b8"
-                      strokeWidth={2}
-                      dot={{ r: 2.5, fill: "#94a3b8", strokeWidth: 0 }}
-                      activeDot={{ r: 4.5 }}
-                      fillOpacity={0}
-                    />
-                  </AreaChart>
-                )}
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="mt-4 flex h-60 items-center justify-center rounded-[22px] border border-dashed border-slate-900/10 bg-white/40 text-sm font-medium text-slate-500 dark:border-white/10 dark:bg-white/[0.02] dark:text-slate-400">
-              {copy.noPayments6m}
-            </div>
-          )}
-        </Card>
+        <DashboardRevenueChart
+          copy={copy}
+          chartType={chartType}
+          onChartTypeChange={setChartType}
+          trendData={trendData}
+          hasTrendData={hasTrendData}
+        />
 
         {/* Leads Funnel (Pipeline style) */}
         <Card className="flex flex-col p-6 lg:col-span-4">

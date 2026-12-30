@@ -1,11 +1,8 @@
-import { AxiosError } from "axios";
 import {
   Calendar,
   CalendarDays,
   CheckCheck,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   List,
   Plus,
@@ -24,384 +21,37 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Select } from "@/components/ui/Select";
 import { academicsApi } from "@/api/academics.api";
 import { attendanceApi } from "@/api/attendance.api";
+import {
+  addDays,
+  COPY,
+  extractErrorMessage,
+  fetchAllLessons,
+  formatDateLocal,
+  getInitials,
+  getLocalToday,
+  getMonday,
+  STATUS_OPTIONS,
+  STATUS_STYLE,
+  toISODate,
+  type TimeFilter,
+  type ViewMode,
+} from "@/components/attendance/attendanceData";
+import { AttendanceWeekView } from "@/components/attendance/AttendanceWeekView";
 import { BulkLessonModal } from "@/components/attendance/BulkLessonModal";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
+import { TimePicker } from "@/components/ui/TimePicker";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
-import type { Lang } from "@/i18n/translations";
-import { DatePicker } from "@/components/ui/DatePicker";
-import { TimePicker } from "@/components/ui/TimePicker";
 import type { Enrollment, Group } from "@/types/academics";
 import type { AttendanceStatus, Lesson } from "@/types/attendance";
-
-type ViewMode = "list" | "week";
-type TimeFilter = "all" | "today" | "past" | "upcoming";
-
-const COPY: Record<
-  Lang,
-  {
-    weekDays: string[];
-    monthsShort: string[];
-    title: string;
-    lessonsCount: (n: number) => string;
-    branchSubtitle: (name: string) => string;
-    allSubtitle: string;
-    journal: string;
-    weekSchedule: string;
-    autoSchedule: string;
-    newLesson: string;
-    today: string;
-    addLessonForDay: string;
-    noLessonsDay: string;
-    lessons: string;
-    filters: Record<TimeFilter, string>;
-    noLessonsFilter: string;
-    noLessonSelected: string;
-    noLessonSelectedHint: string;
-    totalStudents: string;
-    presentLabel: (rate: number) => string;
-    excused: string;
-    unexcused: string;
-    lockedTeacher: string;
-    markAllPresent: string;
-    saveAttendance: string;
-    saved: string;
-    unsaved: string;
-    searchStudent: string;
-    studentCol: string;
-    statusCol: string;
-    noStudents: string;
-    statusLabels: Record<AttendanceStatus, string>;
-    modalTitle: string;
-    modalDesc: string;
-    groupLabel: string;
-    selectGroup: string;
-    dateLabel: string;
-    startTimeLabel: string;
-    endTimeLabel: string;
-    fillAll: string;
-    lessonCreated: string;
-    lessonCreateError: string;
-    loadLessonsError: string;
-    loadAttendanceError: string;
-    saveError: string;
-    attendanceSaved: string;
-  }
-> = {
-  uz: {
-    weekDays: ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"],
-    monthsShort: [
-      "Yan",
-      "Fev",
-      "Mar",
-      "Apr",
-      "May",
-      "Iyn",
-      "Iyl",
-      "Avg",
-      "Sen",
-      "Okt",
-      "Noy",
-      "Dek",
-    ],
-    title: "Davomat jurnali",
-    lessonsCount: (n) => `${n} ta dars`,
-    branchSubtitle: (name) => `${name} — darslar va kunlik yo'qlama`,
-    allSubtitle:
-      "Barcha filiallar bo'yicha darslar, haftalik jadval va yo'qlama",
-    journal: "Jurnal",
-    weekSchedule: "Haftalik jadval",
-    autoSchedule: "Avto jadval",
-    newLesson: "Yangi dars",
-    today: "Bugun",
-    addLessonForDay: "Shu kunga dars qo'shish",
-    noLessonsDay: "Dars yo'q",
-    lessons: "Darslar",
-    filters: { all: "Bari", today: "Bugun", past: "O'tgan", upcoming: "Yangi" },
-    noLessonsFilter: "Ushbu filtrda darslar yo'q.",
-    noLessonSelected: "Dars tanlanmagan",
-    noLessonSelectedHint: "Chapdan darsni tanlang yoki yangi dars yarating",
-    totalStudents: "Jami o'quvchi",
-    presentLabel: (rate) => `Keldi (${rate}%)`,
-    excused: "Sababli",
-    unexcused: "Sababsiz",
-    lockedTeacher:
-      "O'tgan yoki kelajakdagi dars davomatini faqat Direktor/Admin o'zgartirishi mumkin.",
-    markAllPresent: "Barchasi keldi",
-    saveAttendance: "Saqlash",
-    saved: "Saqlangan",
-    unsaved: "Saqlanmagan o'zgarishlar",
-    searchStudent: "O'quvchini qidirish...",
-    studentCol: "O'quvchi",
-    statusCol: "Holat",
-    noStudents: "Bu guruhda faol o'quvchilar yo'q.",
-    statusLabels: {
-      present: "Keldi",
-      absent_excused: "Sababli",
-      absent_unexcused: "Sababsiz",
-    },
-    modalTitle: "Yangi dars yaratish",
-    modalDesc: "Guruh uchun dars sanasi va vaqtini kiriting",
-    groupLabel: "Guruh",
-    selectGroup: "Guruhni tanlang",
-    dateLabel: "Dars sanasi",
-    startTimeLabel: "Boshlanish vaqti",
-    endTimeLabel: "Tugash vaqti",
-    fillAll: "Barcha maydonlarni to'ldiring.",
-    lessonCreated: "Yangi dars yaratildi!",
-    lessonCreateError: "Dars yaratishda xatolik yuz berdi.",
-    loadLessonsError: "Darslar ro'yxatini yuklashda xatolik yuz berdi.",
-    loadAttendanceError: "Davomat ma'lumotlarini yuklashda xatolik.",
-    saveError: "Davomatni saqlashda xatolik.",
-    attendanceSaved: "Davomat muvaffaqiyatli saqlandi!",
-  },
-  ru: {
-    weekDays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-    monthsShort: [
-      "Янв",
-      "Фев",
-      "Мар",
-      "Апр",
-      "Май",
-      "Июн",
-      "Июл",
-      "Авг",
-      "Сен",
-      "Окт",
-      "Ноя",
-      "Дек",
-    ],
-    title: "Журнал посещаемости",
-    lessonsCount: (n) => `${n} уроков`,
-    branchSubtitle: (name) => `${name} — уроки и ежедневная отметка`,
-    allSubtitle: "Уроки, недельное расписание и посещаемость по всем филиалам",
-    journal: "Журнал",
-    weekSchedule: "Неделя",
-    autoSchedule: "Авторасписание",
-    newLesson: "Новый урок",
-    today: "Сегодня",
-    addLessonForDay: "Добавить урок на этот день",
-    noLessonsDay: "Нет уроков",
-    lessons: "Уроки",
-    filters: {
-      all: "Все",
-      today: "Сегодня",
-      past: "Прошед.",
-      upcoming: "Будущие",
-    },
-    noLessonsFilter: "По этому фильтру уроков нет.",
-    noLessonSelected: "Урок не выбран",
-    noLessonSelectedHint: "Выберите урок слева или создайте новый",
-    totalStudents: "Всего учеников",
-    presentLabel: (rate) => `Пришёл (${rate}%)`,
-    excused: "Уважит.",
-    unexcused: "Без прич.",
-    lockedTeacher:
-      "Изменять посещаемость прошлых или будущих уроков могут только Директор/Админ.",
-    markAllPresent: "Все присутствуют",
-    saveAttendance: "Сохранить",
-    saved: "Сохранено",
-    unsaved: "Есть несохранённые изменения",
-    searchStudent: "Поиск ученика...",
-    studentCol: "Ученик",
-    statusCol: "Статус",
-    noStudents: "В этой группе нет активных учеников.",
-    statusLabels: {
-      present: "Был",
-      absent_excused: "Уважит.",
-      absent_unexcused: "Н/б",
-    },
-    modalTitle: "Создать урок",
-    modalDesc: "Укажите дату и время занятия для группы",
-    groupLabel: "Группа",
-    selectGroup: "Выберите группу",
-    dateLabel: "Дата урока",
-    startTimeLabel: "Начало",
-    endTimeLabel: "Конец",
-    fillAll: "Заполните все поля.",
-    lessonCreated: "Новый урок создан!",
-    lessonCreateError: "Ошибка при создании урока.",
-    loadLessonsError: "Ошибка загрузки списка уроков.",
-    loadAttendanceError: "Ошибка загрузки посещаемости.",
-    saveError: "Ошибка сохранения посещаемости.",
-    attendanceSaved: "Посещаемость успешно сохранена!",
-  },
-  en: {
-    weekDays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    monthsShort: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
-    title: "Attendance Journal",
-    lessonsCount: (n) => `${n} lessons`,
-    branchSubtitle: (name) => `${name} — classes and daily roll call`,
-    allSubtitle: "Classes, weekly schedule, and attendance across all branches",
-    journal: "Journal",
-    weekSchedule: "Weekly view",
-    autoSchedule: "Auto schedule",
-    newLesson: "New lesson",
-    today: "Today",
-    addLessonForDay: "Add lesson for this day",
-    noLessonsDay: "No lessons",
-    lessons: "Lessons",
-    filters: { all: "All", today: "Today", past: "Past", upcoming: "Upcoming" },
-    noLessonsFilter: "No lessons in this filter.",
-    noLessonSelected: "No lesson selected",
-    noLessonSelectedHint: "Select a lesson on the left or create a new one",
-    totalStudents: "Total students",
-    presentLabel: (rate) => `Present (${rate}%)`,
-    excused: "Excused",
-    unexcused: "Unexcused",
-    lockedTeacher:
-      "Only Director/Admin can edit attendance for past or future lessons.",
-    markAllPresent: "Mark all present",
-    saveAttendance: "Save",
-    saved: "Saved",
-    unsaved: "Unsaved changes",
-    searchStudent: "Search student...",
-    studentCol: "Student",
-    statusCol: "Status",
-    noStudents: "No active students in this group.",
-    statusLabels: {
-      present: "Present",
-      absent_excused: "Excused",
-      absent_unexcused: "Absent",
-    },
-    modalTitle: "Create lesson",
-    modalDesc: "Specify date and time for the group lesson",
-    groupLabel: "Group",
-    selectGroup: "Select group",
-    dateLabel: "Lesson date",
-    startTimeLabel: "Start time",
-    endTimeLabel: "End time",
-    fillAll: "Please fill in all fields.",
-    lessonCreated: "New lesson created!",
-    lessonCreateError: "Failed to create lesson.",
-    loadLessonsError: "Failed to load lessons.",
-    loadAttendanceError: "Failed to load attendance.",
-    saveError: "Failed to save attendance.",
-    attendanceSaved: "Attendance saved successfully!",
-  },
-};
-
-function toISODate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function getLocalToday(): string {
-  return toISODate(new Date());
-}
-
-function formatDateLocal(iso: string, months: string[]): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return `${d} ${months[m - 1]}, ${y}`;
-}
-
-function getMonday(date: Date): Date {
-  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const day = copy.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  copy.setDate(copy.getDate() + diff);
-  return copy;
-}
-
-function addDays(date: Date, days: number): Date {
-  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  copy.setDate(copy.getDate() + days);
-  return copy;
-}
-
-function formatWeekRange(monday: Date, months: string[]): string {
-  const sunday = addDays(monday, 6);
-  const startPart = `${monday.getDate()} ${months[monday.getMonth()]}`;
-  const endPart = `${sunday.getDate()} ${months[sunday.getMonth()]}, ${sunday.getFullYear()}`;
-  return `${startPart} – ${endPart}`;
-}
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((p) => p[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-function extractErrorMessage(err: unknown, fallback: string): string {
-  const axiosErr = err as AxiosError<unknown>;
-  const data = axiosErr.response?.data;
-
-  const format = (val: unknown): string => {
-    if (typeof val === "string") return val;
-    if (Array.isArray(val) && val.length > 0) return format(val[0]);
-    if (val && typeof val === "object") {
-      const [k, v] = Object.entries(val as Record<string, unknown>)[0] ?? [];
-      if (k && v !== undefined) return `${k}: ${format(v)}`;
-    }
-    return fallback;
-  };
-
-  return data ? format(data) : fallback;
-}
-
-const STATUS_STYLE: Record<
-  AttendanceStatus,
-  { badge: "success" | "warning" | "danger"; activeClass: string }
-> = {
-  present: {
-    badge: "success",
-    activeClass: "bg-emerald-600 text-white shadow-xs",
-  },
-  absent_excused: {
-    badge: "warning",
-    activeClass: "bg-amber-500 text-white shadow-xs",
-  },
-  absent_unexcused: {
-    badge: "danger",
-    activeClass: "bg-rose-600 text-white shadow-xs",
-  },
-};
-
-const STATUS_OPTIONS: AttendanceStatus[] = [
-  "present",
-  "absent_excused",
-  "absent_unexcused",
-];
-
-async function fetchAllLessons(
-  groupId?: string,
-  branchId?: string,
-): Promise<Lesson[]> {
-  const all: Lesson[] = [];
-  for (let page = 1; page <= 10; page += 1) {
-    const res = await attendanceApi.getLessons(groupId, page, branchId);
-    all.push(...res.results);
-    if (!res.next) break;
-  }
-  return all;
-}
 
 export function AttendancePage() {
   const { user } = useAuth();
@@ -755,130 +405,20 @@ export function AttendancePage() {
       </div>
 
       {viewMode === "week" ? (
-        <Card className="p-4 sm:p-6">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h3 className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-              {formatWeekRange(weekStart, copy.monthsShort)}
-            </h3>
-
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setWeekStart((prev) => addDays(prev, -7))}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setWeekStart(getMonday(new Date()))}
-              >
-                {copy.today}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setWeekStart((prev) => addDays(prev, 7))}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {loadingLessons ? (
-            <div className="grid gap-3 md:grid-cols-7">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-56 animate-pulse rounded-[22px] bg-slate-900/[0.05] dark:bg-white/[0.05]"
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-7">
-              {weekDays.map((day) => {
-                const isToday = day.iso === todayStr;
-                const dayLessons = lessonsByDate[day.iso] ?? [];
-                return (
-                  <div
-                    key={day.iso}
-                    className={`flex min-h-56 flex-col rounded-[22px] border p-3 backdrop-blur-md transition-colors ${
-                      isToday
-                        ? "border-slate-900/20 bg-white/85 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.18)] ring-1 ring-inset ring-slate-900/10 dark:border-white/25 dark:bg-white/[0.08] dark:ring-white/15"
-                        : "border-slate-900/[0.06] bg-white/45 dark:border-white/[0.07] dark:bg-white/[0.03]"
-                    }`}
-                  >
-                    <div className="mb-2.5 flex items-center justify-between border-b border-slate-900/[0.06] pb-2 dark:border-white/[0.08]">
-                      <div className="flex items-center gap-2">
-                        <div>
-                          <p
-                            className={`text-[11px] font-semibold uppercase tracking-wide ${
-                              isToday
-                                ? "text-slate-900 dark:text-white"
-                                : "text-slate-400 dark:text-slate-500"
-                            }`}
-                          >
-                            {day.label}
-                          </p>
-                          <p
-                            className={`font-num mt-0.5 text-base font-bold ${
-                              isToday
-                                ? "inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-950"
-                                : "text-slate-900 dark:text-slate-100"
-                            }`}
-                          >
-                            {day.dayNum}
-                          </p>
-                        </div>
-                      </div>
-                      {canEdit && (
-                        <button
-                          type="button"
-                          title={copy.addLessonForDay}
-                          onClick={() => openLessonModal(day.iso)}
-                          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-900 hover:text-white dark:hover:bg-white dark:hover:text-slate-950"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex-1 space-y-2">
-                      {dayLessons.length === 0 ? (
-                        <p className="py-8 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                          {copy.noLessonsDay}
-                        </p>
-                      ) : (
-                        dayLessons.map((lesson) => (
-                          <button
-                            key={lesson.id}
-                            type="button"
-                            onClick={() => handleSelectFromCalendar(lesson)}
-                            className="group w-full cursor-pointer rounded-2xl border border-slate-900/[0.06] bg-white/85 p-2.5 text-left shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-900/20 hover:bg-white hover:shadow-md dark:border-white/10 dark:bg-white/[0.06] dark:hover:border-white/25 dark:hover:bg-white/[0.1]"
-                          >
-                            <div className="flex items-start gap-2">
-                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-slate-900 dark:bg-white" />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-bold text-slate-900 dark:text-white">
-                                  {lesson.group_title}
-                                </p>
-                                <p className="font-num mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                                  {lesson.start_time.slice(0, 5)}–
-                                  {lesson.end_time.slice(0, 5)}
-                                </p>
-                              </div>
-                            </div>
-                          </button>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </Card>
+        <AttendanceWeekView
+          copy={copy}
+          weekStart={weekStart}
+          todayStr={todayStr}
+          weekDays={weekDays}
+          lessonsByDate={lessonsByDate}
+          loadingLessons={loadingLessons}
+          canEdit={canEdit}
+          onPrevWeek={() => setWeekStart((prev) => addDays(prev, -7))}
+          onToday={() => setWeekStart(getMonday(new Date()))}
+          onNextWeek={() => setWeekStart((prev) => addDays(prev, 7))}
+          onAddLesson={openLessonModal}
+          onSelectLesson={handleSelectFromCalendar}
+        />
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: Compact Lesson List */}
