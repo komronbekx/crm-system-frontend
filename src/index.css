@@ -159,7 +159,7 @@
 
   body {
     font-family:
-      "Plus Jakarta Sans",
+      "Onest",
       system-ui,
       -apple-system,
       sans-serif;
@@ -167,7 +167,6 @@
     color: #0f1117;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     transition:
       background-color 280ms ease,
       color 200ms ease;
@@ -177,19 +176,20 @@
   h2,
   h3,
   .font-display {
-    font-family: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
-    letter-spacing: -0.028em;
+    font-family: "Onest", system-ui, sans-serif;
+    letter-spacing: -0.024em;
   }
 
   h1 {
-    letter-spacing: -0.034em;
+    letter-spacing: -0.03em;
   }
 
   code,
   kbd,
   pre,
   .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-family:
+      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   .tabular-nums {
@@ -230,9 +230,9 @@
    ========================================================= */
 
 .font-num {
-  font-family: "Sora", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Onest", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.024em;
 }
 
 .bg-theme-gradient {
