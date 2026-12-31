@@ -274,7 +274,6 @@ export function AppLayout() {
   const visibleItems = NAV_ITEMS.filter((item) =>
     item.roles.includes(user.role),
   );
-  const mobileDockItems = visibleItems.slice(0, 5);
   const activeItem = visibleItems.find((item) =>
     item.to === "/dashboard"
       ? location.pathname === "/dashboard"
@@ -767,7 +766,7 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-0.5 pb-28 pt-1 md:px-1 md:pb-8">
+        <main className="flex-1 px-0.5 pb-20 pt-1 md:px-1 md:pb-8">
           <div
             key={location.pathname}
             className="page-fade-in mx-auto max-w-[1440px]"
@@ -776,37 +775,6 @@ export function AppLayout() {
           </div>
         </main>
       </div>
-
-      {/* Mobile Floating Bottom Dock */}
-      <nav
-        aria-label="Mobile navigation"
-        className={`glass-pill fixed bottom-4 left-3 z-30 flex h-[60px] items-center justify-around rounded-full px-2 md:hidden ${
-          isAiChatRoute ? "right-3" : "right-20"
-        }`}
-      >
-        {mobileDockItems.map((item) => {
-          const Icon = item.icon;
-          const label = getNavLabel(item);
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/dashboard"}
-              title={label}
-              aria-label={label}
-              className={({ isActive }) =>
-                `flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 ${
-                  isActive
-                    ? "bg-slate-900 text-white shadow-md shadow-slate-900/20 dark:bg-white dark:text-slate-950"
-                    : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-                }`
-              }
-            >
-              <Icon className="h-[19px] w-[19px]" />
-            </NavLink>
-          );
-        })}
-      </nav>
 
       {!isAiChatRoute && <AiAssistantWidget />}
     </div>
