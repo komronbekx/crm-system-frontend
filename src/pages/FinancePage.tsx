@@ -17,7 +17,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { academicsApi } from "@/api/academics.api";
-import { financeApi } from "@/api/finance.api";
+import { financeApi, type FinanceSummary } from "@/api/finance.api";
 import { AiMessageModal } from "@/components/ai/AiMessageModal";
 import { ExpensesTab } from "@/components/finance/ExpensesTab";
 import {
@@ -73,6 +73,7 @@ export function FinancePage() {
   const [activeTab, setActiveTab] = useState<FinanceTab>("debtors");
   const [loading, setLoading] = useState(true);
 
+  const [summary, setSummary] = useState<FinanceSummary | null>(null);
   const [debtors, setDebtors] = useState<Debtor[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [charges, setCharges] = useState<Charge[]>([]);
@@ -164,27 +165,35 @@ export function FinancePage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [debtorsRes, paymentsRes, chargesRes, groupsRes, enrollmentsRes] =
-        await Promise.all([
-          financeApi.getDebtors({
-            group_id: groupFilter || undefined,
-            search,
-            branch_id: activeBranchId,
-          }),
-          financeApi.getPayments(paymentsPage, activeBranchId, {
-            search: paySearch.trim() || undefined,
-            status: payStatusFilter || undefined,
-            payment_type: payMethodFilter || undefined,
-            date_from: payDateFrom || undefined,
-            date_to: payDateTo || undefined,
-          }),
-          financeApi.getCharges(chargesPage, activeBranchId),
-          academicsApi.getGroups(1, activeBranchId),
-          academicsApi.getEnrollments({
-            status: "active",
-            branch_id: activeBranchId ?? undefined,
-          }),
-        ]);
+      const [
+        summaryRes,
+        debtorsRes,
+        paymentsRes,
+        chargesRes,
+        groupsRes,
+        enrollmentsRes,
+      ] = await Promise.all([
+        financeApi.getSummary(activeBranchId),
+        financeApi.getDebtors({
+          group_id: groupFilter || undefined,
+          search,
+          branch_id: activeBranchId,
+        }),
+        financeApi.getPayments(paymentsPage, activeBranchId, {
+          search: paySearch.trim() || undefined,
+          status: payStatusFilter || undefined,
+          payment_type: payMethodFilter || undefined,
+          date_from: payDateFrom || undefined,
+          date_to: payDateTo || undefined,
+        }),
+        financeApi.getCharges(chargesPage, activeBranchId),
+        academicsApi.getGroups(1, activeBranchId),
+        academicsApi.getEnrollments({
+          status: "active",
+          branch_id: activeBranchId ?? undefined,
+        }),
+      ]);
+      setSummary(summaryRes);
       setDebtors(debtorsRes);
       setPayments(paymentsRes.results);
       setPaymentsTotal(paymentsRes.count);
@@ -231,22 +240,36 @@ export function FinancePage() {
   }, [enrollments]);
 
   const totalDebtSum = useMemo(
-    () => debtors.reduce((sum, d) => sum + Number(d.debt || 0), 0),
-    [debtors],
+    () =>
+      summary
+        ? Number(summary.total_debt || 0)
+        : debtors.reduce((sum, d) => sum + Number(d.debt || 0), 0),
+    [summary, debtors],
   );
 
   const activePaymentsSum = useMemo(
     () =>
-      payments
-        .filter((p) => p.status !== "cancelled")
-        .reduce((sum, p) => sum + Number(p.amount || 0), 0),
-    [payments],
+      summary
+        ? Number(summary.total_paid || 0)
+        : payments
+            .filter((p) => p.status !== "cancelled")
+            .reduce((sum, p) => sum + Number(p.amount || 0), 0),
+    [summary, payments],
   );
 
   const totalChargesSum = useMemo(
-    () => charges.reduce((sum, cItem) => sum + Number(cItem.amount || 0), 0),
-    [charges],
+    () =>
+      summary
+        ? Number(summary.total_charged || 0)
+        : charges.reduce((sum, cItem) => sum + Number(cItem.amount || 0), 0),
+    [summary, charges],
   );
+
+  const debtorsCount = summary ? summary.debtor_count : debtors.length;
+  const confirmedPaymentsCount = summary
+    ? summary.payment_count
+    : payments.filter((p) => p.status !== "cancelled").length;
+  const chargesCount = summary ? summary.charge_count : charges.length;
 
   const paymentMethodOptions = useMemo(
     () => Object.keys(PAYMENT_METHOD_LABELS) as PaymentMethod[],
@@ -445,7 +468,7 @@ export function FinancePage() {
           </p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:bg-rose-400/12 dark:text-rose-300">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-            {c.kpiDebtorsCount(debtors.length)}
+            {c.kpiDebtorsCount(debtorsCount)}
           </p>
         </Card>
 
@@ -463,9 +486,7 @@ export function FinancePage() {
           </p>
           <div className="mt-2.5 space-y-1.5">
             <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              {c.kpiConfirmedCount(
-                payments.filter((p) => p.status !== "cancelled").length,
-              )}
+              {c.kpiConfirmedCount(confirmedPaymentsCount)}
             </p>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-500/15">
               <div
@@ -501,7 +522,7 @@ export function FinancePage() {
           </p>
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-slate-900/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-white/[0.08] dark:text-slate-300">
             <span className="h-1.5 w-1.5 rounded-full bg-slate-900 dark:bg-white" />
-            {c.kpiChargesCount(charges.length)}
+            {c.kpiChargesCount(chargesCount)}
           </p>
         </Card>
       </div>

@@ -20,6 +20,15 @@ export interface PaymentFilters {
   date_to?: string;
 }
 
+export interface FinanceSummary {
+  charge_count: number;
+  total_charged: string;
+  payment_count: number;
+  total_paid: string;
+  debtor_count: number;
+  total_debt: string;
+}
+
 function buildPaymentParams(
   branchId?: string | null,
   filters?: PaymentFilters,
@@ -35,6 +44,15 @@ function buildPaymentParams(
 }
 
 export const financeApi = {
+  async getSummary(branchId?: string | null): Promise<FinanceSummary> {
+    const params: Record<string, string> = {};
+    if (branchId) params.branch_id = branchId;
+    const res = await apiClient.get<FinanceSummary>("/finance/summary/", {
+      params,
+    });
+    return res.data;
+  },
+
   async getCharges(
     page = 1,
     branchId?: string | null,
