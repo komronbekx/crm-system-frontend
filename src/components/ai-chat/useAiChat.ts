@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,6 +10,7 @@ import {
 import { toast } from "sonner";
 
 import { aiApi } from "@/api/ai.api";
+import { apiClient } from "@/api/client";
 import { useAuth } from "@/context/AuthContext";
 import { useBranch } from "@/context/BranchContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -25,6 +27,17 @@ import {
   loadSessions,
   saveSessions,
 } from "./utils";
+
+export interface AiQuota {
+  used: number;
+  limit: number | null;
+}
+
+interface CenterSettingsQuotaResponse {
+  limits?: {
+    ai_requests?: AiQuota;
+  };
+}
 
 export function useAiChat() {
   const { user } = useAuth();
@@ -51,10 +64,28 @@ export function useAiChat() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [referenceNow, setReferenceNow] = useState<number>(() => getNow());
+  const [aiQuota, setAiQuota] = useState<AiQuota | null>(null);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const streamTimerRef = useRef<number | null>(null);
+
+  const fetchAiQuota = useCallback(async () => {
+    try {
+      const res =
+        await apiClient.get<CenterSettingsQuotaResponse>("/center/settings/");
+      const quota = res.data?.limits?.ai_requests;
+      if (quota) {
+        setAiQuota(quota);
+      }
+    } catch {
+      // Fallback: leave aiQuota null if endpoint is unavailable for this role
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchAiQuota();
+  }, [fetchAiQuota, user?.id]);
 
   useEffect(() => {
     saveSessions(storageKey, sessions);
@@ -131,10 +162,17 @@ export function useAiChat() {
     return count;
   }, [sessions, referenceNow]);
 
-  const usagePercent = Math.min(
-    100,
-    Math.round((todayMessageCount / DAILY_SOFT_LIMIT) * 100),
-  );
+  const usagePercent = useMemo(() => {
+    if (aiQuota) {
+      if (aiQuota.limit === null) return 0;
+      if (aiQuota.limit === 0) return 100;
+      return Math.min(100, Math.round((aiQuota.used / aiQuota.limit) * 100));
+    }
+    return Math.min(
+      100,
+      Math.round((todayMessageCount / DAILY_SOFT_LIMIT) * 100),
+    );
+  }, [aiQuota, todayMessageCount]);
 
   const firstName = user?.full_name?.trim().split(/\s+/)[0] || "Admin";
   const initials = (user?.full_name ?? "ED")
@@ -305,6 +343,7 @@ export function useAiChat() {
         ),
       );
       startTypewriterReveal(assistantMsg.id, reply);
+      void fetchAiQuota();
     } catch (err) {
       toast.error(extractAiError(err) || c.errorFallback);
       setLastFailedPrompt(clean);
@@ -335,6 +374,7 @@ export function useAiChat() {
     pinnedSessions,
     groupedSessions,
     todayMessageCount,
+    aiQuota,
     usagePercent,
     firstName,
     initials,

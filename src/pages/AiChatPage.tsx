@@ -25,6 +25,7 @@ export function AiChatPage() {
     searchQuery: chat.searchQuery,
     usagePercent: chat.usagePercent,
     todayMessageCount: chat.todayMessageCount,
+    aiQuota: chat.aiQuota,
     onSearchChange: chat.setSearchQuery,
     onHideSidebar: () => chat.setSidebarOpen(false),
     onCloseMobile: () => chat.setMobileHistoryOpen(false),

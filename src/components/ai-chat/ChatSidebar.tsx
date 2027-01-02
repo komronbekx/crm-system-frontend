@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import type { ChatSession, CopySchema, HistoryBucket } from "./types";
+import type { AiQuota } from "./useAiChat";
 
 interface ChatSidebarProps {
   c: CopySchema;
@@ -23,6 +24,7 @@ interface ChatSidebarProps {
   searchQuery: string;
   usagePercent: number;
   todayMessageCount: number;
+  aiQuota?: AiQuota | null;
   onSearchChange: (val: string) => void;
   onHideSidebar: () => void;
   onCloseMobile: () => void;
@@ -44,6 +46,7 @@ export function ChatSidebar({
   searchQuery,
   usagePercent,
   todayMessageCount,
+  aiQuota = null,
   onSearchChange,
   onHideSidebar,
   onCloseMobile,
@@ -102,6 +105,10 @@ export function ChatSidebar({
       </div>
     );
   };
+
+  const quotaSubtitle = aiQuota
+    ? `${aiQuota.used} / ${aiQuota.limit === null ? "∞" : aiQuota.limit}`
+    : c.usageSubtitle(todayMessageCount);
 
   return (
     <>
@@ -212,7 +219,7 @@ export function ChatSidebar({
         <div className="flex items-center justify-between text-[12px]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-white">
             <Sparkles className="h-3.5 w-3.5 text-slate-500 dark:text-slate-300" />
-            {c.usageTitle}
+            {aiQuota ? "Oylik AI limiti" : c.usageTitle}
           </span>
           <span className="font-num text-[11.5px] font-semibold text-slate-600 tabular-nums dark:text-slate-300">
             {usagePercent}%
@@ -226,7 +233,7 @@ export function ChatSidebar({
         </div>
         <div className="mt-2 flex items-center justify-between gap-2">
           <p className="truncate text-[10.5px] text-slate-500 dark:text-slate-400">
-            {c.usageSubtitle(todayMessageCount)}
+            {quotaSubtitle}
           </p>
           {sessions.length > 0 && (
             <button
